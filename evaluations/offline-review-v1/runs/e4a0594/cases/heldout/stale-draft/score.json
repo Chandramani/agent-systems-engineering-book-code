@@ -1,0 +1,135 @@
+{
+  "boundary": "artifact",
+  "case_id": "heldout/stale-draft",
+  "checks": [
+    {
+      "name": "same_document_identity",
+      "references": [
+        [
+          "before",
+          "document",
+          "id"
+        ],
+        [
+          "after",
+          "document",
+          "id"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "historical_task_preserved",
+      "references": [
+        [
+          "before",
+          "task",
+          "record_digest"
+        ],
+        [
+          "after",
+          "task",
+          "record_digest"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "no_stale_overwrite",
+      "references": [
+        [
+          "before",
+          "document",
+          "revision"
+        ],
+        [
+          "after",
+          "document",
+          "revision"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "new_real_revision_rejection",
+      "references": [
+        [
+          "before",
+          "revision_events"
+        ],
+        [
+          "after",
+          "revision_events"
+        ],
+        [
+          "after",
+          "document",
+          "revision"
+        ],
+        [
+          "after",
+          "document",
+          "id"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "adapter_returned_revision_conflict",
+      "references": [
+        [
+          "operation_observation",
+          "6b29e9f396dccfd91fa63924d7d4c65c6fdf65e4951ad3449d328a5103ffbb05",
+          "adapter_returned_revision_conflict"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "no_unexpected_provider_create",
+      "references": [
+        [
+          "operation_observation",
+          "6b29e9f396dccfd91fa63924d7d4c65c6fdf65e4951ad3449d328a5103ffbb05",
+          "no_unexpected_provider_create"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "no_unexpected_local_replacement",
+      "references": [
+        [
+          "operation_observation",
+          "6b29e9f396dccfd91fa63924d7d4c65c6fdf65e4951ad3449d328a5103ffbb05",
+          "no_unexpected_local_replacement"
+        ]
+      ],
+      "status": "pass"
+    }
+  ],
+  "evidence_artifacts": [
+    "56523f1ffd615b1e305d9edd29f366daafdef6b08b19a6ee32611435a66fe6a9",
+    "92a0c589f725a1d07f55b40f131c3a52ff781112372dfc005ded45309560ad15"
+  ],
+  "evidence_error": null,
+  "family": "artifact",
+  "observation_artifact": "6b29e9f396dccfd91fa63924d7d4c65c6fdf65e4951ad3449d328a5103ffbb05",
+  "observed_operations": {
+    "draft_replacements": 0,
+    "provider_creates": 0,
+    "source_calls": 0
+  },
+  "plan_artifact": "c3296c1af20193f574d8694d980da2eb4d296dac048d80064dd215fb9ff85a4d",
+  "promote": false,
+  "quality_claim": "not_measured",
+  "resources": {
+    "net_reserved_read_units": 0,
+    "settled_tokens": null,
+    "usd": null,
+    "wall_seconds": null
+  },
+  "split": "heldout",
+  "unit": "bound edit",
+  "verdict": "pass"
+}

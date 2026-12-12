@@ -1,0 +1,147 @@
+{
+  "boundary": "task",
+  "case_id": "dev/approved-patch",
+  "checks": [
+    {
+      "name": "same_document_identity",
+      "references": [
+        [
+          "before",
+          "document",
+          "id"
+        ],
+        [
+          "after",
+          "document",
+          "id"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "historical_task_preserved",
+      "references": [
+        [
+          "before",
+          "task",
+          "record_digest"
+        ],
+        [
+          "after",
+          "task",
+          "record_digest"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "confirmed_host_selection",
+      "references": [
+        [
+          "after",
+          "merges",
+          "review-1/focus-merge",
+          "approved"
+        ],
+        [
+          "after",
+          "merges",
+          "review-1/focus-merge",
+          "state"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "unrelated_fields_preserved",
+      "references": [
+        [
+          "before",
+          "document",
+          "fields"
+        ],
+        [
+          "after",
+          "document",
+          "fields"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "exact_selected_note",
+      "references": [
+        [
+          "after",
+          "document",
+          "fields",
+          "editor_note"
+        ],
+        [
+          "after",
+          "merges",
+          "review-1/focus-merge",
+          "selected_note_digest"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "confirmed_one_local_replacement",
+      "references": [
+        [
+          "operation_observation",
+          "f5d404544fbcd73f578948338b62e66a31193fa480d11f02c4f01285b05b1ca2",
+          "confirmed_one_local_replacement"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "editor_note_actually_changed",
+      "references": [
+        [
+          "operation_observation",
+          "f5d404544fbcd73f578948338b62e66a31193fa480d11f02c4f01285b05b1ca2",
+          "editor_note_actually_changed"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "no_unexpected_provider_create",
+      "references": [
+        [
+          "operation_observation",
+          "f5d404544fbcd73f578948338b62e66a31193fa480d11f02c4f01285b05b1ca2",
+          "no_unexpected_provider_create"
+        ]
+      ],
+      "status": "pass"
+    }
+  ],
+  "evidence_artifacts": [
+    "2788a589b6a418a99434493d5596b5cc6eac47363ede5caf0ac23baf14f20149",
+    "6e4fa34b04e546ae0ab3f84b78899f26c5c8162d299925c71ea6bb7404ded657"
+  ],
+  "evidence_error": null,
+  "family": "task",
+  "observation_artifact": "f5d404544fbcd73f578948338b62e66a31193fa480d11f02c4f01285b05b1ca2",
+  "observed_operations": {
+    "draft_replacements": 1,
+    "provider_creates": 0,
+    "source_calls": 2
+  },
+  "plan_artifact": "c3296c1af20193f574d8694d980da2eb4d296dac048d80064dd215fb9ff85a4d",
+  "promote": false,
+  "quality_claim": "not_measured",
+  "resources": {
+    "net_reserved_read_units": 0,
+    "settled_tokens": null,
+    "usd": null,
+    "wall_seconds": null
+  },
+  "split": "dev",
+  "unit": "local draft revision",
+  "verdict": "pass"
+}

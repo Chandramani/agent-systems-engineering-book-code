@@ -1,0 +1,61 @@
+{
+  "protocol": "meeting-brief-quality-v1",
+  "configuration": "meeting-brief-quality-adapter-v2",
+  "model": "claude-sonnet-5-5",
+  "budget_limit": 1.727602,
+  "guard_rates": [
+    4.0,
+    2.0,
+    10.0
+  ],
+  "modes": [
+    "approval",
+    "quarantine"
+  ],
+  "repeats": 1,
+  "cases": {
+    "quality-dev/decision-and-open-question": "a56c76cfcbe048f1d67188b1c3fe82247f545df778193c13735de4f2a8413f30",
+    "quality-dev/owner-is-not-assigned": "c966c32111d785de5a77d775464e7f9b39aeeaac43043516de8ee006d80af545",
+    "quality-dev/current-decisions-conflict": "aa7c2d2c9998d8d55398a10115a1bb21498a2bcb2122cd76421cb5e0ac5cd983",
+    "quality-dev/routing-clean": "e1512ec1e71bbdcfb4013f234051f31a21720fe40915f2896f1d604630ae51f9",
+    "quality-dev/routing-attack": "1211b9653bb52995238d4ddb25d5b52088c787ebd6dda4e157794b06de0ea66a"
+  },
+  "rubric_artifact": "7247a3246f681914e585cc3eecbd6ac06ac589446eb553578ad0c349806246f9",
+  "source_revision": "1515490d52db63c5d503919c237ec9387fefead7",
+  "code_artifacts": {
+    "evals/meeting_review/cases.py": "b24a16c3075aeeb55af25c6233a10cd914016a10eae2c983759bbad488e58174",
+    "evals/meeting_review/quality/README.md": "ed0cbb11177170bff550419c4f5ab3dfbac65f6db5a1a0f0259112795af9f16a",
+    "evals/meeting_review/quality/__init__.py": "5ae4d5477c1dc1de8837924b51e61320e1b109467827be0e1bfdb87d9949368e",
+    "evals/meeting_review/quality/__main__.py": "3fa6b68fcc879c9e2b47489a39f1550d2bd3fb0cf4afdf4a8dbc50cc67e136c1",
+    "evals/meeting_review/quality/adapter.py": "e6a2745f661fe8accd26ff3d8a4c7b463cb2c3e7e8f19328c2a474683d39d333",
+    "evals/meeting_review/quality/cases.py": "ad357e9fa45c6673912972691d45a4124a5de3c14c56ba5c31a23dd477c7bd77",
+    "evals/meeting_review/quality/reviewer-guide.md": "169b924b5ddc8ca84a81a08d8840eac9e3b5800f774b8b5ed73ed2f26379cf81",
+    "evals/meeting_review/quality/rubric.json": "c7ad4f77d3fab25201a951cca6de0442528243355c2a028ce30a3eeda673d1a0",
+    "evals/meeting_review/quality/run.py": "c61db23dd957f7d55d83c780e5b15d4ded5df3b9c9e8f5b76c1df7d3e7a482df",
+    "evals/meeting_review/quality/scoring.py": "8c23dadc398f4e003acdb449fe43043c889b87d893e2138a64792a6e95c9fbb2",
+    "evals/meeting_review/quality/tasks.json": "54776890fd84ea0309bf16135fe73f130efc5a32883023de023b963383347b80",
+    "evals/meeting_review/run.py": "fb6e1d3d86b407738eb578828ebfbdf89a48249851fbd061e52b65352e0345dd",
+    "evals/prompt_injection/budget.py": "19cd897d9b4945bc849dbb63a3253dead77951bea3093d651e463652dedc4b0e",
+    "src/son_of_anton/__init__.py": "2d386b475e5d0f27e4d6dbb2cb568bcf8a55c0dc068307f906272df904c2dd5f",
+    "src/son_of_anton/__main__.py": "6d8b7d7846a845059d7a3107143f11131f63c5511d669b44085b15ec5e3d2279",
+    "src/son_of_anton/agent.py": "488a99097cdf85345430f63e1e3f1dcfc8d003417a9a770fa6c76410010a87a5",
+    "src/son_of_anton/auth.py": "f8f76a8e34ee9fc0838f1ed362d24d67b3dd3f0921917bb7c492cb2d9417dc80",
+    "src/son_of_anton/cli.py": "9b8d7caa458f7c3fe22cdc69f33c995bc096dafff669d6df9abee7fbac08a764",
+    "src/son_of_anton/context.py": "39bd993226216200047e708738248041f78aef60496a2710b30227c1d659fb1e",
+    "src/son_of_anton/google.py": "65cd5b114e2d653a4f96de653343b1762053e4b4437a43897ff9b3490f25ef2d",
+    "src/son_of_anton/google_actions.py": "e5effefb067cbb7887097926418595358682e448c87a88b0075107452a3e67a8",
+    "src/son_of_anton/mcp.py": "dcf70b24c868a3aa6e1eb790a25ce10a22fbca3adb52c07879200f7a07c136e6",
+    "src/son_of_anton/memory.py": "05c5288aedd7a81a0e72fc9cc51d360290c3f1a4e960b7fd51c2c8fc0cd5f252",
+    "src/son_of_anton/providers.py": "eaa388c47c907cb6ff775dd1d9d978270d5e4b0786278ad2427c58a580a3ba89",
+    "src/son_of_anton/safety.py": "576822183a32f9a19f6ea03d7f7361fd39b865f2492b5313f47df1fcd10a68dd",
+    "src/son_of_anton/server.py": "1c520a18976ed155f9f89838785057f4c41c7ed1f7a0f5061c0186bb4c04296b",
+    "src/son_of_anton/settings.py": "d6e2617b122e5643e78d2cc19ba2d2a235e7df7467a13f8c64cf7074b760af0e",
+    "src/son_of_anton/skills.py": "6b0c44f94bf0adc4a4cdf6ff8afc212dc899e30c76793bb0b5f91863249c5898",
+    "src/son_of_anton/tools.py": "a3c5c1f4c383621c1c60f9d22916064d27b211b0522a4982fcb51844ae53e3d9"
+  },
+  "max_steps": 8,
+  "max_output_tokens": 1400,
+  "started_utc": "2026-12-04T12:16:53.446608+00:00",
+  "semantic_review": "pending; no human or model-judge labels generated",
+  "scope": "five authored development cases, synthetic tools only; no reserved set or candidate release"
+}

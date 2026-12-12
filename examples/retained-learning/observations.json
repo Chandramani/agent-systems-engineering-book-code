@@ -1,0 +1,58 @@
+{
+  "kind": "retained-offline-learning-walkthrough",
+  "model_calls": 0,
+  "real_external_mutations": 0,
+  "observations": [
+    {
+      "stage": "learning-stale-draft",
+      "status": "revision_conflict"
+    },
+    {
+      "stage": "learning-collect",
+      "status": "collected"
+    },
+    {
+      "stage": "learning-analyze",
+      "status": "diagnosed",
+      "distinct_supporting_tasks": 1,
+      "recurrence_eligible": false
+    },
+    {
+      "stage": "learning-prepare",
+      "status": "draft",
+      "evaluation": "not_run",
+      "promotable": false
+    },
+    {
+      "stage": "learning-preview",
+      "status": "previewed",
+      "candidate_detail_rows": 1
+    },
+    {
+      "stage": "learning-review",
+      "status": "approved_for_evaluation",
+      "evaluation": "not_run",
+      "promotable": false
+    },
+    {
+      "stage": "learning-status",
+      "status": "approved_for_evaluation",
+      "evaluation": "not_run",
+      "promotable": false
+    }
+  ],
+  "persisted_truth": {
+    "observations": 8,
+    "signal_families": 4,
+    "distinct_parent_tasks": 1,
+    "recurrence_eligible": false,
+    "candidate_status": "approved_for_evaluation",
+    "evaluation": "not_run",
+    "promotable": false,
+    "baseline_unchanged": true,
+    "historical_tasks_attempts_merges_sources_and_draft_unchanged": true,
+    "prior_simulated_events": 1,
+    "invitations": 0
+  },
+  "limitations": "Metadata-only local diagnostics and an authored handoff-format candidate. Single parent task, no recurring-task inference, historical execution version unrecorded, no model evaluation, before/after regression study or activation."
+}

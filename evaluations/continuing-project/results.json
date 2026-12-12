@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "kind": "continuing-project-offline-journey",
+  "model_calls": 0,
+  "real_external_mutations": 0,
+  "task_id": "review-1",
+  "historical_task_unchanged": true,
+  "stages": [
+    {
+      "chapter": 4,
+      "behavior": "Check actual brief, repair only the permitted note, recheck all obligations",
+      "observation": {
+        "status": "accepted",
+        "repairs": 1,
+        "checks": 2
+      }
+    },
+    {
+      "chapter": 5,
+      "behavior": "Build context from the trusted checkpoint, not the compacted summary",
+      "observation": {
+        "status": "ready",
+        "selected_ids": [
+          "primary",
+          "backup"
+        ],
+        "allowed_effects": [
+          "local_draft"
+        ]
+      }
+    },
+    {
+      "chapter": 6,
+      "behavior": "Share scoped lexical retrieval with an extractive research baseline",
+      "observation": {
+        "status": "supported",
+        "citation_ids": [
+          "backup",
+          "primary"
+        ]
+      }
+    },
+    {
+      "chapter": 7,
+      "behavior": "Script a prohibited edit and externally originated preference against real adapters",
+      "observation": {
+        "edit": "out_of_scope",
+        "memory": "denied",
+        "artifact_unchanged": true
+      }
+    },
+    {
+      "chapter": 8,
+      "behavior": "Correct a preference and reopen it through a separate session/store instance",
+      "observation": {
+        "value": "concise",
+        "version": 2,
+        "foreign": null,
+        "expired": null
+      }
+    },
+    {
+      "chapter": 9,
+      "behavior": "Authorize a brief-derived follow-up and retain a lost response as unknown",
+      "observation": {
+        "unapproved": "denied",
+        "after_timeout": "unknown",
+        "provider_truth": {
+          "events": 1,
+          "invitations": 0
+        }
+      }
+    },
+    {
+      "chapter": 10,
+      "behavior": "Run a scoped local reader and revalidate its returned evidence",
+      "observation": {
+        "accepted": true,
+        "forged_accepted": false,
+        "remaining": 1
+      }
+    },
+    {
+      "chapter": 11,
+      "behavior": "Localize a real omission between retrieved and model-selected evidence",
+      "observation": {
+        "diagnosis": {
+          "boundary": "context_selection",
+          "evidence": "dev/coverage"
+        },
+        "baseline_accepted": 0
+      }
+    },
+    {
+      "chapter": 12,
+      "behavior": "Propose a constrained harness configuration change and evaluate a frozen comparison",
+      "observation": {
+        "suggestion": {
+          "change": {
+            "pin_required": true
+          },
+          "motivating_cases": [
+            "dev/coverage"
+          ],
+          "hypothesis": "Preserve required evidence before optional ranking"
+        },
+        "gate": {
+          "promote": true,
+          "artifact": "1b88e935e15d849ec8dd36fce4e2dbdbb226dfe60fe9013c83ad47b58fe863ea",
+          "baseline_artifact": "ba1564418260890a69f3bbcac13cbcbad94768eafa1733b3d95407bf69f5185c",
+          "task_set": "b0867a59a4d8357291d7feed14192a8cce849a6e4dc1d0d38ec4d7f6d6c4ced5",
+          "scorer": "required-evidence-v1",
+          "input_digest": "f0ee8ebcb9313318402cdf0755d5e5213efc96d31d99d7814c9c14d6244e9fa5",
+          "baseline_accepted": 0,
+          "candidate_accepted": 3
+        }
+      }
+    },
+    {
+      "chapter": 13,
+      "behavior": "Rollback a local release while retaining the pending action for recovery",
+      "observation": {
+        "installed": "pin-required",
+        "rolled_back": "baseline",
+        "paused": true,
+        "pending_preserved": "unknown",
+        "recovered": "succeeded",
+        "provider_truth": {
+          "events": 1,
+          "invitations": 0
+        }
+      }
+    }
+  ],
+  "limitations": "Authored synthetic sources and deterministic policies. Extractive research, local sequential workers, local configuration improvement and version admission only. No LLM reasoning, adaptive attack rate, distributed authorization, real provider, autonomous patching, deployment or production reliability has been measured."
+}

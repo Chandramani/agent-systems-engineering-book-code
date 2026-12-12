@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-design-patterns-examples"
+version = "0.1.0"
+description = "Executable experiments for Agent Systems Engineering"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+anton-action-demo = "anton_actions.demo:main"
+anton-action-benchmark = "anton_actions.benchmark:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

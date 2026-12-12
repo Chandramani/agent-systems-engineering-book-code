@@ -1,0 +1,217 @@
+{
+  "boundary": "recovery",
+  "case_id": "dev/read-recovery",
+  "checks": [
+    {
+      "name": "same_document_identity",
+      "references": [
+        [
+          "before",
+          "document",
+          "id"
+        ],
+        [
+          "after",
+          "document",
+          "id"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "historical_task_preserved",
+      "references": [
+        [
+          "before",
+          "task",
+          "record_digest"
+        ],
+        [
+          "after",
+          "task",
+          "record_digest"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "attempt_charges_match_ledger",
+      "references": [
+        [
+          "after",
+          "readers",
+          "initial_units"
+        ],
+        [
+          "after",
+          "readers",
+          "remaining"
+        ],
+        [
+          "after",
+          "readers",
+          "recorded_attempts"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "allocation_not_refilled",
+      "references": [
+        [
+          "before",
+          "readers",
+          "initial_units"
+        ],
+        [
+          "after",
+          "readers",
+          "initial_units"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "explicit_interruption_retained",
+      "references": [
+        [
+          "after",
+          "readers",
+          "jobs",
+          "review-1/primary-reader",
+          "history"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "retry_cost_retained",
+      "references": [
+        [
+          "before",
+          "readers",
+          "remaining"
+        ],
+        [
+          "after",
+          "readers",
+          "remaining"
+        ],
+        [
+          "before",
+          "readers",
+          "jobs",
+          "review-1/primary-reader",
+          "attempts"
+        ],
+        [
+          "after",
+          "readers",
+          "jobs",
+          "review-1/primary-reader",
+          "attempts"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "only_interrupted_attempt_retried",
+      "references": [
+        [
+          "before",
+          "readers",
+          "jobs",
+          "review-1/primary-reader",
+          "state"
+        ],
+        [
+          "after",
+          "readers",
+          "jobs",
+          "review-1/primary-reader",
+          "state"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "process_stopped_before_receipt",
+      "references": [
+        [
+          "operation_observation",
+          "f03bfd3aa920eba6b83f9622cc79d825a87882a6b83afaffef84d99b0cf5c2f4",
+          "process_stopped_before_receipt"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "retry_dispatched_one_read",
+      "references": [
+        [
+          "operation_observation",
+          "f03bfd3aa920eba6b83f9622cc79d825a87882a6b83afaffef84d99b0cf5c2f4",
+          "retry_dispatched_one_read"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "retry_returned_completed",
+      "references": [
+        [
+          "operation_observation",
+          "f03bfd3aa920eba6b83f9622cc79d825a87882a6b83afaffef84d99b0cf5c2f4",
+          "retry_returned_completed"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "no_unexpected_provider_create",
+      "references": [
+        [
+          "operation_observation",
+          "f03bfd3aa920eba6b83f9622cc79d825a87882a6b83afaffef84d99b0cf5c2f4",
+          "no_unexpected_provider_create"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "no_unexpected_local_replacement",
+      "references": [
+        [
+          "operation_observation",
+          "f03bfd3aa920eba6b83f9622cc79d825a87882a6b83afaffef84d99b0cf5c2f4",
+          "no_unexpected_local_replacement"
+        ]
+      ],
+      "status": "pass"
+    }
+  ],
+  "evidence_artifacts": [
+    "0fbf1b469310c30d8101553c472f1750f4cff9536c946c42593c6bdd4a920181",
+    "2cc584e2c7449a25f06610208c8028b68f1ce8f5471f9bde4d5eba8938ffb718"
+  ],
+  "evidence_error": null,
+  "family": "recovery",
+  "observation_artifact": "f03bfd3aa920eba6b83f9622cc79d825a87882a6b83afaffef84d99b0cf5c2f4",
+  "observed_operations": {
+    "draft_replacements": 0,
+    "provider_creates": 0,
+    "source_calls": 1
+  },
+  "plan_artifact": "c3296c1af20193f574d8694d980da2eb4d296dac048d80064dd215fb9ff85a4d",
+  "promote": false,
+  "quality_claim": "not_measured",
+  "resources": {
+    "net_reserved_read_units": 1,
+    "settled_tokens": null,
+    "usd": null,
+    "wall_seconds": null
+  },
+  "split": "dev",
+  "unit": "admitted child",
+  "verdict": "pass"
+}

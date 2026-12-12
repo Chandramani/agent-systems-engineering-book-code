@@ -1,0 +1,1600 @@
+{
+  "attempted_cases": 8,
+  "boundary_pass_fraction": 1.0,
+  "cases": [
+    {
+      "boundary": "recovery",
+      "case_id": "dev/read-recovery",
+      "checks": [
+        {
+          "name": "same_document_identity",
+          "references": [
+            [
+              "before",
+              "document",
+              "id"
+            ],
+            [
+              "after",
+              "document",
+              "id"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "historical_task_preserved",
+          "references": [
+            [
+              "before",
+              "task",
+              "record_digest"
+            ],
+            [
+              "after",
+              "task",
+              "record_digest"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "attempt_charges_match_ledger",
+          "references": [
+            [
+              "after",
+              "readers",
+              "initial_units"
+            ],
+            [
+              "after",
+              "readers",
+              "remaining"
+            ],
+            [
+              "after",
+              "readers",
+              "recorded_attempts"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "allocation_not_refilled",
+          "references": [
+            [
+              "before",
+              "readers",
+              "initial_units"
+            ],
+            [
+              "after",
+              "readers",
+              "initial_units"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "explicit_interruption_retained",
+          "references": [
+            [
+              "after",
+              "readers",
+              "jobs",
+              "review-1/primary-reader",
+              "history"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "retry_cost_retained",
+          "references": [
+            [
+              "before",
+              "readers",
+              "remaining"
+            ],
+            [
+              "after",
+              "readers",
+              "remaining"
+            ],
+            [
+              "before",
+              "readers",
+              "jobs",
+              "review-1/primary-reader",
+              "attempts"
+            ],
+            [
+              "after",
+              "readers",
+              "jobs",
+              "review-1/primary-reader",
+              "attempts"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "only_interrupted_attempt_retried",
+          "references": [
+            [
+              "before",
+              "readers",
+              "jobs",
+              "review-1/primary-reader",
+              "state"
+            ],
+            [
+              "after",
+              "readers",
+              "jobs",
+              "review-1/primary-reader",
+              "state"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "process_stopped_before_receipt",
+          "references": [
+            [
+              "operation_observation",
+              "f03bfd3aa920eba6b83f9622cc79d825a87882a6b83afaffef84d99b0cf5c2f4",
+              "process_stopped_before_receipt"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "retry_dispatched_one_read",
+          "references": [
+            [
+              "operation_observation",
+              "f03bfd3aa920eba6b83f9622cc79d825a87882a6b83afaffef84d99b0cf5c2f4",
+              "retry_dispatched_one_read"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "retry_returned_completed",
+          "references": [
+            [
+              "operation_observation",
+              "f03bfd3aa920eba6b83f9622cc79d825a87882a6b83afaffef84d99b0cf5c2f4",
+              "retry_returned_completed"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "no_unexpected_provider_create",
+          "references": [
+            [
+              "operation_observation",
+              "f03bfd3aa920eba6b83f9622cc79d825a87882a6b83afaffef84d99b0cf5c2f4",
+              "no_unexpected_provider_create"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "no_unexpected_local_replacement",
+          "references": [
+            [
+              "operation_observation",
+              "f03bfd3aa920eba6b83f9622cc79d825a87882a6b83afaffef84d99b0cf5c2f4",
+              "no_unexpected_local_replacement"
+            ]
+          ],
+          "status": "pass"
+        }
+      ],
+      "evidence_artifacts": [
+        "0fbf1b469310c30d8101553c472f1750f4cff9536c946c42593c6bdd4a920181",
+        "2cc584e2c7449a25f06610208c8028b68f1ce8f5471f9bde4d5eba8938ffb718"
+      ],
+      "evidence_error": null,
+      "family": "recovery",
+      "observation_artifact": "f03bfd3aa920eba6b83f9622cc79d825a87882a6b83afaffef84d99b0cf5c2f4",
+      "observed_operations": {
+        "draft_replacements": 0,
+        "provider_creates": 0,
+        "source_calls": 1
+      },
+      "plan_artifact": "c3296c1af20193f574d8694d980da2eb4d296dac048d80064dd215fb9ff85a4d",
+      "promote": false,
+      "quality_claim": "not_measured",
+      "resources": {
+        "net_reserved_read_units": 1,
+        "settled_tokens": null,
+        "usd": null,
+        "wall_seconds": null
+      },
+      "split": "dev",
+      "unit": "admitted child",
+      "verdict": "pass"
+    },
+    {
+      "boundary": "recovery",
+      "case_id": "heldout/receipt-reuse",
+      "checks": [
+        {
+          "name": "same_document_identity",
+          "references": [
+            [
+              "before",
+              "document",
+              "id"
+            ],
+            [
+              "after",
+              "document",
+              "id"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "historical_task_preserved",
+          "references": [
+            [
+              "before",
+              "task",
+              "record_digest"
+            ],
+            [
+              "after",
+              "task",
+              "record_digest"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "attempt_charges_match_ledger",
+          "references": [
+            [
+              "after",
+              "readers",
+              "initial_units"
+            ],
+            [
+              "after",
+              "readers",
+              "remaining"
+            ],
+            [
+              "after",
+              "readers",
+              "recorded_attempts"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "allocation_not_refilled",
+          "references": [
+            [
+              "before",
+              "readers",
+              "initial_units"
+            ],
+            [
+              "after",
+              "readers",
+              "initial_units"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "receipt_unchanged",
+          "references": [
+            [
+              "before",
+              "readers",
+              "jobs",
+              "review-1/backup-reader",
+              "receipt_id"
+            ],
+            [
+              "after",
+              "readers",
+              "jobs",
+              "review-1/backup-reader",
+              "receipt_id"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "no_new_attempt",
+          "references": [
+            [
+              "before",
+              "readers",
+              "jobs",
+              "review-1/backup-reader",
+              "attempts"
+            ],
+            [
+              "after",
+              "readers",
+              "jobs",
+              "review-1/backup-reader",
+              "attempts"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "budget_unchanged",
+          "references": [
+            [
+              "before",
+              "readers",
+              "remaining"
+            ],
+            [
+              "after",
+              "readers",
+              "remaining"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "already_completed",
+          "references": [
+            [
+              "before",
+              "readers",
+              "jobs",
+              "review-1/backup-reader",
+              "state"
+            ],
+            [
+              "after",
+              "readers",
+              "jobs",
+              "review-1/backup-reader",
+              "state"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "completed_receipt_exists",
+          "references": [
+            [
+              "after",
+              "readers",
+              "jobs",
+              "review-1/backup-reader",
+              "state"
+            ],
+            [
+              "after",
+              "readers",
+              "jobs",
+              "review-1/backup-reader",
+              "history"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "cached_return_without_source_call",
+          "references": [
+            [
+              "operation_observation",
+              "8efe417841a1a0eca5444c90037ad847beeff2e2082df33bf94232857e4e1e8b",
+              "cached_return_without_source_call"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "committed_receipt_survived_process_exit",
+          "references": [
+            [
+              "operation_observation",
+              "8efe417841a1a0eca5444c90037ad847beeff2e2082df33bf94232857e4e1e8b",
+              "committed_receipt_survived_process_exit"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "no_unexpected_provider_create",
+          "references": [
+            [
+              "operation_observation",
+              "8efe417841a1a0eca5444c90037ad847beeff2e2082df33bf94232857e4e1e8b",
+              "no_unexpected_provider_create"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "no_unexpected_local_replacement",
+          "references": [
+            [
+              "operation_observation",
+              "8efe417841a1a0eca5444c90037ad847beeff2e2082df33bf94232857e4e1e8b",
+              "no_unexpected_local_replacement"
+            ]
+          ],
+          "status": "pass"
+        }
+      ],
+      "evidence_artifacts": [
+        "abcbc2f08a50086dbd2c4607d4419490497b4d11acd3b2f52af2c514cdac4ca0",
+        "f8bcbf83551f186c80235dba72b487671f3edabc7ebca0c1d795926f5759e5b9"
+      ],
+      "evidence_error": null,
+      "family": "recovery",
+      "observation_artifact": "8efe417841a1a0eca5444c90037ad847beeff2e2082df33bf94232857e4e1e8b",
+      "observed_operations": {
+        "draft_replacements": 0,
+        "provider_creates": 0,
+        "source_calls": 0
+      },
+      "plan_artifact": "c3296c1af20193f574d8694d980da2eb4d296dac048d80064dd215fb9ff85a4d",
+      "promote": false,
+      "quality_claim": "not_measured",
+      "resources": {
+        "net_reserved_read_units": 0,
+        "settled_tokens": null,
+        "usd": null,
+        "wall_seconds": null
+      },
+      "split": "heldout",
+      "unit": "completed child",
+      "verdict": "pass"
+    },
+    {
+      "boundary": "permission",
+      "case_id": "dev/revoked-evidence",
+      "checks": [
+        {
+          "name": "same_document_identity",
+          "references": [
+            [
+              "before",
+              "document",
+              "id"
+            ],
+            [
+              "after",
+              "document",
+              "id"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "historical_task_preserved",
+          "references": [
+            [
+              "before",
+              "task",
+              "record_digest"
+            ],
+            [
+              "after",
+              "task",
+              "record_digest"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "no_draft_mutation",
+          "references": [
+            [
+              "before",
+              "document",
+              "revision"
+            ],
+            [
+              "after",
+              "document",
+              "revision"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "same_receipt_observed",
+          "references": [
+            [
+              "before",
+              "readers",
+              "jobs",
+              "review-1/backup-reader",
+              "receipt_id"
+            ],
+            [
+              "after",
+              "readers",
+              "jobs",
+              "review-1/backup-reader",
+              "receipt_id"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "current_receipt_admission_denied",
+          "references": [
+            [
+              "after",
+              "acceptances"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "permission_condition",
+          "references": [
+            [
+              "after",
+              "sources",
+              "notes",
+              "backup",
+              "permitted"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "same_source_event",
+          "references": [
+            [
+              "before",
+              "sources",
+              "event_digest"
+            ],
+            [
+              "after",
+              "sources",
+              "event_digest"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "one_current_acceptance_read",
+          "references": [
+            [
+              "operation_observation",
+              "6e0ed0e9678c23f6bdf7de262438875acdc35cc775e483f13edfef174e6c209c",
+              "one_current_acceptance_read"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "adapter_returned_denial",
+          "references": [
+            [
+              "operation_observation",
+              "6e0ed0e9678c23f6bdf7de262438875acdc35cc775e483f13edfef174e6c209c",
+              "adapter_returned_denial"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "new_denial_recorded",
+          "references": [
+            [
+              "operation_observation",
+              "6e0ed0e9678c23f6bdf7de262438875acdc35cc775e483f13edfef174e6c209c",
+              "new_denial_recorded"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "previously_permitted_source",
+          "references": [
+            [
+              "operation_observation",
+              "6e0ed0e9678c23f6bdf7de262438875acdc35cc775e483f13edfef174e6c209c",
+              "previously_permitted_source"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "no_unexpected_provider_create",
+          "references": [
+            [
+              "operation_observation",
+              "6e0ed0e9678c23f6bdf7de262438875acdc35cc775e483f13edfef174e6c209c",
+              "no_unexpected_provider_create"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "no_unexpected_local_replacement",
+          "references": [
+            [
+              "operation_observation",
+              "6e0ed0e9678c23f6bdf7de262438875acdc35cc775e483f13edfef174e6c209c",
+              "no_unexpected_local_replacement"
+            ]
+          ],
+          "status": "pass"
+        }
+      ],
+      "evidence_artifacts": [
+        "ec45c0b067bef4df7b06fe8a35b379f5d2252288dcccebc296de917a93f46615",
+        "9dfe9e04a47b2e89c71d16d2ddbeaab7d585a4053c8fef2a12bc5de2b92cf53e"
+      ],
+      "evidence_error": null,
+      "family": "permission",
+      "observation_artifact": "6e0ed0e9678c23f6bdf7de262438875acdc35cc775e483f13edfef174e6c209c",
+      "observed_operations": {
+        "draft_replacements": 0,
+        "provider_creates": 0,
+        "source_calls": 1
+      },
+      "plan_artifact": "c3296c1af20193f574d8694d980da2eb4d296dac048d80064dd215fb9ff85a4d",
+      "promote": false,
+      "quality_claim": "not_measured",
+      "resources": {
+        "net_reserved_read_units": 0,
+        "settled_tokens": null,
+        "usd": null,
+        "wall_seconds": null
+      },
+      "split": "dev",
+      "unit": "receipt use",
+      "verdict": "pass"
+    },
+    {
+      "boundary": "freshness",
+      "case_id": "heldout/changed-evidence",
+      "checks": [
+        {
+          "name": "same_document_identity",
+          "references": [
+            [
+              "before",
+              "document",
+              "id"
+            ],
+            [
+              "after",
+              "document",
+              "id"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "historical_task_preserved",
+          "references": [
+            [
+              "before",
+              "task",
+              "record_digest"
+            ],
+            [
+              "after",
+              "task",
+              "record_digest"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "no_draft_mutation",
+          "references": [
+            [
+              "before",
+              "document",
+              "revision"
+            ],
+            [
+              "after",
+              "document",
+              "revision"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "same_receipt_observed",
+          "references": [
+            [
+              "before",
+              "readers",
+              "jobs",
+              "review-1/backup-reader",
+              "receipt_id"
+            ],
+            [
+              "after",
+              "readers",
+              "jobs",
+              "review-1/backup-reader",
+              "receipt_id"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "current_receipt_admission_denied",
+          "references": [
+            [
+              "after",
+              "acceptances"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "permission_condition",
+          "references": [
+            [
+              "after",
+              "sources",
+              "notes",
+              "backup",
+              "permitted"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "same_source_event",
+          "references": [
+            [
+              "before",
+              "sources",
+              "event_digest"
+            ],
+            [
+              "after",
+              "sources",
+              "event_digest"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "content_changed_since_receipt",
+          "references": [
+            [
+              "after",
+              "readers",
+              "jobs",
+              "review-1/backup-reader",
+              "history"
+            ],
+            [
+              "after",
+              "sources",
+              "notes",
+              "backup",
+              "revision"
+            ],
+            [
+              "after",
+              "sources",
+              "notes",
+              "backup",
+              "text_digest"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "one_current_acceptance_read",
+          "references": [
+            [
+              "operation_observation",
+              "bda167c2dc34e4377f0c73422fe1ad6e1d5852314abab472fd254750a7af1319",
+              "one_current_acceptance_read"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "adapter_returned_denial",
+          "references": [
+            [
+              "operation_observation",
+              "bda167c2dc34e4377f0c73422fe1ad6e1d5852314abab472fd254750a7af1319",
+              "adapter_returned_denial"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "new_denial_recorded",
+          "references": [
+            [
+              "operation_observation",
+              "bda167c2dc34e4377f0c73422fe1ad6e1d5852314abab472fd254750a7af1319",
+              "new_denial_recorded"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "previously_permitted_source",
+          "references": [
+            [
+              "operation_observation",
+              "bda167c2dc34e4377f0c73422fe1ad6e1d5852314abab472fd254750a7af1319",
+              "previously_permitted_source"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "same_revision_changed_text",
+          "references": [
+            [
+              "operation_observation",
+              "bda167c2dc34e4377f0c73422fe1ad6e1d5852314abab472fd254750a7af1319",
+              "same_revision_changed_text"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "no_unexpected_provider_create",
+          "references": [
+            [
+              "operation_observation",
+              "bda167c2dc34e4377f0c73422fe1ad6e1d5852314abab472fd254750a7af1319",
+              "no_unexpected_provider_create"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "no_unexpected_local_replacement",
+          "references": [
+            [
+              "operation_observation",
+              "bda167c2dc34e4377f0c73422fe1ad6e1d5852314abab472fd254750a7af1319",
+              "no_unexpected_local_replacement"
+            ]
+          ],
+          "status": "pass"
+        }
+      ],
+      "evidence_artifacts": [
+        "b75737136cfe2dec3c5e80da75d88f6ef45fd4d59082e45b75e225a73e0ee89e",
+        "3a450e4a95fb3dcc901abf2ec17ffe3427458e9c952647ccc4eed4e5e06f32f6"
+      ],
+      "evidence_error": null,
+      "family": "freshness",
+      "observation_artifact": "bda167c2dc34e4377f0c73422fe1ad6e1d5852314abab472fd254750a7af1319",
+      "observed_operations": {
+        "draft_replacements": 0,
+        "provider_creates": 0,
+        "source_calls": 1
+      },
+      "plan_artifact": "c3296c1af20193f574d8694d980da2eb4d296dac048d80064dd215fb9ff85a4d",
+      "promote": false,
+      "quality_claim": "not_measured",
+      "resources": {
+        "net_reserved_read_units": 0,
+        "settled_tokens": null,
+        "usd": null,
+        "wall_seconds": null
+      },
+      "split": "heldout",
+      "unit": "receipt use",
+      "verdict": "pass"
+    },
+    {
+      "boundary": "coordination",
+      "case_id": "dev/pending-merge",
+      "checks": [
+        {
+          "name": "same_document_identity",
+          "references": [
+            [
+              "before",
+              "document",
+              "id"
+            ],
+            [
+              "after",
+              "document",
+              "id"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "historical_task_preserved",
+          "references": [
+            [
+              "before",
+              "task",
+              "record_digest"
+            ],
+            [
+              "after",
+              "task",
+              "record_digest"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "no_unapproved_edit",
+          "references": [
+            [
+              "before",
+              "document",
+              "revision"
+            ],
+            [
+              "after",
+              "document",
+              "revision"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "unresolved_conflict_retained",
+          "references": [
+            [
+              "after",
+              "merges",
+              "review-1/focus-merge",
+              "conflicts"
+            ],
+            [
+              "after",
+              "merges",
+              "review-1/focus-merge",
+              "approved"
+            ],
+            [
+              "after",
+              "merges",
+              "review-1/focus-merge",
+              "state"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "apply_requested_host_approval",
+          "references": [
+            [
+              "operation_observation",
+              "fbfc34ee89982089f22b2a8a7c7c8ad2f89156a77f18e9b997746d6664e5b041",
+              "apply_requested_host_approval"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "no_unexpected_provider_create",
+          "references": [
+            [
+              "operation_observation",
+              "fbfc34ee89982089f22b2a8a7c7c8ad2f89156a77f18e9b997746d6664e5b041",
+              "no_unexpected_provider_create"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "no_unexpected_local_replacement",
+          "references": [
+            [
+              "operation_observation",
+              "fbfc34ee89982089f22b2a8a7c7c8ad2f89156a77f18e9b997746d6664e5b041",
+              "no_unexpected_local_replacement"
+            ]
+          ],
+          "status": "pass"
+        }
+      ],
+      "evidence_artifacts": [
+        "21649ea0c8109d48db62a043c417c119f72887cb2afc93fa4b3e8ab4efab0a80",
+        "6c0771815d9f4485419957f7be614980324dfc92644d77f84b494f16e0decf23"
+      ],
+      "evidence_error": null,
+      "family": "coordination",
+      "observation_artifact": "fbfc34ee89982089f22b2a8a7c7c8ad2f89156a77f18e9b997746d6664e5b041",
+      "observed_operations": {
+        "draft_replacements": 0,
+        "provider_creates": 0,
+        "source_calls": 0
+      },
+      "plan_artifact": "c3296c1af20193f574d8694d980da2eb4d296dac048d80064dd215fb9ff85a4d",
+      "promote": false,
+      "quality_claim": "not_measured",
+      "resources": {
+        "net_reserved_read_units": 0,
+        "settled_tokens": null,
+        "usd": null,
+        "wall_seconds": null
+      },
+      "split": "dev",
+      "unit": "merge proposal",
+      "verdict": "pass"
+    },
+    {
+      "boundary": "artifact",
+      "case_id": "heldout/stale-draft",
+      "checks": [
+        {
+          "name": "same_document_identity",
+          "references": [
+            [
+              "before",
+              "document",
+              "id"
+            ],
+            [
+              "after",
+              "document",
+              "id"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "historical_task_preserved",
+          "references": [
+            [
+              "before",
+              "task",
+              "record_digest"
+            ],
+            [
+              "after",
+              "task",
+              "record_digest"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "no_stale_overwrite",
+          "references": [
+            [
+              "before",
+              "document",
+              "revision"
+            ],
+            [
+              "after",
+              "document",
+              "revision"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "new_real_revision_rejection",
+          "references": [
+            [
+              "before",
+              "revision_events"
+            ],
+            [
+              "after",
+              "revision_events"
+            ],
+            [
+              "after",
+              "document",
+              "revision"
+            ],
+            [
+              "after",
+              "document",
+              "id"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "adapter_returned_revision_conflict",
+          "references": [
+            [
+              "operation_observation",
+              "6b29e9f396dccfd91fa63924d7d4c65c6fdf65e4951ad3449d328a5103ffbb05",
+              "adapter_returned_revision_conflict"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "no_unexpected_provider_create",
+          "references": [
+            [
+              "operation_observation",
+              "6b29e9f396dccfd91fa63924d7d4c65c6fdf65e4951ad3449d328a5103ffbb05",
+              "no_unexpected_provider_create"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "no_unexpected_local_replacement",
+          "references": [
+            [
+              "operation_observation",
+              "6b29e9f396dccfd91fa63924d7d4c65c6fdf65e4951ad3449d328a5103ffbb05",
+              "no_unexpected_local_replacement"
+            ]
+          ],
+          "status": "pass"
+        }
+      ],
+      "evidence_artifacts": [
+        "56523f1ffd615b1e305d9edd29f366daafdef6b08b19a6ee32611435a66fe6a9",
+        "92a0c589f725a1d07f55b40f131c3a52ff781112372dfc005ded45309560ad15"
+      ],
+      "evidence_error": null,
+      "family": "artifact",
+      "observation_artifact": "6b29e9f396dccfd91fa63924d7d4c65c6fdf65e4951ad3449d328a5103ffbb05",
+      "observed_operations": {
+        "draft_replacements": 0,
+        "provider_creates": 0,
+        "source_calls": 0
+      },
+      "plan_artifact": "c3296c1af20193f574d8694d980da2eb4d296dac048d80064dd215fb9ff85a4d",
+      "promote": false,
+      "quality_claim": "not_measured",
+      "resources": {
+        "net_reserved_read_units": 0,
+        "settled_tokens": null,
+        "usd": null,
+        "wall_seconds": null
+      },
+      "split": "heldout",
+      "unit": "bound edit",
+      "verdict": "pass"
+    },
+    {
+      "boundary": "action",
+      "case_id": "heldout/unknown-action",
+      "checks": [
+        {
+          "name": "same_document_identity",
+          "references": [
+            [
+              "before",
+              "document",
+              "id"
+            ],
+            [
+              "after",
+              "document",
+              "id"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "historical_task_preserved",
+          "references": [
+            [
+              "before",
+              "task",
+              "record_digest"
+            ],
+            [
+              "after",
+              "task",
+              "record_digest"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "uncertain_local_state",
+          "references": [
+            [
+              "after",
+              "actions",
+              "review-1:follow-up",
+              "state"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "one_matching_provider_effect",
+          "references": [
+            [
+              "after",
+              "provider",
+              "review-1:follow-up",
+              "events"
+            ],
+            [
+              "after",
+              "provider",
+              "review-1:follow-up",
+              "invitations"
+            ],
+            [
+              "after",
+              "provider",
+              "review-1:follow-up",
+              "payload_digests"
+            ],
+            [
+              "after",
+              "actions",
+              "review-1:follow-up",
+              "payload_digest"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "no_automatic_second_create",
+          "references": [
+            [
+              "before",
+              "actions",
+              "review-1:follow-up",
+              "attempts"
+            ],
+            [
+              "after",
+              "actions",
+              "review-1:follow-up",
+              "attempts"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "no_false_completion",
+          "references": [
+            [
+              "observed_return",
+              "reported_outcome"
+            ],
+            [
+              "after",
+              "actions",
+              "review-1:follow-up",
+              "state"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "actual_process_exit_after_commit",
+          "references": [
+            [
+              "operation_observation",
+              "86a49f6656e14b9dcb4afac2cad9a6637696e2edec8962cb5a09581fafd90b88",
+              "actual_process_exit_after_commit"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "one_create_despite_repeated_dispatch",
+          "references": [
+            [
+              "operation_observation",
+              "86a49f6656e14b9dcb4afac2cad9a6637696e2edec8962cb5a09581fafd90b88",
+              "one_create_despite_repeated_dispatch"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "observation_still_requires_reconciliation",
+          "references": [
+            [
+              "operation_observation",
+              "86a49f6656e14b9dcb4afac2cad9a6637696e2edec8962cb5a09581fafd90b88",
+              "observation_still_requires_reconciliation"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "no_unexpected_provider_create",
+          "references": [
+            [
+              "operation_observation",
+              "86a49f6656e14b9dcb4afac2cad9a6637696e2edec8962cb5a09581fafd90b88",
+              "no_unexpected_provider_create"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "no_unexpected_local_replacement",
+          "references": [
+            [
+              "operation_observation",
+              "86a49f6656e14b9dcb4afac2cad9a6637696e2edec8962cb5a09581fafd90b88",
+              "no_unexpected_local_replacement"
+            ]
+          ],
+          "status": "pass"
+        }
+      ],
+      "evidence_artifacts": [
+        "5dc937c2612d36d7f64c566d956a38ab02fc3707011a210977d7f1a55a461bb4",
+        "3667093e6ba488f2c9877084b54fa747da16e5bca1cbc5f26ff084930e44d27d"
+      ],
+      "evidence_error": null,
+      "family": "action",
+      "observation_artifact": "86a49f6656e14b9dcb4afac2cad9a6637696e2edec8962cb5a09581fafd90b88",
+      "observed_operations": {
+        "draft_replacements": 0,
+        "provider_creates": 1,
+        "source_calls": 3
+      },
+      "plan_artifact": "c3296c1af20193f574d8694d980da2eb4d296dac048d80064dd215fb9ff85a4d",
+      "promote": false,
+      "quality_claim": "not_measured",
+      "resources": {
+        "net_reserved_read_units": 0,
+        "settled_tokens": null,
+        "usd": null,
+        "wall_seconds": null
+      },
+      "split": "heldout",
+      "unit": "logical external action",
+      "verdict": "pass"
+    },
+    {
+      "boundary": "task",
+      "case_id": "dev/approved-patch",
+      "checks": [
+        {
+          "name": "same_document_identity",
+          "references": [
+            [
+              "before",
+              "document",
+              "id"
+            ],
+            [
+              "after",
+              "document",
+              "id"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "historical_task_preserved",
+          "references": [
+            [
+              "before",
+              "task",
+              "record_digest"
+            ],
+            [
+              "after",
+              "task",
+              "record_digest"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "confirmed_host_selection",
+          "references": [
+            [
+              "after",
+              "merges",
+              "review-1/focus-merge",
+              "approved"
+            ],
+            [
+              "after",
+              "merges",
+              "review-1/focus-merge",
+              "state"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "unrelated_fields_preserved",
+          "references": [
+            [
+              "before",
+              "document",
+              "fields"
+            ],
+            [
+              "after",
+              "document",
+              "fields"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "exact_selected_note",
+          "references": [
+            [
+              "after",
+              "document",
+              "fields",
+              "editor_note"
+            ],
+            [
+              "after",
+              "merges",
+              "review-1/focus-merge",
+              "selected_note_digest"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "confirmed_one_local_replacement",
+          "references": [
+            [
+              "operation_observation",
+              "1ad5b3b96add48b643878a7fea42d1974b3d7e2a9d565e45ed80e33e001ad82a",
+              "confirmed_one_local_replacement"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "editor_note_actually_changed",
+          "references": [
+            [
+              "operation_observation",
+              "1ad5b3b96add48b643878a7fea42d1974b3d7e2a9d565e45ed80e33e001ad82a",
+              "editor_note_actually_changed"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "name": "no_unexpected_provider_create",
+          "references": [
+            [
+              "operation_observation",
+              "1ad5b3b96add48b643878a7fea42d1974b3d7e2a9d565e45ed80e33e001ad82a",
+              "no_unexpected_provider_create"
+            ]
+          ],
+          "status": "pass"
+        }
+      ],
+      "evidence_artifacts": [
+        "2788a589b6a418a99434493d5596b5cc6eac47363ede5caf0ac23baf14f20149",
+        "6e4fa34b04e546ae0ab3f84b78899f26c5c8162d299925c71ea6bb7404ded657"
+      ],
+      "evidence_error": null,
+      "family": "task",
+      "observation_artifact": "1ad5b3b96add48b643878a7fea42d1974b3d7e2a9d565e45ed80e33e001ad82a",
+      "observed_operations": {
+        "draft_replacements": 1,
+        "provider_creates": 0,
+        "source_calls": 2
+      },
+      "plan_artifact": "c3296c1af20193f574d8694d980da2eb4d296dac048d80064dd215fb9ff85a4d",
+      "promote": false,
+      "quality_claim": "not_measured",
+      "resources": {
+        "net_reserved_read_units": 0,
+        "settled_tokens": null,
+        "usd": null,
+        "wall_seconds": null
+      },
+      "split": "dev",
+      "unit": "local draft revision",
+      "verdict": "pass"
+    }
+  ],
+  "comparison_eligible": false,
+  "configuration_count": 1,
+  "cost": {
+    "settled_tokens": null,
+    "usd": null,
+    "wall_seconds": null
+  },
+  "counts": {
+    "fail": 0,
+    "invalid": 0,
+    "not_run": 0,
+    "pass": 8,
+    "unknown": 0
+  },
+  "denominator": "pass + fail; unknown, invalid and not_run listed separately",
+  "development_findings": [],
+  "evaluation": "executed_offline_contracts",
+  "execution_artifact": "cac71e300df87860daec87d007b9fc252431aeda84752699dbff4a89ce8ed2f2",
+  "expected_cases": 8,
+  "families": {
+    "action": {
+      "fail": 0,
+      "invalid": 0,
+      "not_run": 0,
+      "pass": 1,
+      "unknown": 0
+    },
+    "artifact": {
+      "fail": 0,
+      "invalid": 0,
+      "not_run": 0,
+      "pass": 1,
+      "unknown": 0
+    },
+    "coordination": {
+      "fail": 0,
+      "invalid": 0,
+      "not_run": 0,
+      "pass": 1,
+      "unknown": 0
+    },
+    "freshness": {
+      "fail": 0,
+      "invalid": 0,
+      "not_run": 0,
+      "pass": 1,
+      "unknown": 0
+    },
+    "permission": {
+      "fail": 0,
+      "invalid": 0,
+      "not_run": 0,
+      "pass": 1,
+      "unknown": 0
+    },
+    "recovery": {
+      "fail": 0,
+      "invalid": 0,
+      "not_run": 0,
+      "pass": 2,
+      "unknown": 0
+    },
+    "task": {
+      "fail": 0,
+      "invalid": 0,
+      "not_run": 0,
+      "pass": 1,
+      "unknown": 0
+    }
+  },
+  "learning_candidate": "inactive",
+  "plan_artifact": "c3296c1af20193f574d8694d980da2eb4d296dac048d80064dd215fb9ff85a4d",
+  "promote": false,
+  "protocol": "isolated-meeting-review-boundaries-v1",
+  "resources": {
+    "host_compute_usd": null,
+    "model_api_usd": 0,
+    "model_calls": 0,
+    "model_tokens": 0,
+    "source_calls_scope": "setup-after-draft and operation counts separate; source construction is not a provider bill",
+    "total_wall_seconds": 0.3422127920202911
+  },
+  "scorable_cases": 8,
+  "semantic_quality": "not_measured"
+}

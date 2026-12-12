@@ -1,0 +1,246 @@
+## May this action happen? {#sec-authorization}
+
+The assistant has a local review brief with checked event identity and source
+references. The user asks for a personal-calendar follow-up one week later, with
+no attendees and no notifications. That is a new effect boundary. Permission to
+save or revise a local draft did not authorize it.
+
+`review_assistant.durable_actions.DurableCalendarAction` bridges the existing registered brief
+to the retained fake-calendar executor. Its host-controlled proposal reads the
+current document, rechecks the event start and revision, and derives the follow-up
+payload. It includes principal, source task, document identity and revision,
+logical action ID and the normalized event fields.
+
+The proposal uses the registered review document. The simulated calendar lives
+in a separate database, so there is no transaction covering local knowledge and
+provider effect.
+
+### Bind approval to the exact proposed effect
+
+`prepare` persists an immutable approval request with the exact proposal and
+observed grant revision. A separate trusted `approve` decision checks current
+content, principal and revision, then records its digest, expiry and decision
+history in the action ledger database. These are control-plane operations, not
+model tools. `dispatch` accepts a proposal separately and checks that the grant
+is active, unexpired and bound to that object. It also rechecks the current brief
+and event before admitting the effect.
+
+The approved fields include the absence of attendees and the explicit notification
+setting. Adding an address changes the proposal. Calling it a small clarification
+cannot make it part of the earlier approval. A document suggesting a destination
+is source content, not the user's authorization.
+
+```python
+from pathlib import Path
+import tempfile
+from anton_actions.ledger import Ledger
+from anton_actions.provider import FakeCalendar
+from review_assistant.durable_actions import DurableCalendarAction
+from review_assistant.tool_contracts import project_fixture
+from review_assistant.tools import Sources
+
+with (
+    project_fixture() as project,
+    tempfile.TemporaryDirectory() as directory,
+):
+    root = Path(directory)
+    provider = FakeCalendar(root / "provider.sqlite")
+    action = DurableCalendarAction(project, Sources(),
+                            Ledger(root / "actions.sqlite"), provider)
+    request = action.prepare()
+    proposal = request["proposal"]
+    assert action.dispatch(proposal, now=0)["state"] == "denied"
+    action.approve(request["request_id"], principal="reader",
+                   expires=100, now=0)
+    assert action.dispatch(proposal, now=0)["state"] == "succeeded"
+    assert provider.effects() == {"events": 1, "invitations": 0}
+```
+
+The `.example.test` calendar is a synthetic provider. No real account is contacted.
+The proposal's fixed derivation demonstrates one supported follow-up operation;
+it is not a general natural-language calendar parser or a Drive writer.
+
+### Keep the control-plane assumption visible
+
+A digest detects object changes inside the trusted process. It is not a signature,
+an authenticated interface or proof that the person clicking approval saw the same
+object. A real service must authenticate the approver, protect grants and derive
+a readable approval view from the exact serialized proposal.
+
+The retained tutorial stores grants, requests and revocation decisions
+persistently beside logical actions. Restart does not recreate or renew a grant.
+A delayed answer carries the request's observed grant revision; it cannot undo a
+revocation or approve a newly changed proposal. Repeating the exact committed
+approval is idempotent, while a new decision needs a new inspected request.
+
+The old `CalendarAction` remains as the session-local adapter used by the original
+frozen curriculum. Its behavior and saved observations are unchanged. The retained
+reader path uses `DurableCalendarAction`; do not treat the old adapter as proof of
+durable authorization.
+
+These records are trusted local control data. They are not signed grants or a
+production identity service. A process with unrestricted database access is outside
+the threat boundary. Grant persistence does not supply remote cancellation or
+atomicity with the provider.
+
+### Recheck at dispatch, preserve intent across attempts
+
+The document can change after approval. A different revision requires a new
+proposal rather than silently refreshing the approved object. Event version and
+schedule changes are also checked. The principal cannot be selected from an
+untrusted source or replaced by a worker's request.
+
+After admission, the ledger freezes one logical action and its payload. A retry
+uses that identity, not a new action ID and an independently approved new effect.
+This prevents a recoverable communication failure from becoming a request to
+schedule another follow-up. A later grant also does not rewrite an admitted
+action's frozen expiry, payload or document binding. If those accepted terms no longer permit a
+replay, the executor hands off even when a newer grant exists; it does not create
+a new logical action to escape uncertainty.
+
+There is still a time-of-check/time-of-use window with a real external service.
+Provider-enforced preconditions or scoped credentials can narrow it when available.
+The local adapter is serial and cannot claim a distributed transaction between
+grant checks, the document file, the action ledger and a remote calendar.
+
+### Revocation, expiry and recovery
+
+`revoke` requires the grant revision the caller inspected, deactivates it and
+increments that revision. Another process sees the decision. Expiry blocks the
+same new-write admissions. An old approval request cannot reactivate the grant;
+that requires an explicit fresh request and user decision.
+
+The provider wrapper rechecks authority at every actual create admission, including
+keyed recovery retries. A revocation between initial task checks and that point
+therefore blocks the new call. Admission itself is recorded transactionally with
+the grant revision and attempt. Revocation after that committed decision cannot
+retract an in-flight provider call. Local serialization does not fence the remote
+service; promise this boundary rather than an impossible universal cancellation.
+
+Recovery can still inspect the earlier effect. With revoked or expired write
+authority, the adapter performs only an owner-scoped lookup of the original
+logical action's reference and exact payload. One matching record can confirm
+what already happened. No matches leave unknown: a negative read is not proof
+that it is safe to create again. Ambiguous evidence requires handoff.
+
+The read policy is intentionally distinct from write permission. A real service
+also needs current provider permission for those reads. The fake provider supplies
+that local contract; this code does not override revoked OAuth access.
+
+### Continue through a real process stop
+
+Use the workspace from @sec-memory:
+
+```bash
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage action-prepare
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage action-approve
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage action-crash
+```
+
+The last command deliberately exits with status 73 after the fake provider commits
+and before the executor records success. It prints no final result. Run the next
+commands separately after that process has stopped; do not put this intentional
+failure in a shell chain that assumes every step returns zero.
+
+```bash
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage action-status
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage action-revoke
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage action-recover
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage action-replay
+```
+
+Status initially shows `executing`, one attempt and the still-active persisted
+grant. Revocation produces inactive revision two. The recovery stage explicitly
+advances the fixture's logical clock past the stopped worker's lease, then performs
+read-only reconciliation. It records success for the original event. Replay is
+denied; neither recovery nor replay creates another event.
+
+The integers here are controlled logical times, not wall-clock expiry promises.
+Lease expiry alone cannot establish that a remote worker stopped. This exercise
+has stronger local evidence: the earlier CLI process actually exited. Production
+worker ownership and provider fencing remain separate requirements.
+
+### Keep authority state separate from effect state
+
+| Checkpoint | Approval state | Effect knowledge |
+|:--|:--|:--|
+| Proposal inspected | Request at observed revision zero | No effect admitted |
+| User approves | Active revision one | Approval alone establishes no effect |
+| Worker exits | Active revision one survives restart | Executing record; outcome unobserved |
+| User revokes | Inactive revision two | Earlier outcome still unresolved |
+| Read-only recovery | Inactive revision two | Earlier matching effect confirmed |
+| Replay requested | Inactive revision two | New write denied; previous record retained |
+
+Do not replace one state with the other. A revoked grant does not mean the event
+was absent, and an observed event does not reactivate the grant. The walkthrough
+checker inspects the persisted provider and admission records independently of
+these controller responses.
+
+```bash
+python scripts/check_retained_tutorial.py
+```
+
+The [recorded walkthrough](../examples/retained-security/observations.json) is a
+reproduction of printed commands, not a live-model evaluation. Its source-backed
+observations remain separate from every earlier experiment.
+
+{{< include ../examples/retained-security/summary.qmd >}}
+
+@fig-action-recovery follows the retained path after write authority is revoked,
+or while the operational pause in @sec-operations is active. The external commit
+can precede any local confirmation. Recovery preserves the original action and
+provider reference; an inconclusive lookup does not authorize another create.
+This diagram shows the read-only path, not every retry policy in the older
+calendar experiment.
+
+![The provider commit and local confirmation are separate recovery boundaries.](../assets/diagrams/action-recovery.svg){#fig-action-recovery width="100%" fig-alt="A worker persists the exact approved action and stable provider key, then calls the fake provider. The provider commits, but the response is lost before local confirmation. After the host establishes that the old worker stopped, the read-only recovery path reuses the original identity, looks up the reference and compares the payload. One exact match can be confirmed; absent or ambiguous evidence stays unresolved without a new create."}
+
+### Human handoff should ask for an actual decision
+
+Different failures need different handoffs. Ambiguous source identity needs
+clarification. A stale proposal needs renewed inspection. A prohibited destination
+needs a changed request or a valid grant. A timeout after dispatch needs evidence,
+not another generic "continue?" prompt.
+
+Present consequences plainly: calendar, time, attendees, notifications, document
+revision and which action is still unresolved. Preserve the task while waiting.
+A later answer must bind to the current pending proposal; a delayed approval of an
+older revision cannot authorize a newer one.
+
+Standing grants can reduce interruptions if their scope is explicit: operations,
+resources, destinations, limits, expiry and exclusions. They should not become
+an undifferentiated exemption from validation, provenance, access and recovery.
+The injection experiments retain separate exemption protocols precisely because
+those distinctions change what their results mean.
+
+### Evidence and boundary tests
+
+The retained tutorial records a real CLI stop, persisted grant, later revocation
+and read-only recovery. Separate checks inspect the fake provider and admission
+records: one event, zero invitations and one write admission. The older continuous
+journey still records its original timeout experiment through the session adapter. Tests change
+an attendee, revoke the grant and expire recovery authority; no extra provider
+write is admitted in those denied cases.
+
+These are deterministic local control tests. They do not measure whether a live
+model resolves recipients correctly, whether a real user understands the approval
+view, or whether a real provider supplies the assumed idempotency contract.
+Keep those questions separate from the ledger's recovery evidence.
+
+### Further design questions
+
+These are optional paper extensions. Use the main chapter's practice section for
+the core local exercises; no authentication-service implementation, live provider
+or evaluation run is required here.
+
+1. Change the document after approval and reject the stale proposal.
+2. Resume with a late decision for an older payload; preserve the current request.
+3. Add authenticated approval transport without making model-selected origin authoritative.
+4. Delay lookup visibility after revocation; preserve unknown without replaying a write.

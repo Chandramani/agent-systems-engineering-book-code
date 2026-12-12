@@ -1,0 +1,52 @@
+{
+  "kind": "first-six-chapters-retained-cli",
+  "model_calls": 0,
+  "real_external_mutations": 0,
+  "observations": [
+    {
+      "stage": "foundations",
+      "status": "completed",
+      "task_id": "review-1/answer",
+      "artifact_writes_this_run": 0
+    },
+    {
+      "stage": "draft",
+      "status": "completed",
+      "task_id": "review-1",
+      "artifact_writes_this_run": 1
+    },
+    {
+      "stage": "tools",
+      "status": "confirmed",
+      "task_id": "review-1",
+      "historical_artifact_unchanged": true
+    },
+    {
+      "stage": "reschedule",
+      "status": "fixture_changed",
+      "task_id": "review-1",
+      "historical_artifact_unchanged": true
+    },
+    {
+      "stage": "verification",
+      "status": "accepted",
+      "task_id": "review-1",
+      "historical_artifact_unchanged": true,
+      "factual_attempts": 1
+    },
+    {
+      "stage": "context",
+      "status": "ready",
+      "task_id": "review-1",
+      "historical_artifact_unchanged": true,
+      "current_event_revision": 2
+    },
+    {
+      "stage": "retrieval",
+      "status": "supported",
+      "task_id": "review-1",
+      "historical_artifact_unchanged": true
+    }
+  ],
+  "limitations": "Synthetic source snapshot; each printed continuation command runs in a separate process against one temporary workspace. This verifies tutorial continuity, not live reasoning."
+}

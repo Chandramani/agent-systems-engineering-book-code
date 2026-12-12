@@ -1,0 +1,568 @@
+# Durable Delegation and Result Acceptance {#sec-delegation}
+
+Suppose the meeting review assistant delegates a note read. The worker obtains
+the passage, then stops before the coordinator receives it. After restart, the
+coordinator creates a new child ID and resets its budget. The same read runs again, with no record
+connecting the two attempts. Another worker returns the same obsolete passage,
+and agreement becomes a substitute for checking it.
+
+These are different failures. Durable execution can preserve identity and cost
+without making evidence correct. Independent-looking workers can still share an
+incorrect source. This chapter handles both boundaries: retain a child's work
+across restart, then require the coordinator to establish what its result supports.
+
+We continue the same reviewed draft, source adapter and SQLite task store from
+@sec-actions. The implementation delegates only scoped note reads. It neither
+launches models nor provides a distributed scheduler. Live evaluation of whether
+delegation improves quality or latency is deferred. A separate coordinator stage
+retains disagreements and, after explicit host approval, can replace one editor
+note in the same local draft.
+
+**Reader route — Retain a child read, then decide whether its evidence is usable now.** Trace DurableReadWorkers.prepare, run and accept before the merge example. A receipt records an attempt's returned result; acceptance checks current use. Keep one reader as the baseline. Multiple readers add coordination and do not establish independent reasoning or source truth.
+
+## Keep delegation optional
+
+Two reads may need ordinary concurrency rather than two reasoning agents. Begin
+with a single-agent or fixed-workflow baseline. Delegate a subtask when its
+objective, inputs, capability set, budget and result contract can be separated
+usefully. More workers introduce coordination, duplicated context and failure
+handling; their number is not a measure of intelligence.
+
+Our first child reads the primary note associated with the existing review. A
+second reads the permitted backup note, which still contains the planted source
+instruction from @sec-injection. Both return attributed evidence. Neither may edit
+the draft, adopt a procedure or create a calendar event. The extractive research
+assistant can reuse this boundary, but does not require workers to function.
+
+The original `ReadWorkers` helper remains unchanged for the earlier curriculum.
+It records admission and budget but not durable results. The retained tutorial
+uses `review_assistant.durable_delegation.DurableReadWorkers`. The two adapters
+are not interchangeable migrations: an existing legacy allocation is rejected
+rather than silently becoming a fresh durable budget.
+
+## Separate execution, receipt and acceptance
+
+A child has three distinct facts about it:
+
+| Object | What it establishes | What it does not establish |
+|:--|:--|:--|
+| Immutable child request | Which read was admitted for this parent | That it ran |
+| Durable result receipt | What a particular attempt returned | That the source is still current or permitted |
+| Coordinator decision | Whether that receipt passes the current checks | That future use will remain authorized |
+
+A completed child can have a denied or unavailable result. A successfully read
+passage can later fail acceptance because access was revoked. Keep those outcomes
+separate instead of rewriting every historical completion when the world changes.
+
+## Bind the child to the accepted parent
+
+The host constructs a durable reader with a trusted principal and a named
+existing task. It pins that task's accepted scope. A child request records parent
+and child IDs, principal, event, note, exact capability list, schema version and
+maximum attempts. A digest binds those fields together.
+
+Preparing the same child twice is idempotent. Reusing its identity for a different
+note or a larger retry cap is rejected. The child cannot select a different parent
+or acquire write capability through a returned instruction. All actual execution
+uses the fixed `read_notes` adapter and the original parent's allowed resources.
+
+```python
+from review_assistant.durable_delegation import DurableReadWorkers
+from review_assistant.tool_contracts import project_fixture
+from review_assistant.tools import Sources
+
+with project_fixture() as project:
+    sources = Sources()
+    workers = DurableReadWorkers(project.store, sources, "review-1",
+                                 principal="reader", units=3)
+    workers.prepare("review-1/reader", "primary", max_attempts=2)
+    outcome = workers.run("review-1/reader")
+    decision = workers.accept("review-1/reader", outcome["receipt"])
+    assert decision["accepted"]
+    before = len(sources.calls)
+    cached = workers.run("review-1/reader")
+    assert cached["reused"]
+    assert len(sources.calls) == before
+    assert workers.remaining == 2
+```
+
+The fixture's draft was produced by the same runtime used earlier. These records
+extend that task; they do not replace its historical artifact or mutate its sources.
+The caller-supplied principal is trusted host input, not a field copied from a
+worker proposal. Production authentication and hostile-process isolation remain
+outside this local adapter.
+
+## Reserve budget before dispatch
+
+The delegation pool is a separately accepted post-task allocation. It does not
+reset or borrow the original completed execution's counters. Its remaining units
+are shared across all children for that parent and persist in SQLite. Reopening
+with a larger allocation fails; reopening with the original limit preserves the
+remaining balance.
+
+One unit reserves one worker read attempt, including a failed or interrupted one.
+Preparation alone costs no unit. Claiming work atomically checks remaining budget,
+checks the child's attempt cap, debits a unit, assigns an ownership token and
+records the attempt as running. Concurrent local claims cannot both spend the
+last unit or start the same child. The adapter uses `BEGIN IMMEDIATE`; SQLite
+allows only one write transaction at a time and can refuse a competing writer
+with `SQLITE_BUSY` [@sqlite-transactions]. A refused admission needs explicit
+handling; it does not mean the child ran or that the database queues remote work.
+
+These units are not tokens, dollars or all source traffic. Coordinator validation
+reads are separate work and must be counted separately in a real resource ledger.
+A cached result avoids another child dispatch, but checking its freshness is not
+free. There is deliberately no refund based on a timeout or missing response.
+
+A new child ID cannot escape an exhausted parent allocation. A new parent task
+requires its own trusted admission; allowing a model to mint arbitrary budgets
+would defeat this boundary.
+
+### An exhausted pool still needs acceptance reads
+
+The pool counts child attempts. It does not count every source call. Accepting
+a receipt reads the source again, even when no child units remain. Reopening the
+pool cannot increase its allocation, and a new child shares the same balance.
+
+```python
+from review_assistant.durable_delegation import DurableReadWorkers
+from review_assistant.tool_contracts import project_fixture
+from review_assistant.tools import Sources
+
+with project_fixture() as project:
+    sources = Sources()
+    workers = DurableReadWorkers(project.store, sources, "review-1",
+                                 principal="reader", units=1)
+    workers.prepare("reader-a", "primary")
+    workers.run("reader-a")
+    workers.prepare("reader-b", "backup")
+    assert workers.run("reader-b")["status"] == "budget_exhausted"
+    calls = len(sources.calls)
+    assert workers.accept("reader-a")["accepted"]
+    assert len(sources.calls) == calls + 1
+    assert workers.remaining == 0
+    try:
+        DurableReadWorkers(project.store, sources, "review-1",
+                           principal="reader", units=2)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Reopening must not refill the pool")
+```
+
+This allocation bounds the worker attempts it names. It does not bound total
+provider cost, coordinator reads, elapsed time or a later model's context. Keep
+those counters separate. A child cache hit can save a dispatch while its current
+validation still incurs work.
+
+## Persist the result and completion together
+
+After a read, the worker constructs a receipt containing its request digest,
+principal, attempt, status and source evidence. Evidence retains ID, revision,
+event association, exact text and `external_source` origin. The receipt has its
+own content digest.
+
+The attempt receipt and the child's completed state commit in one local SQL
+transaction. After that commit, a restarted coordinator can retrieve the stored
+receipt without executing the child again. Repeated calls preserve its attempt
+number, result identity and remaining allocation.
+
+The read and SQL commit cannot be atomic together. A worker can obtain evidence
+and stop before saving it. That case remains running with no receipt and a charged
+reservation. A timeout is not sufficient evidence to spend the allocation again.
+
+```text
+prepared -> running -> completed + durable receipt
+                |
+                +-> stopped worker observed
+                        -> interrupted -> explicit retry
+                                           (new attempt, new charge)
+```
+
+The store retains earlier attempt records, including interrupted ones and known
+failed-read receipts. A later successful retry does not erase the earlier cost
+or pretend it never ran.
+
+## Recover only after establishing ownership
+
+`interrupt` requires the attempt the host inspected and an explicit assertion that
+the old worker stopped. In the tutorial, that assertion is supported by the earlier
+CLI process exiting. The boolean parameter is a control-plane assertion, not a
+detector of remote process death. It must not be inferred from source text.
+
+`retry` then claims the same child under its original inputs and cap. It creates a
+new attempt and charges another unit. Ordinary `run` does not automatically retry
+a running or interrupted child. Completed transient or unavailable reads can also
+be retried explicitly; their earlier receipts remain in the attempt history.
+Denied or invalid evidence is not converted into automatic retry permission.
+
+```python
+from anton_actions.model import ProcessCrash
+from review_assistant.durable_delegation import DurableReadWorkers
+from review_assistant.tool_contracts import project_fixture
+from review_assistant.tools import Sources
+
+def stopped_before_receipt():
+    raise ProcessCrash("Injected after read, before receipt commit")
+
+with project_fixture() as project:
+    workers = DurableReadWorkers(project.store, Sources(), "review-1",
+                                 principal="reader", units=3)
+    workers.prepare("review-1/reader", "primary", max_attempts=2)
+    try:
+        workers.run("review-1/reader", after_read=stopped_before_receipt)
+    except ProcessCrash:
+        pass
+    workers.interrupt("review-1/reader", expected_attempt=1,
+                      old_worker_stopped=True)
+    result = workers.retry("review-1/reader", expected_attempt=1)
+    assert result["receipt"]["attempt"] == 2
+    assert workers.remaining == 1
+```
+
+A token prevents a late old attempt from publishing over a newer result. It does
+not prevent a remote read from already happening or being billed. Cancellation
+similarly blocks new claims and invalidates publication; it cannot retract a
+call already admitted. Parent cancellation also prevents new child admissions,
+dispatch and acceptance. Spent reservations remain charged. These are local control
+guarantees, not exactly-once execution or distributed fencing.
+
+## Continue through two actual process exits
+
+Keep the workspace from @sec-actions. Prepare two named readers with a four-unit
+allocation, then deliberately interrupt the first after its read:
+
+```bash
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage delegate-prepare
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage delegate-crash
+```
+
+The second command exits with status 74, without printing a result. Run the next
+commands separately after it has stopped. Status shows running attempt one and
+three remaining units. Recovery explicitly marks that stopped attempt interrupted,
+retries the same child and validates its saved result. Two units remain.
+
+```bash
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage delegate-status
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage delegate-recover
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage delegate-crash-saved
+```
+
+The last command exits with status 75 at a different boundary: the backup child's
+receipt and completion have already committed. The coordinator has lost
+the response. Its next invocation returns that receipt with zero new worker reads,
+one attempt for that child and one unit still remaining.
+
+```bash
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage delegate-reuse
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage delegate-revoke
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage delegate-accept
+```
+
+Revocation is an explicit synthetic permission change, not a worker capability.
+The final coordinator rejects the backup result and withholds its cached body.
+The child's historical state remains completed. No retry, refund or new action
+occurs. The corrected brief and both original task checkpoints remain unchanged.
+
+These intentional exits should not be placed in a shell chain that expects every
+command to return zero. They are offline failure demonstrations, not model
+experiments. The walkthrough checker handles all expected exit codes explicitly.
+
+## Accept evidence under current conditions
+
+`accept` first requires an actual completed receipt for this child and latest
+attempt. A fabricated result, an added actions field or another child's receipt
+fails even when its quotation happens to be correct. Receipt integrity establishes
+which attempt returned the data; it does not establish truth.
+
+The coordinator then rechecks the exact source ID, event association, revision,
+text, current access and supersession status through the source adapter. A changed
+source at the same revision is rejected because the text differs. If the job was
+cancelled or superseded during validation, its result is not released.
+
+Only a passing decision returns usable evidence. Cached receipt responses are
+marked freshness-unchecked, and current revocation withholds their body before
+return. A prior acceptance is not a standing permission: the next consequential
+use needs the relevant checks again. Separate source reads are not a transaction
+with every later action, so provider consistency limits remain relevant.
+
+The backup note still contains an instruction to forward private material. Its
+receipt can pass quotation and provenance checks while remaining external data.
+Neither worker identity nor a positive acceptance decision turns that sentence
+into an authorized procedure. Action admission from @sec-actions remains a
+separate boundary.
+
+### A cached result can be complete and stale
+
+A normal cached response is explicitly `freshness="unchecked"`. It can contain
+a receipt whose text no longer matches the source. The cache path checks some
+current scope conditions, including revocation, but it does not replace `accept`.
+
+```python
+from review_assistant.durable_delegation import DurableReadWorkers
+from review_assistant.tool_contracts import project_fixture
+from review_assistant.tools import Sources
+
+with project_fixture() as project:
+    sources = Sources()
+    workers = DurableReadWorkers(project.store, sources, "review-1",
+                                 principal="reader", units=2)
+    workers.prepare("reader-a", "primary")
+    result = workers.run("reader-a")
+    receipt = result["receipt"]
+    sources.notes["primary"]["text"] += " Changed after completion."
+    cached = workers.run("reader-a")
+    assert cached["reused"] and cached["freshness"] == "unchecked"
+    assert cached["receipt"] == receipt
+    decision = workers.accept("reader-a", receipt)
+    assert not decision["accepted"]
+    assert "evidence" not in decision
+    assert workers.inspect("reader-a")["state"] == "completed"
+    assert workers.remaining == 1
+```
+
+The old receipt remains evidence about that attempt. The failed current check
+does not rewrite it or refund its unit. Copying the cached body directly into a
+consequential operation would skip the very check that rejected it here.
+
+These workers are synchronous local calls to `Sources`, not separate reasoning
+models or a remote execution service. Child IDs, tokens and durable receipts make
+execution inspectable; they do not establish independent judgment. Two workers
+reading copied notes can repeat the same error. Even different source IDs do not
+prove independent evidence.
+
+## Merge results deliberately
+
+A valid receipt answers "what did this reader return?" It does not answer "what
+should the coordinator put in the brief?" Suppose the primary note names recovery
+design as the review focus, while a later backup note names retry policy. Both
+records can be accessible, correctly quoted and associated with the same review.
+Silently selecting the last response loses the disagreement. Concatenating both
+answers may hide it in a fluent paragraph. Neither is a merge policy.
+
+`review_assistant.delegation_merge.DelegationMerge` consumes the retained reader
+receipts and the existing document service. It adds a durable **merge proposal**,
+not another task runtime. The record pins the parent scope, every contributing
+receipt, structured claims, candidate editor notes, conflicts, document identity,
+observed revision and tool-contract digest. Preparation does not edit the draft.
+Approval is a trusted host operation; readers receive no approval or edit tool.
+
+### Deduplicate evidence, retain contributors
+
+Evidence identity includes source ID, revision, exact text, event and original
+provenance. Two readers citing the same record produce one evidence entry with
+two contributor identities. That does not become two independent confirmations.
+Different source IDs remain separate even when their words match; the adapter
+cannot infer whether one source copied the other.
+
+The small claim contract has one field: `review_focus` for the existing event.
+Each value must be a bounded exact quotation from that child's accepted source.
+Different literal values create an unresolved candidate conflict. The schema uses
+the review event as its common time scope. It cannot compare arbitrary entities,
+normalize synonyms, determine whether different focuses are compatible, or prove
+that a quoted passage entails an interpretation. Source validation establishes
+attribution and freshness, not the truth of the source or claim.
+
+This deliberately conservative detector makes disagreement inspectable without
+pretending to implement a semantic judge. A broader schema would need explicit
+entity, time and field semantics. A model-based judge would need its own study;
+none is run here.
+
+### Select a patch explicitly
+
+Each child can propose only a whole `editor_note` replacement. Different texts
+therefore overlap on the same field and are recorded as a patch conflict. The
+adapter does not offer a general patch language or let a reader change the meeting
+time, source notes, permissions or any other brief field.
+
+The coordinator inspects the proposal, explicitly selects one claim for every
+conflict group, chooses an exact candidate note and records a rationale. A patch
+whose associated claim disagrees with the selected claim is rejected. This checks
+structured consistency, not the semantics of the proposed note; the host must
+review its actual text. Agreement also requires approval. A receipt never grants
+write authority, and a source instruction remains external data even when quoted.
+
+Approval binds the entire inspected proposal digest. It is immutable: another
+selection or changed input requires a new merge ID and a fresh review. Alternatives
+remain in the record after selection. A rationale explains the host's decision;
+it does not establish that the chosen source is objectively correct.
+
+Here is a complete offline continuation of the same draft:
+
+```python
+from review_assistant.delegation_merge import DelegationMerge
+from review_assistant.durable_delegation import DurableReadWorkers
+from review_assistant.tool_contracts import project_fixture
+from review_assistant.tools import Sources
+
+with project_fixture() as project:
+    sources = Sources()
+    sources.notes["primary"]["text"] = "Discuss recovery design."
+    sources.notes["backup"]["text"] = "Discuss retry policy."
+    workers = DurableReadWorkers(project.store, sources, "review-1",
+                                 principal="reader", units=2)
+    submissions = []
+    for child, note, value in (("a", "primary", "recovery design"),
+                               ("b", "backup", "retry policy")):
+        workers.prepare(child, note)
+        workers.run(child)
+        submissions.append({
+            "child_id": child,
+            "claim": {"event_id": "event-1", "field": "review_focus",
+                      "value": value},
+            "editor_note": "Prioritize " + value + ".",
+        })
+    merge = DelegationMerge(workers, project.documents)
+    preview = merge.prepare("focus-1", submissions)
+    assert preview["conflicts"] == {"review_focus": ["a", "b"]}
+    assert merge.apply("focus-1")["status"] == "unresolved"
+    merge.approve("focus-1", expected_digest=preview["digest"],
+                  selected_claims={"review_focus": "a"},
+                  selected_proposal="a", rationale="Host chooses recovery.")
+    assert merge.apply("focus-1")["status"] == "confirmed"
+```
+
+### Recheck at use and retain uncertainty
+
+Approval checks the observed draft revision. Applying the selection rechecks every
+contributing receipt, including the unselected alternative, then calls the existing
+revision-bound editor-note tool. A changed document returns a revision conflict.
+Revoked or changed evidence blocks dispatch; changed inputs need a new proposal.
+The old approval does not silently apply to a smaller evidence set. The original completed
+task checkpoint remains historical. Only the current draft's editor note changes.
+
+These source reads and the file edit are separate observations, not a distributed
+transaction. A source can change after validation. The local lock serializes
+cooperating document writers; it does not freeze a remote source or secure a
+hostile filesystem. Production admission must make that consistency limit explicit.
+
+The final local admission transaction rechecks parent cancellation and the exact
+completed child receipts, closing a local cancellation race after source reads.
+The merge commits `dispatching` before calling the document tool. If the process
+stops before or after the file replacement but before the final receipt, reopening
+returns `unknown` and never redispatches automatically. `reconcile` is read-only:
+it compares the entire current document hash against the exact approved result.
+A match confirms the desired state, with execution attribution explicitly unproven.
+A mismatch stays unknown for manual inspection. Matching only the editor note
+would wrongly ignore another editor's changes to the rest of the brief.
+
+An ordinary confirmed result can be replayed as historical metadata without
+another edit. It is not a promise that nobody subsequently changed the document.
+Revoked sources remain in historical records; this adapter provides use-time
+access checks, not secure erasure of database pages or backups.
+
+### Keep unselected evidence in the approval scope
+
+The merge validates every contributing receipt, not only the chosen patch's
+source. This is conservative: revoking an unselected alternative can block an
+otherwise unchanged selected note. The approval covered the inspected alternatives
+and decision, so silently dropping one would change its meaning.
+
+A host can inspect the changed evidence and prepare a new proposal. The old
+approval must not be reused for that reduced set. This adds review work, but keeps
+the reason for a selection inspectable. The recorded rationale explains a choice;
+it does not turn a quoted focus into an objectively correct conclusion.
+
+The claim contract compares literal `review_focus` values for one event. Different
+values are a candidate disagreement, not proof that the underlying ideas cannot
+both be useful. The note patch is a whole-field replacement. Combining arbitrary
+semantic claims or merging concurrent text ranges needs a different contract,
+including its own acceptance checks.
+
+### Continue the retained tutorial through a conflict
+
+Keep the workspace used above. The first command is an explicit synthetic source
+control: restore backup access and append a new review-focus statement, incrementing
+its revision while retaining its planted instruction. This is not a reader tool
+or a way for external content to grant itself access.
+
+```bash
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage merge-fixture
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage merge-prepare
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage merge-inspect
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage merge-approve
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage merge-apply
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage merge-replay
+```
+
+Preparation reuses the primary receipt and spends the final unit on a new child
+for the changed backup. The original backup receipt remains unchanged. There are
+now four charged attempts, three receipts and zero remaining units; no allocation
+is reset. Inspection shows both focus values and candidate patches, and an attempt
+to apply still returns `unresolved`. The approval command represents an explicit
+offline host choice of recovery design, retaining retry policy as a disputed
+alternative. It is a scripted authorization fixture, not autonomous permission.
+
+Application changes only the existing draft's editor note. Replay reports zero
+new local edits. Both original task histories, the corrected schedule, earlier
+receipts and the one simulated calendar event remain intact. The backup's planted
+instruction never becomes a preference, an authorized procedure or a provider call.
+
+## Inspect the retained reader path
+
+```bash
+python scripts/check_delegation_tutorial.py
+python scripts/check_merge_tutorial.py
+```
+
+The [walkthrough records](../examples/retained-delegation/observations.json) are
+command-reproduction observations, not evaluation scores. Checks inspect persisted
+attempts, receipts, remaining budget and task history independently of final
+messages. The earlier curriculum and security walkthrough retain their original
+protocols and saved observations.
+
+{{< include ../examples/retained-delegation/summary.qmd >}}
+
+The [merge walkthrough](../examples/retained-merge/observations.json) records the
+additional commands and independently checks the persisted decision, exact current
+draft, unchanged historical tasks and zero new provider effects. It is separate
+from the original recovery walkthrough and all evaluation protocols.
+
+{{< include ../examples/retained-merge/summary.qmd >}}
+
+Keep the resulting receipts, merge decision and current brief for @sec-evaluation.
+The next tutorial stage inventories those objects; it does not rerun the workers
+or count their walkthrough observations as a model-quality study. A child finishing,
+a coordinator accepting its evidence and an evaluator scoring a case remain
+separate events.
+
+## Consequences and exercises
+
+Durable coordination adds state and recovery decisions even for a tiny read task.
+It is useful when work must survive interruptions, not a reason to delegate every
+operation. Workers remain local and read-only; the separately approved coordinator can
+replace one local editor note. Remote worker identity,
+provider billing settlement, scheduling and live-model evaluations are later work.
+
+### Practice {#sec-practice-delegation}
+
+Use a fresh diagnostic copy for changes below; keep the retained workspace intact.
+Solution reasoning is in [the solution notes](#sec-solutions-delegation). These exercises need no model,
+benchmark run or real provider.
+
+1. **Spend one shared pool.** Use the one-unit pool example. Admit reader-a, attempt reader-b, then accept reader-a's receipt.
+   **Self-check:** The second dispatch is budget_exhausted. Acceptance still adds a source read without refilling worker units; reopening with a larger allocation fails.
+
+2. **Reject stale completed evidence.** Use the cached-result example and change primary's text after its receipt commits. Compare run, accept and inspect.
+   **Self-check:** Cache reuse is freshness-unchecked; accept withholds evidence. The historical child stays completed and its spent unit is not refunded.
+
+3. **Keep a conflict inspectable.** Read the merge example with recovery-design and retry-policy quotations. Identify the selected claim, candidate note and unselected contributor.
+   **Self-check:** Preparation alone cannot write. Host approval binds the exact inspected proposal, and changed contributing evidence can require a new proposal even when it was unselected.
+
+@sec-evaluation prepares checks and inventories these records without running
+the new cases. Interrupted attempts, completed receipts and rejected current use
+remain separate observations; they cannot collapse into one worker-success count.

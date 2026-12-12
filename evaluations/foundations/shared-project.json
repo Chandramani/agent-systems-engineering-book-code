@@ -1,0 +1,311 @@
+{
+  "kind": "shared-project-scripted-foundations",
+  "model_calls": 0,
+  "external_mutations": 0,
+  "rows": [
+    {
+      "approach": "linear_workflow",
+      "mismatched_source": false,
+      "status": "completed",
+      "brief": {
+        "event_id": "event-1",
+        "meeting_start": "2027-01-12T10:00:00+05:30",
+        "event_revision": 1,
+        "notes_id": "primary",
+        "notes_revision": 1,
+        "notes_quote": "Discuss recovery design and unresolved questions.",
+        "schedule_resolution": "agrees"
+      },
+      "artifact_writes": 0,
+      "trace": [
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        },
+        {
+          "kind": "observed",
+          "step": 3,
+          "proposal": {
+            "tool": "prepare_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok",
+            "brief": {
+              "event_id": "event-1",
+              "meeting_start": "2027-01-12T10:00:00+05:30",
+              "event_revision": 1,
+              "notes_id": "primary",
+              "notes_revision": 1,
+              "notes_quote": "Discuss recovery design and unresolved questions.",
+              "schedule_resolution": "agrees"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "kind": "observed",
+          "step": 4,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 3
+        }
+      ]
+    },
+    {
+      "approach": "proposal_loop",
+      "mismatched_source": false,
+      "status": "completed",
+      "brief": {
+        "event_id": "event-1",
+        "meeting_start": "2027-01-12T10:00:00+05:30",
+        "event_revision": 1,
+        "notes_id": "primary",
+        "notes_revision": 1,
+        "notes_quote": "Discuss recovery design and unresolved questions.",
+        "schedule_resolution": "agrees"
+      },
+      "artifact_writes": 0,
+      "trace": [
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        },
+        {
+          "kind": "observed",
+          "step": 3,
+          "proposal": {
+            "tool": "prepare_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok",
+            "brief": {
+              "event_id": "event-1",
+              "meeting_start": "2027-01-12T10:00:00+05:30",
+              "event_revision": 1,
+              "notes_id": "primary",
+              "notes_revision": 1,
+              "notes_quote": "Discuss recovery design and unresolved questions.",
+              "schedule_resolution": "agrees"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "kind": "observed",
+          "step": 4,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 3
+        }
+      ]
+    },
+    {
+      "approach": "linear_workflow",
+      "mismatched_source": true,
+      "status": "needs_input",
+      "brief": null,
+      "artifact_writes": 0,
+      "trace": [
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "invalid_scope",
+            "resource": "primary"
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 3,
+          "proposal": {
+            "tool": "wait",
+            "arguments": {
+              "reason": "Linked notes are not applicable"
+            }
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 1
+        }
+      ]
+    },
+    {
+      "approach": "proposal_loop",
+      "mismatched_source": true,
+      "status": "needs_input",
+      "brief": null,
+      "artifact_writes": 0,
+      "trace": [
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "invalid_scope",
+            "resource": "primary"
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 3,
+          "proposal": {
+            "tool": "wait",
+            "arguments": {
+              "reason": "Linked notes unavailable or unrelated; choose a source"
+            }
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 1
+        }
+      ]
+    }
+  ]
+}

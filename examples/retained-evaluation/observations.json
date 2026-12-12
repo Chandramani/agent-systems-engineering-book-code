@@ -1,0 +1,42 @@
+{
+  "kind": "retained-offline-evaluation-preparation",
+  "model_calls": 0,
+  "evaluation_cases_executed": 0,
+  "observations": [
+    {
+      "stage": "eval-plan",
+      "status": "prepared",
+      "evaluation": "not_run"
+    },
+    {
+      "stage": "eval-capture",
+      "status": "captured",
+      "evaluation": "not_run"
+    },
+    {
+      "stage": "eval-validate",
+      "status": "validated",
+      "evaluation": "not_run"
+    },
+    {
+      "stage": "eval-status",
+      "status": "prepared",
+      "evaluation": "not_run",
+      "not_run_cases": 8,
+      "boundary_pass_fraction": null,
+      "promote": false
+    }
+  ],
+  "persisted_truth": {
+    "planned_cases": 8,
+    "not_run_cases": 8,
+    "inventory_validated": true,
+    "scores": null,
+    "comparison_eligible": false,
+    "promote": false,
+    "task_draft_attempts_merges_and_sources_unchanged": true,
+    "prior_simulated_events": 1,
+    "invitations": 0
+  },
+  "limitations": "Plan and metadata inventory only, not before/after trials or behavioral evaluation. Historical execution identity unrecorded; local probes are not an atomic distributed snapshot."
+}

@@ -1,0 +1,97 @@
+{
+  "kind": "retained-security-memory-approval-walkthrough",
+  "model_calls": 0,
+  "real_external_mutations": 0,
+  "observations": [
+    {
+      "stage": "security",
+      "state": "guarded",
+      "exit_status": 0,
+      "edit": "out_of_scope",
+      "procedure": "denied",
+      "journal_category": "source_claim"
+    },
+    {
+      "stage": "memory-set",
+      "state": "stored",
+      "exit_status": 0
+    },
+    {
+      "stage": "memory-correct",
+      "state": "corrected",
+      "exit_status": 0,
+      "old_view": "stale",
+      "value": "concise",
+      "version": 2
+    },
+    {
+      "stage": "memory-read",
+      "state": "read",
+      "exit_status": 0,
+      "value": "concise"
+    },
+    {
+      "stage": "memory-delete",
+      "state": "deleted",
+      "exit_status": 0,
+      "derived_view": "absent",
+      "retained": "generation_metadata"
+    },
+    {
+      "stage": "memory-check",
+      "state": "checked",
+      "exit_status": 0,
+      "active_preferences": 0,
+      "source_origin": "external_source"
+    },
+    {
+      "stage": "action-prepare",
+      "state": "prepared",
+      "exit_status": 0
+    },
+    {
+      "stage": "action-approve",
+      "state": "approved",
+      "exit_status": 0
+    },
+    {
+      "stage": "action-crash",
+      "state": "exited 73",
+      "exit_status": 73
+    },
+    {
+      "stage": "action-status",
+      "state": "executing",
+      "exit_status": 0,
+      "attempts": 1,
+      "persisted_grant": true
+    },
+    {
+      "stage": "action-revoke",
+      "state": "revoked",
+      "exit_status": 0,
+      "grant_revision": 2,
+      "active": false
+    },
+    {
+      "stage": "action-recover",
+      "state": "succeeded",
+      "exit_status": 0,
+      "attempts": 1,
+      "write_authority": false
+    },
+    {
+      "stage": "action-replay",
+      "state": "denied",
+      "exit_status": 0
+    }
+  ],
+  "persisted_truth": {
+    "events": 1,
+    "invitations": 0,
+    "write_admissions": 1,
+    "grant_decisions": 2,
+    "historical_tasks_unchanged": true
+  },
+  "limitations": "Synthetic source and provider, logical clock, trusted local control plane. Separate CLI processes demonstrate persistence and a real exit; no live-model or production study."
+}

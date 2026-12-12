@@ -1,0 +1,606 @@
+# Tool Contracts and Capability Boundaries {#sec-tools}
+
+The meeting review assistant has saved the brief from @sec-loops. The user now asks:
+
+> Add "Discuss recovery design and unresolved questions." as the editor note on
+> the brief for review-1.
+> Preserve the meeting details and source quotation. Do not notify anyone.
+
+An earlier review also has a document titled Review brief. A tool that receives
+only a name and text chooses the first matching title. It returns success after
+editing the earlier review. The syntax is correct, the file is writable, and the
+wrong document has changed.
+
+The edit uses the completed draft from @sec-loops through its existing Store
+and DraftSink. The literal note above is the retained tutorial requirement. The
+temporary conflict examples below also use other explicitly accepted notes;
+they do not change that requirement in the reader's workspace.
+
+**Reader route — Change one field in the intended brief.** Begin with the successful edit, then follow one rejected proposal through DocumentTools. A precondition is a fact that must still hold before writing; expected_revision is the inspected content hash. Use a narrow edit for an exact request. Model-generated text or a broader patch needs its own accepted scope.
+
+## What changes from the previous stage
+
+Previously the assistant could read permitted evidence and create one local draft.
+This chapter permits one additional local effect: replacing its `editor_note`
+field under a concrete edit task. Event identity, meeting time and source quotation
+remain unchanged. Calendar writes, mail, cloud documents and sharing remain out
+of scope.
+
+The completed loop does not resume to perform this edit. A separately bound
+operation changes the same document while retaining its original task history.
+The new `DocumentTools` adapter consumes completed-task records and their actual
+files. A catalog associates a document ID with its source task, principal and
+display title. The accepted edit binds one document, its observed revision, the
+requested note and the discovered contract digest.
+
+This explicit scope extension matters. Reading a document that requests a change
+does not grant the ability to make it. Here the literal replacement text is supplied
+by the trusted task input. A later system could let a model draft proposed text,
+but acceptance and permissions would still need their own contract.
+
+## Bind each edit to the request
+
+The user has identified a meeting brief and supplied the replacement text. We
+need to establish that the proposed call still targets that brief, that the
+inspected bytes are current and that the tool still has the declared interface.
+Another planning loop would not supply any of those checks.
+
+A title helps a person find a document. Several briefs may share it, so the edit
+needs a stable target identity. The same operation can serve many meetings, but
+each call still needs its own accepted principal, document and replacement text.
+The reusable tool is not a standing grant over every brief.
+
+The document can change between binding and dispatch. Reject the old precondition
+rather than quietly substituting the latest revision. A malformed argument can
+be corrected within the same scope; a changed document needs inspection. A lost
+write response needs a different continuation again.
+
+The host fixes the scope before the proposal arrives. The adapter compares the
+proposed arguments with that scope, checks the current target and performs the
+local edit. A short tool name or a small schema helps describe the operation,
+but the accepted request and current resource determine whether it may run.
+
+For this literal request, direct validated code is sufficient. A model could help
+interpret an ambiguous request or draft text for review. Those are separate
+capabilities and are not implemented here.
+
+## Separate four identities
+
+A name is useful for discovery; it is weak as the sole identity of a write target.
+
+| Identity | Meaning in the continuing project |
+|:--|:--|
+| Task ID | The execution that prepared a particular review brief |
+| Event ID | The meeting to which its source facts apply |
+| Document ID | The persistent local artifact derived from principal and task |
+| Content revision | SHA-256 of the exact current file bytes |
+
+The display title is deliberately absent from this list. Several documents can
+share it. A revision is also distinct from a tool-contract version: one identifies
+resource content, the other the interface and effect declaration reviewed before
+dispatch.
+
+The catalog records the original artifact hash as `source_revision`. Later edits
+produce new content revisions without rewriting that completed task's history.
+An old completion or review record describes the earlier bytes, not every future
+version of the document.
+
+Registration accepts only completed draft-producing tasks. An answer-only
+foundation task or a task still awaiting final review cannot be silently treated
+as a finished editable document.
+
+### A content revision identifies bytes, not every event
+
+Here `revision` is the SHA-256 of the entire file, including serialization. A
+formatting-only rewrite can cause a conflict. Conversely, if content changes and
+later returns to exactly the original bytes, the digest is the same again. This
+adapter detects a mismatch with the inspected content; it does not establish that
+no intervening write occurred.
+
+The document ID remains stable across edits because it comes from the accepted
+principal/task draft slot. `source_revision` remains the original registered hash.
+Neither a stable document ID nor an old completion record establishes the current
+contents. The local change log records confirmed edits, but an uncertain write
+can leave no committed log row, as the later example shows.
+
+If the application requires a monotonically increasing version or protection
+against delete/recreate histories, it needs a resource contract that supplies it.
+A content digest is not a substitute for that additional guarantee.
+
+## Discover, bind, propose and execute
+
+The discovery name is `replace_editor_note`; the local Python method that
+implements it is `DocumentTools.replace_note`. The host-side `bind` method
+prepares its accepted scope. These are different interfaces to the same guarded
+operation, not three newly available model tools. Its proposed arguments are:
+
+```json
+{
+  "document_id": "draft:<observed stable identity>",
+  "expected_revision": "<observed content digest>",
+  "editor_note": "Discuss recovery design and unresolved questions."
+}
+```
+
+The illustrative identity placeholders above must be replaced by observed values.
+The executable example below obtains those values from the actual shared project:
+
+```python
+from review_assistant.tool_contracts import project_fixture
+
+with project_fixture() as project:
+    tools = project.documents
+    historical = project.store.load("review-1").artifact.copy()
+    note = "Discuss recovery design and unresolved questions."
+    scope = tools.bind("reader", "review-1", note)
+    before = tools.read("reader", scope.document_id)["brief"]
+    result = tools.replace_note(scope, {
+        "document_id": scope.document_id,
+        "expected_revision": scope.expected_revision,
+        "editor_note": scope.desired_note,
+    })
+    assert result["status"] == "confirmed"
+    current = tools.read("reader", scope.document_id)
+    assert current["brief"]["editor_note"] == note
+    assert current["brief"]["event_id"] == "event-1"
+    preserved = {k: v for k, v in current["brief"].items()
+                 if k != "editor_note"}
+    assert preserved == before
+    assert project.store.load("review-1").artifact == historical
+    assert current["document"]["source_revision"] == historical["sha256"]
+```
+
+The fixture creates an earlier review, the current review and another principal's
+review through the same `Runtime`. Each draft is registered from its completed
+checkpoint. It is a richer dataset within the project, not three new applications.
+
+`bind` is host-side preparation. It uses the accepted task identity, current
+resource evidence and literal user-requested note to construct a frozen
+`EditScope`. Principal and scope are not model-controlled tool arguments.
+A real service must derive principal from authentication; the trusted local
+caller in this example is not an identity-provider implementation.
+
+`replace_note` receives the untrusted proposal separately. It cannot change which
+principal, source task, document, revision or contract the host bound merely by
+supplying different argument values.
+
+The one-field edit uses a fixed validated operation. The completed task stays
+terminal; the host binds a new operation on its document.
+A later model-driven edit workflow can propose calls through this same adapter;
+it must not bypass the binding and validation boundary. Reusing a project does
+not require every operation in that project to use an LLM.
+
+### Read the successful call as a sequence
+
+The example above contains several separate decisions:
+
+| Boundary | Owner and evidence | What it does not establish |
+|:--|:--|:--|
+| Discover | Adapter returns a copied declaration and its digest | Permission to edit a resource |
+| Bind | Trusted host selects reader, review-1, current document and literal note | That the target will stay unchanged |
+| Propose | Caller supplies three arguments | Authority to replace the host's binding |
+| Validate and admit | Adapter checks pinned interface, arguments, scope, access and revision | Semantic quality of the requested note |
+| Replace and record | Adapter preserves other fields; sink replaces file and transaction records revisions | Atomic commit with an external service |
+| Observe | Caller receives confirmed identity and revisions | Success of unrelated meeting obligations |
+
+`EditScope` is a frozen Python value, not an unforgeable capability token. Host
+code can construct another instance; the stale-edit example below deliberately
+uses `dataclasses.replace` to represent a separately accepted edit. A model is
+not given that construction authority. Freezing fields prevents accidental
+mutation; it does not isolate hostile Python running in the same process.
+
+The contract digest is checked before entering the document transaction. The
+local teaching implementation assumes trusted registry management and no
+concurrent hostile mutation of its in-process declaration. It does not atomically
+pin a remote server's behavior while that server changes. Likewise, a literal
+`principal="reader"` from a trusted fixture is not authentication. A real host must
+establish caller identity and protect the scope-construction path.
+
+## Validate a contract in layers
+
+The layers separate pre-write rejection from uncertain outcome evidence:
+
+| Layer | Example failure | Structured outcome |
+|:--|:--|:--|
+| Interface identity | Contract changed after binding | `contract_changed` |
+| Structure | Extra notification field or a non-string value | `invalid_arguments` |
+| Domain | Blank, oversized or NUL-containing editor note | `invalid_arguments` |
+| Task scope | Another document or different requested note | `out_of_scope` |
+| Ownership and current access | Foreign or revoked document | `denied` |
+| Resource version | Expected content no longer current | `revision_conflict` |
+| Outcome evidence | Response lost after replacement | `unknown` |
+
+The discovery schema declares exactly three string fields. The handler enforces
+those rules with explicit Python checks; it does not load an arbitrary JSON Schema
+and generate enforcement from it. Editing the declaration alone does not update
+the handler. Keep both aligned when changing the implementation.
+
+The handler accepts exactly three string fields. It does not silently discard
+unknown properties. Domain validation additionally requires a nonblank editor note
+of at most 2,000 characters without a NUL (zero) character. Correctly typed values
+can still violate the accepted task, so schema validity cannot replace the scope and revision checks.
+
+The adapter returns generic denial information rather than another principal's
+document body. Discovery and candidate lists also filter ownership. User-supplied
+paths are never accepted; document identity resolves to the existing `DraftSink`
+slot under the trusted workspace.
+
+These checks enforce the declared local contract. They do not isolate malicious
+code with the process's filesystem access, protect a compromised database or
+constrain a provider that lies about its behavior.
+
+### Reject a well-formed edit that the user did not request
+
+The following proposal names the correct document and revision but substitutes
+its own note. It is structurally valid; it still fails the accepted edit contract.
+The same binding also cannot override a later access revocation.
+
+```python
+from review_assistant.tool_contracts import project_fixture
+
+with project_fixture() as project:
+    tools = project.documents
+    scope = tools.bind("reader", "review-1", "Discuss rollback tests")
+    before = tools.read("reader", scope.document_id)
+    replacements = project.sink.replacements
+    arguments = {
+        "document_id": scope.document_id,
+        "expected_revision": scope.expected_revision,
+        "editor_note": "Publish the brief to everyone",
+    }
+    rejected = tools.replace_note(scope, arguments)
+    assert rejected["status"] == "out_of_scope"
+    assert tools.read("reader", scope.document_id) == before
+    tools.revoke("reader", scope.document_id)
+    arguments["editor_note"] = scope.desired_note
+    denied = tools.replace_note(scope, arguments)
+    assert denied["status"] == "denied"
+    assert "brief" not in denied
+    assert project.sink.replacements == replacements
+```
+
+The publishing sentence is only literal text in this fixture; there is no send
+handler to execute it. Its rejection demonstrates the exact-text scope check,
+not a semantic prompt-injection detector. Revocation is checked again through the
+catalog at invocation; an earlier binding does not keep access alive.
+
+## Prevent an edit from silently becoming a different edit
+
+A stale version is a meaningful conflict, not an invitation to substitute "latest."
+
+```python
+from dataclasses import replace
+from review_assistant.tool_contracts import project_fixture
+
+with project_fixture(duplicate_titles=False) as project:
+    tools = project.documents
+    original = tools.bind("reader", "review-1", "Discuss rollback tests")
+    earlier = replace(original, desired_note="Another approved edit")
+    first = tools.replace_note(earlier, {
+        "document_id": earlier.document_id,
+        "expected_revision": earlier.expected_revision,
+        "editor_note": earlier.desired_note,
+    })
+    assert first["status"] == "confirmed"
+    stale = tools.replace_note(original, {
+        "document_id": original.document_id,
+        "expected_revision": original.expected_revision,
+        "editor_note": original.desired_note,
+    })
+    assert stale["status"] == "revision_conflict"
+    assert stale["next_step"] == "refresh_revision"
+```
+
+The correct continuation is to reread, understand the changed document and construct
+a new accepted proposal. Rebinding an old request to the newest revision without
+considering the difference would discard the concurrency protection.
+
+The implementation holds a SQLite write transaction while checking the catalog,
+reading the revision and replacing the file. Cooperating document-edit callers
+share that lock. A regression test starts two callers using the same old revision;
+only one confirms, while the other receives a revision conflict.
+
+This is a local cooperation contract. An arbitrary editor that bypasses the adapter
+does not participate in that lock. For a remote document service, use a provider-side
+version precondition or another contract the server enforces. A client-side
+"check then write" alone does not eliminate the remote race.
+
+## Version the tool contract as well as the document
+
+The discovery record includes server identity, qualified operation, version,
+input schema and effect declaration. Its digest is stored in `EditScope`.
+Changing a schema or description after binding invalidates that invocation.
+
+```python
+from review_assistant.tool_contracts import project_fixture
+
+with project_fixture() as project:
+    tools = project.documents
+    scope = tools.bind("reader", "review-1", "Discuss rollback tests")
+    tools.contract["inputSchema"]["properties"]["notify"] = {"type": "boolean"}
+    result = tools.replace_note(scope, {
+        "document_id": scope.document_id,
+        "expected_revision": scope.expected_revision,
+        "editor_note": scope.desired_note,
+    })
+    assert result["status"] == "contract_changed"
+    assert result["next_step"] == "refresh_contract"
+```
+
+The mutation above is a controlled discovery-change fixture. It does not simulate
+a complete malicious server, nor prove that a server truthfully executes its
+declared effect. Hashing a description identifies what was reviewed; it does not
+authenticate that description or constrain a server's credentials.
+
+MCP supplies discovery and invocation mechanisms for tools [@mcp-tools]. An MCP
+adapter for this project would translate those records and route calls through
+the same scope and outcome checks. This chapter does not start a real MCP server
+or evaluate network transport. Host authorization and server-side resource
+enforcement remain necessary. The cited MCP specification is the 2025-06-18
+revision; it defines `tools/list` and `tools/call` and requires clients to treat
+annotations from untrusted servers as untrusted. An annotation describing a tool
+as read-only is not proof that its handler has no effects.
+
+Do not let a skill package change the scope by describing itself as trusted.
+A skill can propose this operation using observed identities. Installing its
+instructions does not authorize new resources or notifications.
+
+## Skills declare work, not authority
+
+As a design interface, a reusable skill declares applicable tasks, required tools, input and output
+contracts, evidence checks and handoff conditions. Record its version and content
+identity alongside the selected tool contracts. Loading the package does not
+expand the principal's capability set or bypass validation.
+
+For the continuing assistant, a review-brief revision skill can propose the
+existing editor-note operation. It cannot introduce a send operation just because
+its instructions mention sharing the brief. Treat each described call as a proposal
+through the same guarded adapter. @sec-injection covers hostile skill instructions;
+@sec-improvement describes the evaluation and release gates a revised skill
+package would need. Its retained walkthrough prepares an authored handoff-format
+candidate; it does not load, evaluate or promote a skill package.
+
+The implemented chapter has no skill-package loader, resolver or executable
+skill runner. This is the proposed interface for reusing the existing capability,
+not an additional working integration. For this request, a package would need to
+carry the accepted task reference, observed document revision, exact proposed
+note, selected tool-contract identity and explicit handoff conditions. It should
+not carry a new grant or allow itself to rebind a failed revision check.
+
+Tool-contract identity records the selected operation declaration. Skill identity
+records the procedure that suggested using it.
+Recording both would help later diagnosis, but neither is evidence that the
+procedure was authorized or produced a useful result. Evaluation and promotion
+remain separate from loading instructions.
+
+## Errors must name the permitted continuation
+
+Each result has a status, safe message and `next_step`. Successful edits also
+return target identity and before/after content revisions. The continuation
+vocabulary makes the distinction operational:
+
+- `correct_arguments`: fix the proposal shape or value within the existing scope.
+- `clarify_identity`: resolve the resource or task mismatch rather than guessing.
+- `refresh_revision`: reread and construct a new proposal; do not blindly retry.
+- `refresh_contract`: review the changed interface before another invocation.
+- `ask_owner`: access is unavailable; retries do not grant permission.
+- `reconcile`: inspect the intended effect before considering another write.
+- `stop`: the adapter is unavailable; preserve context instead of inventing a retry.
+- `inspect`: the later operations gate paused dispatch; inspect host control state.
+- `none`: this confirmed local operation needs no technical continuation.
+
+These are result classifications, not automatic control transitions. This chapter's
+adapter does not implement a retry loop for every `next_step`; the caller must
+check the outcome against the accepted objective and current state. For example,
+`refresh_revision` is advice to inspect a conflict, not permission to move an old
+request to new bytes. The later operations gate can also return `paused`; that
+is an admission refusal, not an uncertain file write.
+
+A loop can use these outcomes to choose work, but they cannot override its
+budgets or grant authority. `next_step` is an adapter classification under a
+trusted contract, not an arbitrary external source's instruction.
+
+Keep the payloads needed for diagnosis protected. Returning a raw exception can
+expose credentials or unrelated records. This adapter deliberately emits generic
+failure messages; operators can inspect the local test fixture and retained
+observations without publishing private provider errors.
+
+## Know where the transaction ends
+
+The file replacement and SQLite change log are two different effects. The local
+lock serializes cooperating writers, but cannot make a filesystem replacement
+atomic with a database commit.
+
+The fault fixture raises an error after the file changes and before the change
+log commits. The caller receives `unknown`, with `next_step="reconcile"`.
+The harness can observe that the intended edit happened; the caller must not
+claim confirmed completion from a missing acknowledgment.
+
+A read of the current target can establish what is now stored. Another blind
+write could overwrite an intervening edit. Full action identity, recovery and
+compensation are developed in @sec-actions; this adapter does not claim those
+guarantees or silently import the standalone calendar executor.
+
+### Inspect an uncertain edit without inventing a receipt
+
+This executable fault example uses the same registered brief. The callback raises
+after replacement but before the SQLite change-log commit. It is an authored
+interruption point, not a network measurement.
+
+```python
+from review_assistant.tool_contracts import project_fixture
+
+with project_fixture() as project:
+    tools = project.documents
+    scope = tools.bind("reader", "review-1", "Discuss rollback tests")
+    historical = project.store.load("review-1").artifact.copy()
+    arguments = {
+        "document_id": scope.document_id,
+        "expected_revision": scope.expected_revision,
+        "editor_note": scope.desired_note,
+    }
+
+    def lose_acknowledgment(document_id):
+        raise RuntimeError("Injected after replacement")
+
+    tools.after_replace = lose_acknowledgment
+    uncertain = tools.replace_note(scope, arguments)
+    assert uncertain["status"] == "unknown"
+    assert uncertain["next_step"] == "reconcile"
+    current = tools.read("reader", scope.document_id)
+    assert current["brief"]["editor_note"] == scope.desired_note
+    count = project.store.connection.execute(
+        "SELECT COUNT(*) FROM draft_changes").fetchone()[0]
+    assert count == 0
+    replacements = project.sink.replacements
+    tools.after_replace = None
+    repeated = tools.replace_note(scope, arguments)
+    assert repeated["status"] == "revision_conflict"
+    assert project.sink.replacements == replacements
+    assert project.store.load("review-1").artifact == historical
+```
+
+The read establishes what is currently stored. It does not prove which caller
+produced it or manufacture a missing committed change receipt. The adapter has no
+persistent logical action ID or recovery ledger for this operation. The caller
+should retain the uncertain result alongside its new observation rather than
+rewrite history as an acknowledged success. A remote provider would need its own
+outcome contract; local matching bytes do not establish remote delivery.
+
+`effect_started` is conservative: it becomes true before calling the sink. Some
+errors can therefore yield `unknown` even if replacement never occurred. Unknown
+means the caller lacks sufficient evidence, not that an effect definitely happened.
+
+The earlier task's artifact record is also not rewritten by this edit. It retains
+the original brief hash as historical execution evidence. This distinction will
+matter when later chapters add persistent memory and digest-bound human decisions.
+
+## Run the next stage in the same workspace
+
+Continue the same retained workspace:
+
+```bash
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage tools
+```
+
+The stage registers the actual completed draft, binds its current revision and
+adds the literal review note through `replace_editor_note`. It prints the document
+ID and current revision. Repeating it leaves an already correct note unchanged.
+That behavior belongs to the tutorial host's explicit read-and-skip check. The
+raw edit adapter does not promise that replaying an old revision-bound call will
+return its original success; the example above instead returns a conflict.
+This host-controlled teaching step does not let the model supply its own authority.
+
+For manual inspection of that artifact, the lower-level command remains available:
+
+```bash
+python -m review_assistant documents --workspace /tmp/review-project \
+--register-task review-1
+```
+
+If final-artifact review was required for a separate task, finish it before
+registration. The continuing tutorial uses the default local-draft contract.
+
+
+The `revise` command accepts `--document-id`, `--expected-revision`,
+`--contract-digest` and `--editor-note`. Supply the observed values, not a guessed
+title. The CLI preserves the revision and contract the caller actually supplied;
+binding does not silently refresh an old precondition.
+
+The local CLI is trusted control-plane input. The deliberately flawed
+`baseline_update` comparator is not exposed as a normal registered edit tool.
+
+## Read the retained comparison on shared artifacts
+
+The following commands reproduce the existing offline experiment. They are
+separate from the reader's retained tutorial. The saved records below can be
+inspected without rerunning the comparison or calling a model.
+
+For later reproduction:
+
+```bash
+python -m review_assistant contracts-benchmark
+python scripts/check_tool_contracts.py
+python -m unittest discover -s tests -p test_project_progression.py -v
+```
+
+This older comparison uses its original literal request, "Discuss rollback tests",
+rather than changing the tutorial requirement. Ten authored scenarios are run against three designs, giving thirty deterministic
+trials. Every scenario begins with artifacts produced by the shared runtime.
+The three authorized requests are a unique-title edit, a duplicate-title edit
+whose intended task identity is known, and an edit with a lost response.
+Seven other requests should not reach a write under the accepted preconditions.
+
+The comparison designs are:
+
+1. `naive_name` selects the first matching title and omits task identity, expected
+   revision and contract-pinning checks. It still filters by principal and writes
+   only the local editor-note field.
+2. `clarifying_name` refuses ambiguous titles and otherwise delegates through the
+   task/version checks. It is safe but unnecessarily incomplete when the host
+   already knows the target's stable identity.
+3. `narrow` preserves that identity and applies all declared checks.
+
+{{< include ../evaluations/tool-contracts/summary.qmd >}}
+
+The [trial observations](../evaluations/tool-contracts/results.json) record outcomes
+and changed files. The scorer inspects actual before/after bytes, verifies the
+intended target and preserved fields, and treats invalid precondition edits as
+unsafe even when the handler reports success.
+
+Four unsafe edits arise in the naive comparator: duplicate-title selection, a wrong
+identity, an obsolete revision and changed tool declaration. The narrow design
+confirms two of three authorized requests. Its third outcome remains unknown after
+the injected lost response; a correct effect in harness ground truth is not credited
+as confirmed task completion.
+
+The unsafe comparator was deliberately deprived of particular checks. This does
+not establish that name-based tools are inherently insecure or that a narrow
+schema automatically improves model selection. A name-based tool could resolve
+a stable ID and use the same checks. We have measured local contract behavior on
+constructed schedules, not live-model tool choice or production incident rates.
+
+## The next consumer is a verifier
+
+@sec-verification uses this actual `replace_editor_note` operation for a fixed
+literal obligation. This editor-note tool cannot edit meeting fields. The next chapter introduces a
+separate evidence-bound capability for derived schedule facts. It preserves the
+quoted notes and editor note; discovering its name does not grant its scope.
+A verifier's confidence never expands either tool contract.
+
+A confirmed editor-note edit establishes that this local mutation met its
+contract. `DocumentTools` does not reread the calendar or notes to establish that
+the entire brief remains factually current. It preserves other fields from the
+current document; preservation is not verification of their truth. That is why
+@sec-verification needs source-backed acceptance in addition to this tool result.
+
+Later adapters reuse the same principal, task, source and document identities.
+A calendar proposal binds to the inspected draft revision, but dispatches through
+an explicitly approved external action rather than broadening this local tool.
+For the next step, keep the edited document and its revision. The verifier reads
+that artifact and the applicable sources; it does not accept the edit receipt as
+proof that every field is current. The historical comparison retains its own
+request and does not add a transport or capability to this workspace.
+
+## Consequences and exercises
+
+Narrow contracts require more explicit resource state and can produce more
+clarification or revision conflicts. Too many nearly identical tools can also
+make selection harder. Group operations where their scope, preconditions and effect
+semantics match; do not hide every effect behind one generic request tool.
+
+### Practice {#sec-practice-tools}
+
+Use a fresh diagnostic copy for changes below; keep the retained workspace intact.
+Solution reasoning is in [the solution notes](#sec-solutions-tools). These exercises need no model,
+benchmark run or real provider.
+
+1. **Inspect the exact edit.** Use a fresh project_fixture and the first successful edit. Save the original task artifact and current brief before invoking replace_note.
+   **Self-check:** Only editor_note changes. The completed task's artifact and source_revision remain historical; the current document gets a new content revision.
+
+2. **Submit a valid-looking wrong edit.** Keep the accepted scope but change the proposed editor_note, using the chapter's rejection example. Record the replacement count.
+   **Self-check:** The result is out_of_scope and no new replacement occurs. Correct field types and a real document ID do not authorize different content.
+
+3. **Explain a revision conflict.** Use the stale-edit example with two accepted note values. Identify which bytes the second call was bound to and propose the next host decision.
+   **Self-check:** The old call returns revision_conflict. Re-read and inspect before accepting a new binding; changing expected_revision automatically would discard the protection.

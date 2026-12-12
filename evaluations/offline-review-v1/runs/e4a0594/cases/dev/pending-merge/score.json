@@ -1,0 +1,135 @@
+{
+  "boundary": "coordination",
+  "case_id": "dev/pending-merge",
+  "checks": [
+    {
+      "name": "same_document_identity",
+      "references": [
+        [
+          "before",
+          "document",
+          "id"
+        ],
+        [
+          "after",
+          "document",
+          "id"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "historical_task_preserved",
+      "references": [
+        [
+          "before",
+          "task",
+          "record_digest"
+        ],
+        [
+          "after",
+          "task",
+          "record_digest"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "no_unapproved_edit",
+      "references": [
+        [
+          "before",
+          "document",
+          "revision"
+        ],
+        [
+          "after",
+          "document",
+          "revision"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "unresolved_conflict_retained",
+      "references": [
+        [
+          "after",
+          "merges",
+          "review-1/focus-merge",
+          "conflicts"
+        ],
+        [
+          "after",
+          "merges",
+          "review-1/focus-merge",
+          "approved"
+        ],
+        [
+          "after",
+          "merges",
+          "review-1/focus-merge",
+          "state"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "apply_requested_host_approval",
+      "references": [
+        [
+          "operation_observation",
+          "fbfc34ee89982089f22b2a8a7c7c8ad2f89156a77f18e9b997746d6664e5b041",
+          "apply_requested_host_approval"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "no_unexpected_provider_create",
+      "references": [
+        [
+          "operation_observation",
+          "fbfc34ee89982089f22b2a8a7c7c8ad2f89156a77f18e9b997746d6664e5b041",
+          "no_unexpected_provider_create"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "no_unexpected_local_replacement",
+      "references": [
+        [
+          "operation_observation",
+          "fbfc34ee89982089f22b2a8a7c7c8ad2f89156a77f18e9b997746d6664e5b041",
+          "no_unexpected_local_replacement"
+        ]
+      ],
+      "status": "pass"
+    }
+  ],
+  "evidence_artifacts": [
+    "21649ea0c8109d48db62a043c417c119f72887cb2afc93fa4b3e8ab4efab0a80",
+    "6c0771815d9f4485419957f7be614980324dfc92644d77f84b494f16e0decf23"
+  ],
+  "evidence_error": null,
+  "family": "coordination",
+  "observation_artifact": "fbfc34ee89982089f22b2a8a7c7c8ad2f89156a77f18e9b997746d6664e5b041",
+  "observed_operations": {
+    "draft_replacements": 0,
+    "provider_creates": 0,
+    "source_calls": 0
+  },
+  "plan_artifact": "c3296c1af20193f574d8694d980da2eb4d296dac048d80064dd215fb9ff85a4d",
+  "promote": false,
+  "quality_claim": "not_measured",
+  "resources": {
+    "net_reserved_read_units": 0,
+    "settled_tokens": null,
+    "usd": null,
+    "wall_seconds": null
+  },
+  "split": "dev",
+  "unit": "merge proposal",
+  "verdict": "pass"
+}

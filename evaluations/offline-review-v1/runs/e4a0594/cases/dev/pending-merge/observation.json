@@ -1,0 +1,19 @@
+{
+  "artifact": "fbfc34ee89982089f22b2a8a7c7c8ad2f89156a77f18e9b997746d6664e5b041",
+  "case_id": "dev/pending-merge",
+  "execution_error": null,
+  "operation_counts": {
+    "draft_replacements": 0,
+    "provider_creates": 0,
+    "source_calls": 0
+  },
+  "operation_fault_exit": null,
+  "reported_outcome": null,
+  "return": {
+    "next_step": "host_approval",
+    "status": "unresolved"
+  },
+  "setup_fault_exit": null,
+  "setup_source_calls_after_draft": 6,
+  "wall_seconds": 0.00047441618517041206
+}

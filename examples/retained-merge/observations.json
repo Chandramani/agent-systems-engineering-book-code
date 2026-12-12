@@ -1,0 +1,54 @@
+{
+  "kind": "retained-offline-merge-walkthrough",
+  "model_calls": 0,
+  "real_external_mutations": 0,
+  "observations": [
+    {
+      "stage": "merge-fixture",
+      "status": "fixture_changed",
+      "remaining_units": 1
+    },
+    {
+      "stage": "merge-prepare",
+      "status": "pending",
+      "remaining_units": 0,
+      "conflict_groups": 1,
+      "patch_conflict": true
+    },
+    {
+      "stage": "merge-inspect",
+      "status": "unresolved",
+      "remaining_units": 0
+    },
+    {
+      "stage": "merge-approve",
+      "status": "approved",
+      "remaining_units": 0
+    },
+    {
+      "stage": "merge-apply",
+      "status": "confirmed",
+      "remaining_units": 0,
+      "local_edits_this_run": 1
+    },
+    {
+      "stage": "merge-replay",
+      "status": "confirmed",
+      "remaining_units": 0,
+      "local_edits_this_run": 0
+    }
+  ],
+  "persisted_truth": {
+    "allocation": 4,
+    "remaining": 0,
+    "attempts": 4,
+    "receipts": 3,
+    "merge_state": "confirmed",
+    "alternatives_retained": true,
+    "historical_tasks_and_receipts_unchanged": true,
+    "only_editor_note_changed": true,
+    "prior_simulated_events": 1,
+    "invitations": 0
+  },
+  "limitations": "Literal structured review-focus disagreement, not semantic contradiction detection. Scripted trusted host approval; local editor-note replacement, no model or production study."
+}

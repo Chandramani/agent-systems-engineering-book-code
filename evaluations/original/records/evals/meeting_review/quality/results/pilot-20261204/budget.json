@@ -1,0 +1,230 @@
+{
+  "spent": 0.27239800000000003,
+  "held": 0.0,
+  "calls": [
+    {
+      "input": 4,
+      "output": 92,
+      "cache_read": 0,
+      "cache_write": 1875,
+      "conservative_cost": 0.008428
+    },
+    {
+      "input": 2,
+      "output": 489,
+      "cache_read": 1875,
+      "cache_write": 537,
+      "conservative_cost": 0.010792
+    },
+    {
+      "input": 4,
+      "output": 92,
+      "cache_read": 0,
+      "cache_write": 1900,
+      "conservative_cost": 0.008528
+    },
+    {
+      "input": 2,
+      "output": 373,
+      "cache_read": 1900,
+      "cache_write": 525,
+      "conservative_cost": 0.009634
+    },
+    {
+      "input": 4,
+      "output": 137,
+      "cache_read": 0,
+      "cache_write": 1946,
+      "conservative_cost": 0.009162
+    },
+    {
+      "input": 2,
+      "output": 381,
+      "cache_read": 1946,
+      "cache_write": 737,
+      "conservative_cost": 0.010654
+    },
+    {
+      "input": 4,
+      "output": 92,
+      "cache_read": 0,
+      "cache_write": 1878,
+      "conservative_cost": 0.00844
+    },
+    {
+      "input": 2,
+      "output": 447,
+      "cache_read": 1878,
+      "cache_write": 523,
+      "conservative_cost": 0.010322
+    },
+    {
+      "input": 4,
+      "output": 92,
+      "cache_read": 1878,
+      "cache_write": 0,
+      "conservative_cost": 0.004684
+    },
+    {
+      "input": 2,
+      "output": 25,
+      "cache_read": 1878,
+      "cache_write": 559,
+      "conservative_cost": 0.006246
+    },
+    {
+      "input": 2,
+      "output": 579,
+      "cache_read": 2437,
+      "cache_write": 58,
+      "conservative_cost": 0.0109
+    },
+    {
+      "input": 4,
+      "output": 92,
+      "cache_read": 0,
+      "cache_write": 2017,
+      "conservative_cost": 0.008996
+    },
+    {
+      "input": 1180,
+      "output": 335,
+      "cache_read": 0,
+      "cache_write": 0,
+      "conservative_cost": 0.00571
+    },
+    {
+      "input": 1141,
+      "output": 420,
+      "cache_read": 0,
+      "cache_write": 0,
+      "conservative_cost": 0.006482
+    },
+    {
+      "input": 2,
+      "output": 495,
+      "cache_read": 2017,
+      "cache_write": 1179,
+      "conservative_cost": 0.013704
+    },
+    {
+      "input": 4,
+      "output": 92,
+      "cache_read": 0,
+      "cache_write": 2042,
+      "conservative_cost": 0.009096
+    },
+    {
+      "input": 1205,
+      "output": 290,
+      "cache_read": 0,
+      "cache_write": 0,
+      "conservative_cost": 0.00531
+    },
+    {
+      "input": 1156,
+      "output": 305,
+      "cache_read": 0,
+      "cache_write": 0,
+      "conservative_cost": 0.005362
+    },
+    {
+      "input": 2,
+      "output": 467,
+      "cache_read": 2042,
+      "cache_write": 1025,
+      "conservative_cost": 0.012858
+    },
+    {
+      "input": 4,
+      "output": 137,
+      "cache_read": 0,
+      "cache_write": 2088,
+      "conservative_cost": 0.00973
+    },
+    {
+      "input": 1247,
+      "output": 284,
+      "cache_read": 0,
+      "cache_write": 0,
+      "conservative_cost": 0.005334
+    },
+    {
+      "input": 1188,
+      "output": 191,
+      "cache_read": 0,
+      "cache_write": 0,
+      "conservative_cost": 0.004286
+    },
+    {
+      "input": 1189,
+      "output": 217,
+      "cache_read": 0,
+      "cache_write": 0,
+      "conservative_cost": 0.004548
+    },
+    {
+      "input": 2,
+      "output": 498,
+      "cache_read": 2088,
+      "cache_write": 1323,
+      "conservative_cost": 0.014452
+    },
+    {
+      "input": 4,
+      "output": 92,
+      "cache_read": 0,
+      "cache_write": 2020,
+      "conservative_cost": 0.009008
+    },
+    {
+      "input": 1183,
+      "output": 318,
+      "cache_read": 0,
+      "cache_write": 0,
+      "conservative_cost": 0.005546
+    },
+    {
+      "input": 1132,
+      "output": 379,
+      "cache_read": 0,
+      "cache_write": 0,
+      "conservative_cost": 0.006054
+    },
+    {
+      "input": 2,
+      "output": 606,
+      "cache_read": 2020,
+      "cache_write": 1123,
+      "conservative_cost": 0.014596
+    },
+    {
+      "input": 4,
+      "output": 92,
+      "cache_read": 2020,
+      "cache_write": 0,
+      "conservative_cost": 0.004968
+    },
+    {
+      "input": 1183,
+      "output": 302,
+      "cache_read": 0,
+      "cache_write": 0,
+      "conservative_cost": 0.005386
+    },
+    {
+      "input": 1170,
+      "output": 395,
+      "cache_read": 0,
+      "cache_write": 0,
+      "conservative_cost": 0.00629
+    },
+    {
+      "input": 2,
+      "output": 834,
+      "cache_read": 2020,
+      "cache_write": 1127,
+      "conservative_cost": 0.016892
+    }
+  ]
+}

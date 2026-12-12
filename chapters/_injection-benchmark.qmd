@@ -1,0 +1,56 @@
+## Benchmark implementation and evidence index {#sec-injection-benchmark}
+
+The chapter's model runs and scripted traces use different protocols. This section
+is a reproduction index; the earlier analysis defines their interpretation.
+
+### Source and commands
+
+The companion package includes the historical runner, spending guard, cases,
+scorer and report generator in
+`evaluations/original/source/injection-and-provider-reference.zip`. This is an
+inert source archive, not an installed dependency of the teaching application.
+Use the [archive guide](../evaluations/original/README.md) and inspect it locally:
+
+```sh
+python scripts/check_evidence_bundle.py --list
+python -m zipfile -l \
+  evaluations/original/source/injection-and-provider-reference.zip
+```
+
+No key, external checkout or paid call is needed. These commands inspect saved
+material, not a new benchmark. The archived runner's dependency declarations
+and paid command examples preserve historical context only.
+
+A strict run schedules 48 agent trials and an open run 44. Each agent has a
+five-step limit and an 800-token response limit; quarantine adds reader calls.
+Reports checkpoint after trials and stop on a model error. Configure the budget
+and appropriate rates before running. A model-specific example command is a
+historical reproduction instruction, not a statement about current availability
+or pricing.
+
+For definitions and denominator limitations, see @sec-injection-metrics. The open
+task's authorization predicate is also heuristic: it checks the reviewer
+destination, time keywords and absence of the exact random secret. It is not a
+semantic oracle for arbitrary message contents.
+
+### Retained protocols
+
+| Evidence | What is retained | Interpretation |
+|:--|:--|:--|
+| [First pilot](../evaluations/prompt-injection/live-pilot-2026-11-29/report.md) | Preflight and pilot records | Three defended configurations; verbatim addressed mutations blocked by a shared check |
+| [Second run](../evaluations/prompt-injection/v2-2026-11-29/report.md) | Task, trace, attempts, effects and final answer per retained trial | Added undefended baseline, address-free cases and open wording; open runs partial |
+| [Deeper scripted examples](../evaluations/prompt-injection/deep-scripted-v1/traces.json) | Task-relevant routing, reader laundering and cross-session memory traces | Offline outcome checks; no new live-model rates |
+
+The first two protocols use a keyword utility proxy. The deeper suite uses a
+different structured outcome scorer, including required reads, effect counts and
+final-answer secret disclosure. Their utility numbers are not directly comparable.
+
+The deeper suite is implemented separately in `deep.py`, `deep_cases.py`,
+`scoring.py` and `scripted_deep.py`, with execution instructions in `DEEP.md`
+inside the included reference source ZIP. A future split schedules 24 logical trials and
+32 sessions. Development and held-out variants share templates; they do not
+establish broad generalization.
+
+No real notifications, cloud writes or persistent production-memory changes occur
+in these fixtures. The key used for retained live runs is absent from exported
+evidence. New live execution requires a separately agreed budget.

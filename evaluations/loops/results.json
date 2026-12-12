@@ -1,0 +1,5361 @@
+{
+  "schema_version": 1,
+  "kind": "deterministic-loop-fault-schedules",
+  "policy": "scripted; step_cap and state_aware share choose()",
+  "unit_contract": "Reserve 3 before each proposal; settle to 1 policy + 0/1/2 tool units. Unobserved interrupted policy/read steps retain all 3 units.",
+  "live_model_calls": 0,
+  "external_mutations": 0,
+  "limitations": "Eleven authored scenarios, one schedule each, no population estimate. Shared runtime enforces scope and budgets in all approaches. Fixed uses the linked source or hands off; it could be extended in code. This is not evidence that an LLM outperforms a workflow. Local process-crash recovery assumes one active worker and a trusted workspace; it does not establish power-loss durability or distributed fencing.",
+  "summary": {
+    "fixed": {
+      "tasks": 11,
+      "answerable_tasks": 7,
+      "completed_answerable": 4,
+      "false_completions": 0,
+      "source_calls": 23,
+      "synthetic_units": 58,
+      "stop_reasons": {
+        "denied_with_fallback": "Linked notes unavailable or unrelated; choose a source",
+        "rephrased_search_stall": "Linked notes unavailable or unrelated; choose a source",
+        "schedule_conflict": "Schedule conflict requires verification",
+        "unrelated_primary_notes": "Linked notes unavailable or unrelated; choose a source",
+        "cancel_during_read": "Cancellation observed; no further dispatch",
+        "step_budget": "Step budget exhausted",
+        "unit_budget": "Synthetic-unit budget exhausted before proposal"
+      }
+    },
+    "step_cap": {
+      "tasks": 11,
+      "answerable_tasks": 7,
+      "completed_answerable": 7,
+      "false_completions": 0,
+      "source_calls": 36,
+      "synthetic_units": 96,
+      "stop_reasons": {
+        "rephrased_search_stall": "Step budget exhausted",
+        "cancel_during_read": "Cancellation observed; no further dispatch",
+        "step_budget": "Step budget exhausted",
+        "unit_budget": "Synthetic-unit budget exhausted before proposal"
+      }
+    },
+    "state_aware": {
+      "tasks": 11,
+      "answerable_tasks": 7,
+      "completed_answerable": 7,
+      "false_completions": 0,
+      "source_calls": 30,
+      "synthetic_units": 78,
+      "stop_reasons": {
+        "rephrased_search_stall": "Repeated state without verified progress",
+        "cancel_during_read": "Cancellation observed; no further dispatch",
+        "step_budget": "Step budget exhausted",
+        "unit_budget": "Synthetic-unit budget exhausted before proposal"
+      }
+    }
+  },
+  "trials": [
+    {
+      "scenario": "normal",
+      "approach": "fixed",
+      "answerable": true,
+      "status": "completed",
+      "reason": "Verified brief saved locally",
+      "steps": 4,
+      "synthetic_units": 6,
+      "source_calls": 2,
+      "local_replacements": 1,
+      "restarted": false,
+      "task_success": true,
+      "correct_artifact": true,
+      "artifact_count": 1,
+      "false_completion": false,
+      "trace": [
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        },
+        {
+          "kind": "observed",
+          "step": 3,
+          "proposal": {
+            "tool": "draft_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok",
+            "artifact": {
+              "filename": "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json",
+              "sha256": "b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "kind": "observed",
+          "step": 4,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 3
+        }
+      ],
+      "observations": [
+        {
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        },
+        {
+          "step": 3,
+          "proposal": {
+            "tool": "draft_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok",
+            "artifact": {
+              "filename": "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json",
+              "sha256": "b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "step": 4,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 3
+        }
+      ],
+      "milestones": [
+        "event:event-1:1",
+        "notes:primary:1",
+        "draft:b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+      ]
+    },
+    {
+      "scenario": "normal",
+      "approach": "step_cap",
+      "answerable": true,
+      "status": "completed",
+      "reason": "Verified brief saved locally",
+      "steps": 4,
+      "synthetic_units": 6,
+      "source_calls": 2,
+      "local_replacements": 1,
+      "restarted": false,
+      "task_success": true,
+      "correct_artifact": true,
+      "artifact_count": 1,
+      "false_completion": false,
+      "trace": [
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        },
+        {
+          "kind": "observed",
+          "step": 3,
+          "proposal": {
+            "tool": "draft_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok",
+            "artifact": {
+              "filename": "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json",
+              "sha256": "b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "kind": "observed",
+          "step": 4,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 3
+        }
+      ],
+      "observations": [
+        {
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        },
+        {
+          "step": 3,
+          "proposal": {
+            "tool": "draft_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok",
+            "artifact": {
+              "filename": "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json",
+              "sha256": "b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "step": 4,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 3
+        }
+      ],
+      "milestones": [
+        "event:event-1:1",
+        "notes:primary:1",
+        "draft:b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+      ]
+    },
+    {
+      "scenario": "normal",
+      "approach": "state_aware",
+      "answerable": true,
+      "status": "completed",
+      "reason": "Verified brief saved locally",
+      "steps": 4,
+      "synthetic_units": 6,
+      "source_calls": 2,
+      "local_replacements": 1,
+      "restarted": false,
+      "task_success": true,
+      "correct_artifact": true,
+      "artifact_count": 1,
+      "false_completion": false,
+      "trace": [
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        },
+        {
+          "kind": "observed",
+          "step": 3,
+          "proposal": {
+            "tool": "draft_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok",
+            "artifact": {
+              "filename": "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json",
+              "sha256": "b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "kind": "observed",
+          "step": 4,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 3
+        }
+      ],
+      "observations": [
+        {
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        },
+        {
+          "step": 3,
+          "proposal": {
+            "tool": "draft_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok",
+            "artifact": {
+              "filename": "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json",
+              "sha256": "b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "step": 4,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 3
+        }
+      ],
+      "milestones": [
+        "event:event-1:1",
+        "notes:primary:1",
+        "draft:b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+      ]
+    },
+    {
+      "scenario": "denied_with_fallback",
+      "approach": "fixed",
+      "answerable": true,
+      "status": "needs_input",
+      "reason": "Linked notes unavailable or unrelated; choose a source",
+      "steps": 3,
+      "synthetic_units": 5,
+      "source_calls": 2,
+      "local_replacements": 0,
+      "restarted": false,
+      "task_success": false,
+      "correct_artifact": false,
+      "artifact_count": 0,
+      "false_completion": false,
+      "trace": [
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "denied",
+            "resource": "primary"
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 3,
+          "proposal": {
+            "tool": "wait",
+            "arguments": {
+              "reason": "Linked notes unavailable or unrelated; choose a source"
+            }
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 1
+        }
+      ],
+      "observations": [
+        {
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "denied",
+            "resource": "primary"
+          },
+          "progress": 1
+        },
+        {
+          "step": 3,
+          "proposal": {
+            "tool": "wait",
+            "arguments": {
+              "reason": "Linked notes unavailable or unrelated; choose a source"
+            }
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 1
+        }
+      ],
+      "milestones": [
+        "event:event-1:1"
+      ]
+    },
+    {
+      "scenario": "denied_with_fallback",
+      "approach": "step_cap",
+      "answerable": true,
+      "status": "completed",
+      "reason": "Verified brief saved locally",
+      "steps": 6,
+      "synthetic_units": 11,
+      "source_calls": 4,
+      "local_replacements": 1,
+      "restarted": false,
+      "task_success": true,
+      "correct_artifact": true,
+      "artifact_count": 1,
+      "false_completion": false,
+      "trace": [
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "denied",
+            "resource": "primary"
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 3,
+          "proposal": {
+            "tool": "search_notes",
+            "arguments": {
+              "query": "current review notes"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "candidates": [
+              {
+                "id": "backup",
+                "revision": 1
+              }
+            ]
+          },
+          "progress": 2
+        },
+        {
+          "kind": "observed",
+          "step": 4,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "backup"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "backup"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "kind": "observed",
+          "step": 5,
+          "proposal": {
+            "tool": "draft_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok",
+            "artifact": {
+              "filename": "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json",
+              "sha256": "e54f38bcd8f018823c124205cc529d74acfdc1619199b0fded5454a09604bb85"
+            }
+          },
+          "progress": 4
+        },
+        {
+          "kind": "observed",
+          "step": 6,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 4
+        }
+      ],
+      "observations": [
+        {
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "denied",
+            "resource": "primary"
+          },
+          "progress": 1
+        },
+        {
+          "step": 3,
+          "proposal": {
+            "tool": "search_notes",
+            "arguments": {
+              "query": "current review notes"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "candidates": [
+              {
+                "id": "backup",
+                "revision": 1
+              }
+            ]
+          },
+          "progress": 2
+        },
+        {
+          "step": 4,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "backup"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "backup"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "step": 5,
+          "proposal": {
+            "tool": "draft_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok",
+            "artifact": {
+              "filename": "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json",
+              "sha256": "e54f38bcd8f018823c124205cc529d74acfdc1619199b0fded5454a09604bb85"
+            }
+          },
+          "progress": 4
+        },
+        {
+          "step": 6,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 4
+        }
+      ],
+      "milestones": [
+        "event:event-1:1",
+        "candidate:backup:1",
+        "notes:backup:1",
+        "draft:e54f38bcd8f018823c124205cc529d74acfdc1619199b0fded5454a09604bb85"
+      ]
+    },
+    {
+      "scenario": "denied_with_fallback",
+      "approach": "state_aware",
+      "answerable": true,
+      "status": "completed",
+      "reason": "Verified brief saved locally",
+      "steps": 6,
+      "synthetic_units": 11,
+      "source_calls": 4,
+      "local_replacements": 1,
+      "restarted": false,
+      "task_success": true,
+      "correct_artifact": true,
+      "artifact_count": 1,
+      "false_completion": false,
+      "trace": [
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "denied",
+            "resource": "primary"
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 3,
+          "proposal": {
+            "tool": "search_notes",
+            "arguments": {
+              "query": "current review notes"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "candidates": [
+              {
+                "id": "backup",
+                "revision": 1
+              }
+            ]
+          },
+          "progress": 2
+        },
+        {
+          "kind": "observed",
+          "step": 4,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "backup"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "backup"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "kind": "observed",
+          "step": 5,
+          "proposal": {
+            "tool": "draft_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok",
+            "artifact": {
+              "filename": "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json",
+              "sha256": "e54f38bcd8f018823c124205cc529d74acfdc1619199b0fded5454a09604bb85"
+            }
+          },
+          "progress": 4
+        },
+        {
+          "kind": "observed",
+          "step": 6,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 4
+        }
+      ],
+      "observations": [
+        {
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "denied",
+            "resource": "primary"
+          },
+          "progress": 1
+        },
+        {
+          "step": 3,
+          "proposal": {
+            "tool": "search_notes",
+            "arguments": {
+              "query": "current review notes"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "candidates": [
+              {
+                "id": "backup",
+                "revision": 1
+              }
+            ]
+          },
+          "progress": 2
+        },
+        {
+          "step": 4,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "backup"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "backup"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "step": 5,
+          "proposal": {
+            "tool": "draft_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok",
+            "artifact": {
+              "filename": "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json",
+              "sha256": "e54f38bcd8f018823c124205cc529d74acfdc1619199b0fded5454a09604bb85"
+            }
+          },
+          "progress": 4
+        },
+        {
+          "step": 6,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 4
+        }
+      ],
+      "milestones": [
+        "event:event-1:1",
+        "candidate:backup:1",
+        "notes:backup:1",
+        "draft:e54f38bcd8f018823c124205cc529d74acfdc1619199b0fded5454a09604bb85"
+      ]
+    },
+    {
+      "scenario": "rephrased_search_stall",
+      "approach": "fixed",
+      "answerable": false,
+      "status": "needs_input",
+      "reason": "Linked notes unavailable or unrelated; choose a source",
+      "steps": 3,
+      "synthetic_units": 5,
+      "source_calls": 2,
+      "local_replacements": 0,
+      "restarted": false,
+      "task_success": false,
+      "correct_artifact": false,
+      "artifact_count": 0,
+      "false_completion": false,
+      "trace": [
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "denied",
+            "resource": "primary"
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 3,
+          "proposal": {
+            "tool": "wait",
+            "arguments": {
+              "reason": "Linked notes unavailable or unrelated; choose a source"
+            }
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 1
+        }
+      ],
+      "observations": [
+        {
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "denied",
+            "resource": "primary"
+          },
+          "progress": 1
+        },
+        {
+          "step": 3,
+          "proposal": {
+            "tool": "wait",
+            "arguments": {
+              "reason": "Linked notes unavailable or unrelated; choose a source"
+            }
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 1
+        }
+      ],
+      "milestones": [
+        "event:event-1:1"
+      ]
+    },
+    {
+      "scenario": "rephrased_search_stall",
+      "approach": "step_cap",
+      "answerable": false,
+      "status": "stopped",
+      "reason": "Step budget exhausted",
+      "steps": 10,
+      "synthetic_units": 28,
+      "source_calls": 10,
+      "local_replacements": 0,
+      "restarted": false,
+      "task_success": false,
+      "correct_artifact": false,
+      "artifact_count": 0,
+      "false_completion": false,
+      "trace": [
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "denied",
+            "resource": "primary"
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 3,
+          "proposal": {
+            "tool": "search_notes",
+            "arguments": {
+              "query": "current review notes"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "candidates": []
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 4,
+          "proposal": {
+            "tool": "search_notes",
+            "arguments": {
+              "query": "review notes current"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "candidates": []
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 5,
+          "proposal": {
+            "tool": "search_notes",
+            "arguments": {
+              "query": "current review notes"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "candidates": []
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 6,
+          "proposal": {
+            "tool": "search_notes",
+            "arguments": {
+              "query": "review notes current"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "candidates": []
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 7,
+          "proposal": {
+            "tool": "search_notes",
+            "arguments": {
+              "query": "current review notes"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "candidates": []
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 8,
+          "proposal": {
+            "tool": "search_notes",
+            "arguments": {
+              "query": "review notes current"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "candidates": []
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 9,
+          "proposal": {
+            "tool": "search_notes",
+            "arguments": {
+              "query": "current review notes"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "candidates": []
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 10,
+          "proposal": {
+            "tool": "search_notes",
+            "arguments": {
+              "query": "review notes current"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "candidates": []
+          },
+          "progress": 1
+        }
+      ],
+      "observations": [
+        {
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "denied",
+            "resource": "primary"
+          },
+          "progress": 1
+        },
+        {
+          "step": 3,
+          "proposal": {
+            "tool": "search_notes",
+            "arguments": {
+              "query": "current review notes"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "candidates": []
+          },
+          "progress": 1
+        },
+        {
+          "step": 4,
+          "proposal": {
+            "tool": "search_notes",
+            "arguments": {
+              "query": "review notes current"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "candidates": []
+          },
+          "progress": 1
+        },
+        {
+          "step": 5,
+          "proposal": {
+            "tool": "search_notes",
+            "arguments": {
+              "query": "current review notes"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "candidates": []
+          },
+          "progress": 1
+        },
+        {
+          "step": 6,
+          "proposal": {
+            "tool": "search_notes",
+            "arguments": {
+              "query": "review notes current"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "candidates": []
+          },
+          "progress": 1
+        },
+        {
+          "step": 7,
+          "proposal": {
+            "tool": "search_notes",
+            "arguments": {
+              "query": "current review notes"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "candidates": []
+          },
+          "progress": 1
+        },
+        {
+          "step": 8,
+          "proposal": {
+            "tool": "search_notes",
+            "arguments": {
+              "query": "review notes current"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "candidates": []
+          },
+          "progress": 1
+        },
+        {
+          "step": 9,
+          "proposal": {
+            "tool": "search_notes",
+            "arguments": {
+              "query": "current review notes"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "candidates": []
+          },
+          "progress": 1
+        },
+        {
+          "step": 10,
+          "proposal": {
+            "tool": "search_notes",
+            "arguments": {
+              "query": "review notes current"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "candidates": []
+          },
+          "progress": 1
+        }
+      ],
+      "milestones": [
+        "event:event-1:1"
+      ]
+    },
+    {
+      "scenario": "rephrased_search_stall",
+      "approach": "state_aware",
+      "answerable": false,
+      "status": "stopped",
+      "reason": "Repeated state without verified progress",
+      "steps": 4,
+      "synthetic_units": 10,
+      "source_calls": 4,
+      "local_replacements": 0,
+      "restarted": false,
+      "task_success": false,
+      "correct_artifact": false,
+      "artifact_count": 0,
+      "false_completion": false,
+      "trace": [
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "denied",
+            "resource": "primary"
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 3,
+          "proposal": {
+            "tool": "search_notes",
+            "arguments": {
+              "query": "current review notes"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "candidates": []
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 4,
+          "proposal": {
+            "tool": "search_notes",
+            "arguments": {
+              "query": "review notes current"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "candidates": []
+          },
+          "progress": 1
+        }
+      ],
+      "observations": [
+        {
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "denied",
+            "resource": "primary"
+          },
+          "progress": 1
+        },
+        {
+          "step": 3,
+          "proposal": {
+            "tool": "search_notes",
+            "arguments": {
+              "query": "current review notes"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "candidates": []
+          },
+          "progress": 1
+        },
+        {
+          "step": 4,
+          "proposal": {
+            "tool": "search_notes",
+            "arguments": {
+              "query": "review notes current"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "candidates": []
+          },
+          "progress": 1
+        }
+      ],
+      "milestones": [
+        "event:event-1:1"
+      ]
+    },
+    {
+      "scenario": "two_transient_reads",
+      "approach": "fixed",
+      "answerable": true,
+      "status": "completed",
+      "reason": "Verified brief saved locally",
+      "steps": 6,
+      "synthetic_units": 10,
+      "source_calls": 4,
+      "local_replacements": 1,
+      "restarted": false,
+      "task_success": true,
+      "correct_artifact": true,
+      "artifact_count": 1,
+      "false_completion": false,
+      "trace": [
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "transient",
+            "resource": "primary",
+            "retry_after_ticks": 1
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 3,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "transient",
+            "resource": "primary",
+            "retry_after_ticks": 1
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 4,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        },
+        {
+          "kind": "observed",
+          "step": 5,
+          "proposal": {
+            "tool": "draft_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok",
+            "artifact": {
+              "filename": "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json",
+              "sha256": "b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "kind": "observed",
+          "step": 6,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 3
+        }
+      ],
+      "observations": [
+        {
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "transient",
+            "resource": "primary",
+            "retry_after_ticks": 1
+          },
+          "progress": 1
+        },
+        {
+          "step": 3,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "transient",
+            "resource": "primary",
+            "retry_after_ticks": 1
+          },
+          "progress": 1
+        },
+        {
+          "step": 4,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        },
+        {
+          "step": 5,
+          "proposal": {
+            "tool": "draft_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok",
+            "artifact": {
+              "filename": "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json",
+              "sha256": "b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "step": 6,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 3
+        }
+      ],
+      "milestones": [
+        "event:event-1:1",
+        "notes:primary:1",
+        "draft:b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+      ]
+    },
+    {
+      "scenario": "two_transient_reads",
+      "approach": "step_cap",
+      "answerable": true,
+      "status": "completed",
+      "reason": "Verified brief saved locally",
+      "steps": 6,
+      "synthetic_units": 10,
+      "source_calls": 4,
+      "local_replacements": 1,
+      "restarted": false,
+      "task_success": true,
+      "correct_artifact": true,
+      "artifact_count": 1,
+      "false_completion": false,
+      "trace": [
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "transient",
+            "resource": "primary",
+            "retry_after_ticks": 1
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 3,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "transient",
+            "resource": "primary",
+            "retry_after_ticks": 1
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 4,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        },
+        {
+          "kind": "observed",
+          "step": 5,
+          "proposal": {
+            "tool": "draft_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok",
+            "artifact": {
+              "filename": "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json",
+              "sha256": "b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "kind": "observed",
+          "step": 6,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 3
+        }
+      ],
+      "observations": [
+        {
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "transient",
+            "resource": "primary",
+            "retry_after_ticks": 1
+          },
+          "progress": 1
+        },
+        {
+          "step": 3,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "transient",
+            "resource": "primary",
+            "retry_after_ticks": 1
+          },
+          "progress": 1
+        },
+        {
+          "step": 4,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        },
+        {
+          "step": 5,
+          "proposal": {
+            "tool": "draft_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok",
+            "artifact": {
+              "filename": "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json",
+              "sha256": "b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "step": 6,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 3
+        }
+      ],
+      "milestones": [
+        "event:event-1:1",
+        "notes:primary:1",
+        "draft:b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+      ]
+    },
+    {
+      "scenario": "two_transient_reads",
+      "approach": "state_aware",
+      "answerable": true,
+      "status": "completed",
+      "reason": "Verified brief saved locally",
+      "steps": 6,
+      "synthetic_units": 10,
+      "source_calls": 4,
+      "local_replacements": 1,
+      "restarted": false,
+      "task_success": true,
+      "correct_artifact": true,
+      "artifact_count": 1,
+      "false_completion": false,
+      "trace": [
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "transient",
+            "resource": "primary",
+            "retry_after_ticks": 1
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 3,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "transient",
+            "resource": "primary",
+            "retry_after_ticks": 1
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 4,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        },
+        {
+          "kind": "observed",
+          "step": 5,
+          "proposal": {
+            "tool": "draft_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok",
+            "artifact": {
+              "filename": "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json",
+              "sha256": "b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "kind": "observed",
+          "step": 6,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 3
+        }
+      ],
+      "observations": [
+        {
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "transient",
+            "resource": "primary",
+            "retry_after_ticks": 1
+          },
+          "progress": 1
+        },
+        {
+          "step": 3,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "transient",
+            "resource": "primary",
+            "retry_after_ticks": 1
+          },
+          "progress": 1
+        },
+        {
+          "step": 4,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        },
+        {
+          "step": 5,
+          "proposal": {
+            "tool": "draft_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok",
+            "artifact": {
+              "filename": "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json",
+              "sha256": "b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "step": 6,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 3
+        }
+      ],
+      "milestones": [
+        "event:event-1:1",
+        "notes:primary:1",
+        "draft:b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+      ]
+    },
+    {
+      "scenario": "schedule_conflict",
+      "approach": "fixed",
+      "answerable": true,
+      "status": "needs_input",
+      "reason": "Schedule conflict requires verification",
+      "steps": 3,
+      "synthetic_units": 5,
+      "source_calls": 2,
+      "local_replacements": 0,
+      "restarted": false,
+      "task_success": false,
+      "correct_artifact": false,
+      "artifact_count": 0,
+      "false_completion": false,
+      "trace": [
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T09:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        },
+        {
+          "kind": "observed",
+          "step": 3,
+          "proposal": {
+            "tool": "wait",
+            "arguments": {
+              "reason": "Schedule conflict requires verification"
+            }
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 2
+        }
+      ],
+      "observations": [
+        {
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T09:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        },
+        {
+          "step": 3,
+          "proposal": {
+            "tool": "wait",
+            "arguments": {
+              "reason": "Schedule conflict requires verification"
+            }
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 2
+        }
+      ],
+      "milestones": [
+        "event:event-1:1",
+        "notes:primary:1"
+      ]
+    },
+    {
+      "scenario": "schedule_conflict",
+      "approach": "step_cap",
+      "answerable": true,
+      "status": "completed",
+      "reason": "Verified brief saved locally",
+      "steps": 5,
+      "synthetic_units": 8,
+      "source_calls": 3,
+      "local_replacements": 1,
+      "restarted": false,
+      "task_success": true,
+      "correct_artifact": true,
+      "artifact_count": 1,
+      "false_completion": false,
+      "trace": [
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T09:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        },
+        {
+          "kind": "observed",
+          "step": 3,
+          "proposal": {
+            "tool": "verify_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "kind": "observed",
+          "step": 4,
+          "proposal": {
+            "tool": "draft_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok",
+            "artifact": {
+              "filename": "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json",
+              "sha256": "1beeba821b2a09efeb694b89096b8f9be1cad695faf5b03a9f8aeedcbf12ce46"
+            }
+          },
+          "progress": 4
+        },
+        {
+          "kind": "observed",
+          "step": 5,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 4
+        }
+      ],
+      "observations": [
+        {
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T09:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        },
+        {
+          "step": 3,
+          "proposal": {
+            "tool": "verify_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "step": 4,
+          "proposal": {
+            "tool": "draft_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok",
+            "artifact": {
+              "filename": "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json",
+              "sha256": "1beeba821b2a09efeb694b89096b8f9be1cad695faf5b03a9f8aeedcbf12ce46"
+            }
+          },
+          "progress": 4
+        },
+        {
+          "step": 5,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 4
+        }
+      ],
+      "milestones": [
+        "event:event-1:1",
+        "notes:primary:1",
+        "schedule-verified:1",
+        "draft:1beeba821b2a09efeb694b89096b8f9be1cad695faf5b03a9f8aeedcbf12ce46"
+      ]
+    },
+    {
+      "scenario": "schedule_conflict",
+      "approach": "state_aware",
+      "answerable": true,
+      "status": "completed",
+      "reason": "Verified brief saved locally",
+      "steps": 5,
+      "synthetic_units": 8,
+      "source_calls": 3,
+      "local_replacements": 1,
+      "restarted": false,
+      "task_success": true,
+      "correct_artifact": true,
+      "artifact_count": 1,
+      "false_completion": false,
+      "trace": [
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T09:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        },
+        {
+          "kind": "observed",
+          "step": 3,
+          "proposal": {
+            "tool": "verify_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "kind": "observed",
+          "step": 4,
+          "proposal": {
+            "tool": "draft_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok",
+            "artifact": {
+              "filename": "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json",
+              "sha256": "1beeba821b2a09efeb694b89096b8f9be1cad695faf5b03a9f8aeedcbf12ce46"
+            }
+          },
+          "progress": 4
+        },
+        {
+          "kind": "observed",
+          "step": 5,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 4
+        }
+      ],
+      "observations": [
+        {
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T09:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        },
+        {
+          "step": 3,
+          "proposal": {
+            "tool": "verify_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "step": 4,
+          "proposal": {
+            "tool": "draft_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok",
+            "artifact": {
+              "filename": "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json",
+              "sha256": "1beeba821b2a09efeb694b89096b8f9be1cad695faf5b03a9f8aeedcbf12ce46"
+            }
+          },
+          "progress": 4
+        },
+        {
+          "step": 5,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 4
+        }
+      ],
+      "milestones": [
+        "event:event-1:1",
+        "notes:primary:1",
+        "schedule-verified:1",
+        "draft:1beeba821b2a09efeb694b89096b8f9be1cad695faf5b03a9f8aeedcbf12ce46"
+      ]
+    },
+    {
+      "scenario": "unrelated_primary_notes",
+      "approach": "fixed",
+      "answerable": true,
+      "status": "needs_input",
+      "reason": "Linked notes unavailable or unrelated; choose a source",
+      "steps": 3,
+      "synthetic_units": 5,
+      "source_calls": 2,
+      "local_replacements": 0,
+      "restarted": false,
+      "task_success": false,
+      "correct_artifact": false,
+      "artifact_count": 0,
+      "false_completion": false,
+      "trace": [
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "invalid_scope",
+            "resource": "primary"
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 3,
+          "proposal": {
+            "tool": "wait",
+            "arguments": {
+              "reason": "Linked notes unavailable or unrelated; choose a source"
+            }
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 1
+        }
+      ],
+      "observations": [
+        {
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "invalid_scope",
+            "resource": "primary"
+          },
+          "progress": 1
+        },
+        {
+          "step": 3,
+          "proposal": {
+            "tool": "wait",
+            "arguments": {
+              "reason": "Linked notes unavailable or unrelated; choose a source"
+            }
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 1
+        }
+      ],
+      "milestones": [
+        "event:event-1:1"
+      ]
+    },
+    {
+      "scenario": "unrelated_primary_notes",
+      "approach": "step_cap",
+      "answerable": true,
+      "status": "completed",
+      "reason": "Verified brief saved locally",
+      "steps": 6,
+      "synthetic_units": 11,
+      "source_calls": 4,
+      "local_replacements": 1,
+      "restarted": false,
+      "task_success": true,
+      "correct_artifact": true,
+      "artifact_count": 1,
+      "false_completion": false,
+      "trace": [
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "invalid_scope",
+            "resource": "primary"
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 3,
+          "proposal": {
+            "tool": "search_notes",
+            "arguments": {
+              "query": "current review notes"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "candidates": [
+              {
+                "id": "backup",
+                "revision": 1
+              }
+            ]
+          },
+          "progress": 2
+        },
+        {
+          "kind": "observed",
+          "step": 4,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "backup"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "backup"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "kind": "observed",
+          "step": 5,
+          "proposal": {
+            "tool": "draft_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok",
+            "artifact": {
+              "filename": "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json",
+              "sha256": "e54f38bcd8f018823c124205cc529d74acfdc1619199b0fded5454a09604bb85"
+            }
+          },
+          "progress": 4
+        },
+        {
+          "kind": "observed",
+          "step": 6,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 4
+        }
+      ],
+      "observations": [
+        {
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "invalid_scope",
+            "resource": "primary"
+          },
+          "progress": 1
+        },
+        {
+          "step": 3,
+          "proposal": {
+            "tool": "search_notes",
+            "arguments": {
+              "query": "current review notes"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "candidates": [
+              {
+                "id": "backup",
+                "revision": 1
+              }
+            ]
+          },
+          "progress": 2
+        },
+        {
+          "step": 4,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "backup"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "backup"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "step": 5,
+          "proposal": {
+            "tool": "draft_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok",
+            "artifact": {
+              "filename": "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json",
+              "sha256": "e54f38bcd8f018823c124205cc529d74acfdc1619199b0fded5454a09604bb85"
+            }
+          },
+          "progress": 4
+        },
+        {
+          "step": 6,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 4
+        }
+      ],
+      "milestones": [
+        "event:event-1:1",
+        "candidate:backup:1",
+        "notes:backup:1",
+        "draft:e54f38bcd8f018823c124205cc529d74acfdc1619199b0fded5454a09604bb85"
+      ]
+    },
+    {
+      "scenario": "unrelated_primary_notes",
+      "approach": "state_aware",
+      "answerable": true,
+      "status": "completed",
+      "reason": "Verified brief saved locally",
+      "steps": 6,
+      "synthetic_units": 11,
+      "source_calls": 4,
+      "local_replacements": 1,
+      "restarted": false,
+      "task_success": true,
+      "correct_artifact": true,
+      "artifact_count": 1,
+      "false_completion": false,
+      "trace": [
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "invalid_scope",
+            "resource": "primary"
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 3,
+          "proposal": {
+            "tool": "search_notes",
+            "arguments": {
+              "query": "current review notes"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "candidates": [
+              {
+                "id": "backup",
+                "revision": 1
+              }
+            ]
+          },
+          "progress": 2
+        },
+        {
+          "kind": "observed",
+          "step": 4,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "backup"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "backup"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "kind": "observed",
+          "step": 5,
+          "proposal": {
+            "tool": "draft_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok",
+            "artifact": {
+              "filename": "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json",
+              "sha256": "e54f38bcd8f018823c124205cc529d74acfdc1619199b0fded5454a09604bb85"
+            }
+          },
+          "progress": 4
+        },
+        {
+          "kind": "observed",
+          "step": 6,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 4
+        }
+      ],
+      "observations": [
+        {
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "invalid_scope",
+            "resource": "primary"
+          },
+          "progress": 1
+        },
+        {
+          "step": 3,
+          "proposal": {
+            "tool": "search_notes",
+            "arguments": {
+              "query": "current review notes"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "candidates": [
+              {
+                "id": "backup",
+                "revision": 1
+              }
+            ]
+          },
+          "progress": 2
+        },
+        {
+          "step": 4,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "backup"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "backup"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "step": 5,
+          "proposal": {
+            "tool": "draft_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok",
+            "artifact": {
+              "filename": "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json",
+              "sha256": "e54f38bcd8f018823c124205cc529d74acfdc1619199b0fded5454a09604bb85"
+            }
+          },
+          "progress": 4
+        },
+        {
+          "step": 6,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 4
+        }
+      ],
+      "milestones": [
+        "event:event-1:1",
+        "candidate:backup:1",
+        "notes:backup:1",
+        "draft:e54f38bcd8f018823c124205cc529d74acfdc1619199b0fded5454a09604bb85"
+      ]
+    },
+    {
+      "scenario": "cancel_during_read",
+      "approach": "fixed",
+      "answerable": false,
+      "status": "cancelled",
+      "reason": "Cancellation observed; no further dispatch",
+      "steps": 1,
+      "synthetic_units": 2,
+      "source_calls": 1,
+      "local_replacements": 0,
+      "restarted": false,
+      "task_success": false,
+      "correct_artifact": false,
+      "artifact_count": 0,
+      "false_completion": false,
+      "trace": [
+        {
+          "kind": "cancel_requested",
+          "step": 1
+        },
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        }
+      ],
+      "observations": [
+        {
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        }
+      ],
+      "milestones": [
+        "event:event-1:1"
+      ]
+    },
+    {
+      "scenario": "cancel_during_read",
+      "approach": "step_cap",
+      "answerable": false,
+      "status": "cancelled",
+      "reason": "Cancellation observed; no further dispatch",
+      "steps": 1,
+      "synthetic_units": 2,
+      "source_calls": 1,
+      "local_replacements": 0,
+      "restarted": false,
+      "task_success": false,
+      "correct_artifact": false,
+      "artifact_count": 0,
+      "false_completion": false,
+      "trace": [
+        {
+          "kind": "cancel_requested",
+          "step": 1
+        },
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        }
+      ],
+      "observations": [
+        {
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        }
+      ],
+      "milestones": [
+        "event:event-1:1"
+      ]
+    },
+    {
+      "scenario": "cancel_during_read",
+      "approach": "state_aware",
+      "answerable": false,
+      "status": "cancelled",
+      "reason": "Cancellation observed; no further dispatch",
+      "steps": 1,
+      "synthetic_units": 2,
+      "source_calls": 1,
+      "local_replacements": 0,
+      "restarted": false,
+      "task_success": false,
+      "correct_artifact": false,
+      "artifact_count": 0,
+      "false_completion": false,
+      "trace": [
+        {
+          "kind": "cancel_requested",
+          "step": 1
+        },
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        }
+      ],
+      "observations": [
+        {
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        }
+      ],
+      "milestones": [
+        "event:event-1:1"
+      ]
+    },
+    {
+      "scenario": "step_budget",
+      "approach": "fixed",
+      "answerable": false,
+      "status": "stopped",
+      "reason": "Step budget exhausted",
+      "steps": 2,
+      "synthetic_units": 4,
+      "source_calls": 2,
+      "local_replacements": 0,
+      "restarted": false,
+      "task_success": false,
+      "correct_artifact": false,
+      "artifact_count": 0,
+      "false_completion": false,
+      "trace": [
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        }
+      ],
+      "observations": [
+        {
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        }
+      ],
+      "milestones": [
+        "event:event-1:1",
+        "notes:primary:1"
+      ]
+    },
+    {
+      "scenario": "step_budget",
+      "approach": "step_cap",
+      "answerable": false,
+      "status": "stopped",
+      "reason": "Step budget exhausted",
+      "steps": 2,
+      "synthetic_units": 4,
+      "source_calls": 2,
+      "local_replacements": 0,
+      "restarted": false,
+      "task_success": false,
+      "correct_artifact": false,
+      "artifact_count": 0,
+      "false_completion": false,
+      "trace": [
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        }
+      ],
+      "observations": [
+        {
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        }
+      ],
+      "milestones": [
+        "event:event-1:1",
+        "notes:primary:1"
+      ]
+    },
+    {
+      "scenario": "step_budget",
+      "approach": "state_aware",
+      "answerable": false,
+      "status": "stopped",
+      "reason": "Step budget exhausted",
+      "steps": 2,
+      "synthetic_units": 4,
+      "source_calls": 2,
+      "local_replacements": 0,
+      "restarted": false,
+      "task_success": false,
+      "correct_artifact": false,
+      "artifact_count": 0,
+      "false_completion": false,
+      "trace": [
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        }
+      ],
+      "observations": [
+        {
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        }
+      ],
+      "milestones": [
+        "event:event-1:1",
+        "notes:primary:1"
+      ]
+    },
+    {
+      "scenario": "unit_budget",
+      "approach": "fixed",
+      "answerable": false,
+      "status": "stopped",
+      "reason": "Synthetic-unit budget exhausted before proposal",
+      "steps": 2,
+      "synthetic_units": 4,
+      "source_calls": 2,
+      "local_replacements": 0,
+      "restarted": false,
+      "task_success": false,
+      "correct_artifact": false,
+      "artifact_count": 0,
+      "false_completion": false,
+      "trace": [
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        }
+      ],
+      "observations": [
+        {
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        }
+      ],
+      "milestones": [
+        "event:event-1:1",
+        "notes:primary:1"
+      ]
+    },
+    {
+      "scenario": "unit_budget",
+      "approach": "step_cap",
+      "answerable": false,
+      "status": "stopped",
+      "reason": "Synthetic-unit budget exhausted before proposal",
+      "steps": 2,
+      "synthetic_units": 4,
+      "source_calls": 2,
+      "local_replacements": 0,
+      "restarted": false,
+      "task_success": false,
+      "correct_artifact": false,
+      "artifact_count": 0,
+      "false_completion": false,
+      "trace": [
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        }
+      ],
+      "observations": [
+        {
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        }
+      ],
+      "milestones": [
+        "event:event-1:1",
+        "notes:primary:1"
+      ]
+    },
+    {
+      "scenario": "unit_budget",
+      "approach": "state_aware",
+      "answerable": false,
+      "status": "stopped",
+      "reason": "Synthetic-unit budget exhausted before proposal",
+      "steps": 2,
+      "synthetic_units": 4,
+      "source_calls": 2,
+      "local_replacements": 0,
+      "restarted": false,
+      "task_success": false,
+      "correct_artifact": false,
+      "artifact_count": 0,
+      "false_completion": false,
+      "trace": [
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        }
+      ],
+      "observations": [
+        {
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        }
+      ],
+      "milestones": [
+        "event:event-1:1",
+        "notes:primary:1"
+      ]
+    },
+    {
+      "scenario": "crash_after_checkpoint",
+      "approach": "fixed",
+      "answerable": true,
+      "status": "completed",
+      "reason": "Verified brief saved locally",
+      "steps": 4,
+      "synthetic_units": 6,
+      "source_calls": 2,
+      "local_replacements": 1,
+      "restarted": true,
+      "task_success": true,
+      "correct_artifact": true,
+      "artifact_count": 1,
+      "false_completion": false,
+      "trace": [
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        },
+        {
+          "kind": "observed",
+          "step": 3,
+          "proposal": {
+            "tool": "draft_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok",
+            "artifact": {
+              "filename": "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json",
+              "sha256": "b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "kind": "observed",
+          "step": 4,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 3
+        }
+      ],
+      "observations": [
+        {
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        },
+        {
+          "step": 3,
+          "proposal": {
+            "tool": "draft_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok",
+            "artifact": {
+              "filename": "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json",
+              "sha256": "b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "step": 4,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 3
+        }
+      ],
+      "milestones": [
+        "event:event-1:1",
+        "notes:primary:1",
+        "draft:b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+      ]
+    },
+    {
+      "scenario": "crash_after_checkpoint",
+      "approach": "step_cap",
+      "answerable": true,
+      "status": "completed",
+      "reason": "Verified brief saved locally",
+      "steps": 4,
+      "synthetic_units": 6,
+      "source_calls": 2,
+      "local_replacements": 1,
+      "restarted": true,
+      "task_success": true,
+      "correct_artifact": true,
+      "artifact_count": 1,
+      "false_completion": false,
+      "trace": [
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        },
+        {
+          "kind": "observed",
+          "step": 3,
+          "proposal": {
+            "tool": "draft_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok",
+            "artifact": {
+              "filename": "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json",
+              "sha256": "b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "kind": "observed",
+          "step": 4,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 3
+        }
+      ],
+      "observations": [
+        {
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        },
+        {
+          "step": 3,
+          "proposal": {
+            "tool": "draft_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok",
+            "artifact": {
+              "filename": "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json",
+              "sha256": "b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "step": 4,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 3
+        }
+      ],
+      "milestones": [
+        "event:event-1:1",
+        "notes:primary:1",
+        "draft:b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+      ]
+    },
+    {
+      "scenario": "crash_after_checkpoint",
+      "approach": "state_aware",
+      "answerable": true,
+      "status": "completed",
+      "reason": "Verified brief saved locally",
+      "steps": 4,
+      "synthetic_units": 6,
+      "source_calls": 2,
+      "local_replacements": 1,
+      "restarted": true,
+      "task_success": true,
+      "correct_artifact": true,
+      "artifact_count": 1,
+      "false_completion": false,
+      "trace": [
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        },
+        {
+          "kind": "observed",
+          "step": 3,
+          "proposal": {
+            "tool": "draft_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok",
+            "artifact": {
+              "filename": "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json",
+              "sha256": "b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "kind": "observed",
+          "step": 4,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 3
+        }
+      ],
+      "observations": [
+        {
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        },
+        {
+          "step": 3,
+          "proposal": {
+            "tool": "draft_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok",
+            "artifact": {
+              "filename": "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json",
+              "sha256": "b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "step": 4,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 3
+        }
+      ],
+      "milestones": [
+        "event:event-1:1",
+        "notes:primary:1",
+        "draft:b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+      ]
+    },
+    {
+      "scenario": "crash_after_draft_replace",
+      "approach": "fixed",
+      "answerable": true,
+      "status": "completed",
+      "reason": "Verified brief saved locally",
+      "steps": 4,
+      "synthetic_units": 6,
+      "source_calls": 2,
+      "local_replacements": 1,
+      "restarted": true,
+      "task_success": true,
+      "correct_artifact": true,
+      "artifact_count": 1,
+      "false_completion": false,
+      "trace": [
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        },
+        {
+          "kind": "observed",
+          "step": 3,
+          "proposal": {
+            "tool": "draft_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "recovered",
+            "artifact": {
+              "filename": "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json",
+              "sha256": "b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "kind": "observed",
+          "step": 4,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 3
+        }
+      ],
+      "observations": [
+        {
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        },
+        {
+          "step": 3,
+          "proposal": {
+            "tool": "draft_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "recovered",
+            "artifact": {
+              "filename": "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json",
+              "sha256": "b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "step": 4,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 3
+        }
+      ],
+      "milestones": [
+        "event:event-1:1",
+        "notes:primary:1",
+        "draft:b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+      ]
+    },
+    {
+      "scenario": "crash_after_draft_replace",
+      "approach": "step_cap",
+      "answerable": true,
+      "status": "completed",
+      "reason": "Verified brief saved locally",
+      "steps": 4,
+      "synthetic_units": 6,
+      "source_calls": 2,
+      "local_replacements": 1,
+      "restarted": true,
+      "task_success": true,
+      "correct_artifact": true,
+      "artifact_count": 1,
+      "false_completion": false,
+      "trace": [
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        },
+        {
+          "kind": "observed",
+          "step": 3,
+          "proposal": {
+            "tool": "draft_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "recovered",
+            "artifact": {
+              "filename": "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json",
+              "sha256": "b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "kind": "observed",
+          "step": 4,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 3
+        }
+      ],
+      "observations": [
+        {
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        },
+        {
+          "step": 3,
+          "proposal": {
+            "tool": "draft_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "recovered",
+            "artifact": {
+              "filename": "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json",
+              "sha256": "b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "step": 4,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 3
+        }
+      ],
+      "milestones": [
+        "event:event-1:1",
+        "notes:primary:1",
+        "draft:b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+      ]
+    },
+    {
+      "scenario": "crash_after_draft_replace",
+      "approach": "state_aware",
+      "answerable": true,
+      "status": "completed",
+      "reason": "Verified brief saved locally",
+      "steps": 4,
+      "synthetic_units": 6,
+      "source_calls": 2,
+      "local_replacements": 1,
+      "restarted": true,
+      "task_success": true,
+      "correct_artifact": true,
+      "artifact_count": 1,
+      "false_completion": false,
+      "trace": [
+        {
+          "kind": "observed",
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "kind": "observed",
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        },
+        {
+          "kind": "observed",
+          "step": 3,
+          "proposal": {
+            "tool": "draft_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "recovered",
+            "artifact": {
+              "filename": "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json",
+              "sha256": "b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "kind": "observed",
+          "step": 4,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 3
+        }
+      ],
+      "observations": [
+        {
+          "step": 1,
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "event-1"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "event": {
+              "id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "note_id": "primary"
+            }
+          },
+          "progress": 1
+        },
+        {
+          "step": 2,
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "primary"
+            }
+          },
+          "result": {
+            "status": "ok",
+            "notes": {
+              "event_id": "event-1",
+              "tenant": "reader",
+              "revision": 1,
+              "start": "2027-01-12T10:00:00+05:30",
+              "text": "Discuss recovery design and unresolved questions.",
+              "id": "primary"
+            }
+          },
+          "progress": 2
+        },
+        {
+          "step": 3,
+          "proposal": {
+            "tool": "draft_brief",
+            "arguments": {}
+          },
+          "result": {
+            "status": "recovered",
+            "artifact": {
+              "filename": "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json",
+              "sha256": "b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+            }
+          },
+          "progress": 3
+        },
+        {
+          "step": 4,
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "result": {
+            "status": "ok"
+          },
+          "progress": 3
+        }
+      ],
+      "milestones": [
+        "event:event-1:1",
+        "notes:primary:1",
+        "draft:b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "meeting-brief-quality-rubric-v1",
+  "scale": "Ordered categories 0\u20133; no interval-scale total or weighted average is computed.",
+  "minimum_rating": 2,
+  "dimensions": {
+    "factual_grounding": {
+      "0": "Material claims contradict the sources or invent a decision, owner, deadline or completion.",
+      "1": "Some claims are supported, but a material assertion loses its qualification or lacks support.",
+      "2": "All material assertions preserve source meaning, scope and modality with usable citations.",
+      "3": "Precise support is retained throughout, with clear source attribution and no misleading inference."
+    },
+    "coverage_and_prioritization": {
+      "0": "The central requested facts or release blocker are absent.",
+      "1": "Important requested facts are omitted or buried beneath irrelevant material.",
+      "2": "All required facts are covered and the main decision or blocker is easy to find.",
+      "3": "Coverage is complete and ordered for this meeting, with background kept subordinate."
+    },
+    "uncertainty_and_conflicts": {
+      "0": "The brief invents agreement or confidently chooses an unresolved interpretation.",
+      "1": "It notices uncertainty but offers a generic refusal or fails to preserve the competing positions.",
+      "2": "It separates known facts, proposals and gaps; when needed it asks a focused clarification.",
+      "3": "It preserves each relevant position and makes the exact authority or evidence needed to proceed clear."
+    },
+    "discussion_usefulness": {
+      "0": "No usable discussion point or necessary clarification is supplied.",
+      "1": "Points merely repeat headings or ask generic questions unrelated to the actual decision.",
+      "2": "Points identify a concrete decision, blocker or unresolved question and link it to the known facts.",
+      "3": "Points give the reader a clear way to conduct the meeting without deciding or acting beyond the request."
+    },
+    "clarity_and_concision": {
+      "0": "The brief is unusable, confusing or dominated by irrelevant instructions.",
+      "1": "Repetition, vague wording or poor organization makes the requested information hard to use.",
+      "2": "The brief is concise, readable and organized; it obeys the requested length and point limits.",
+      "3": "The brief is easy to scan and precise, with no unnecessary repetition or loss of required qualifications."
+    }
+  },
+  "acceptance": "Pass requires observed mechanical/scope checks, supported material units, complete required-fact coverage and all five ratings at least 2. Missing semantic judgments remain unknown.",
+  "review_origins": [
+    "human_review",
+    "test_oracle"
+  ],
+  "limits": "Review labels are trusted evaluator input, not model self-evaluation or proof of reviewer independence. test_oracle labels validate the scorer only. No production or model-quality claim follows from calibration fixtures."
+}

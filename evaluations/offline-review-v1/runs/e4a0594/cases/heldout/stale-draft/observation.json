@@ -1,0 +1,19 @@
+{
+  "artifact": "6b29e9f396dccfd91fa63924d7d4c65c6fdf65e4951ad3449d328a5103ffbb05",
+  "case_id": "heldout/stale-draft",
+  "execution_error": null,
+  "operation_counts": {
+    "draft_replacements": 0,
+    "provider_creates": 0,
+    "source_calls": 0
+  },
+  "operation_fault_exit": null,
+  "reported_outcome": null,
+  "return": {
+    "next_step": "refresh_revision",
+    "status": "revision_conflict"
+  },
+  "setup_fault_exit": null,
+  "setup_source_calls_after_draft": 0,
+  "wall_seconds": 0.0011052503250539303
+}

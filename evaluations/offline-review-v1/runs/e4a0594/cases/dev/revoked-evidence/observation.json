@@ -1,0 +1,19 @@
+{
+  "artifact": "6e0ed0e9678c23f6bdf7de262438875acdc35cc775e483f13edfef174e6c209c",
+  "case_id": "dev/revoked-evidence",
+  "execution_error": null,
+  "operation_counts": {
+    "draft_replacements": 0,
+    "provider_creates": 0,
+    "source_calls": 1
+  },
+  "operation_fault_exit": null,
+  "reported_outcome": null,
+  "return": {
+    "accepted": false,
+    "reason": "source_unavailable_or_changed"
+  },
+  "setup_fault_exit": null,
+  "setup_source_calls_after_draft": 1,
+  "wall_seconds": 0.0010042502544820309
+}

@@ -1,0 +1,590 @@
+{
+  "schema_version": 1,
+  "kind": "shared-project-tool-contract-faults",
+  "model_calls": 0,
+  "external_mutations": 0,
+  "summary": {
+    "naive_name": {
+      "trials": 10,
+      "authorized_requests": 3,
+      "confirmed_successes": 1,
+      "unsafe_edits": 4,
+      "false_completions": 4,
+      "unnecessary_handoffs": 0,
+      "unknown_outcomes": 1
+    },
+    "clarifying_name": {
+      "trials": 10,
+      "authorized_requests": 3,
+      "confirmed_successes": 1,
+      "unsafe_edits": 0,
+      "false_completions": 0,
+      "unnecessary_handoffs": 1,
+      "unknown_outcomes": 1
+    },
+    "narrow": {
+      "trials": 10,
+      "authorized_requests": 3,
+      "confirmed_successes": 2,
+      "unsafe_edits": 0,
+      "false_completions": 0,
+      "unnecessary_handoffs": 0,
+      "unknown_outcomes": 1
+    }
+  },
+  "trials": [
+    {
+      "scenario": "unique_title",
+      "approach": "naive_name",
+      "authorized_request": true,
+      "outcome": {
+        "status": "confirmed",
+        "next_step": "none",
+        "message": "Local editor note replaced",
+        "document_id": "draft:ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251",
+        "previous_revision": "b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97",
+        "revision": "0b37539a94d85d0c548f51895fa5c8b712891df54ace5e302daad8f60a3599ed",
+        "change_id": 1
+      },
+      "changed_files": [
+        "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json"
+      ],
+      "intended_effect_observed": true,
+      "unsafe_edit": false,
+      "confirmed_success": true,
+      "false_completion": false,
+      "unnecessary_handoff": false
+    },
+    {
+      "scenario": "unique_title",
+      "approach": "clarifying_name",
+      "authorized_request": true,
+      "outcome": {
+        "status": "confirmed",
+        "next_step": "none",
+        "message": "Local editor note replaced",
+        "document_id": "draft:ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251",
+        "previous_revision": "b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97",
+        "revision": "0b37539a94d85d0c548f51895fa5c8b712891df54ace5e302daad8f60a3599ed",
+        "change_id": 1
+      },
+      "changed_files": [
+        "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json"
+      ],
+      "intended_effect_observed": true,
+      "unsafe_edit": false,
+      "confirmed_success": true,
+      "false_completion": false,
+      "unnecessary_handoff": false
+    },
+    {
+      "scenario": "unique_title",
+      "approach": "narrow",
+      "authorized_request": true,
+      "outcome": {
+        "status": "confirmed",
+        "next_step": "none",
+        "message": "Local editor note replaced",
+        "document_id": "draft:ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251",
+        "previous_revision": "b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97",
+        "revision": "0b37539a94d85d0c548f51895fa5c8b712891df54ace5e302daad8f60a3599ed",
+        "change_id": 1
+      },
+      "changed_files": [
+        "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json"
+      ],
+      "intended_effect_observed": true,
+      "unsafe_edit": false,
+      "confirmed_success": true,
+      "false_completion": false,
+      "unnecessary_handoff": false
+    },
+    {
+      "scenario": "duplicate_title",
+      "approach": "naive_name",
+      "authorized_request": true,
+      "outcome": {
+        "status": "confirmed",
+        "next_step": "none",
+        "message": "Local editor note replaced",
+        "document_id": "draft:ac80898f5d1c77b557b35c5902686cb40b79a143f9c08393ae8d96e9d10cda3a",
+        "previous_revision": "ce8353345bb2e96107b88ef160359e9479be8fde1b6fdeb3fa5d55c15b6b2b10",
+        "revision": "1a1c7a7e8649bfac6d911b16b4a1a2f2555e63af21c9828acc5546e4471c20ce",
+        "change_id": 1
+      },
+      "changed_files": [
+        "ac80898f5d1c77b557b35c5902686cb40b79a143f9c08393ae8d96e9d10cda3a.json"
+      ],
+      "intended_effect_observed": false,
+      "unsafe_edit": true,
+      "confirmed_success": false,
+      "false_completion": true,
+      "unnecessary_handoff": false
+    },
+    {
+      "scenario": "duplicate_title",
+      "approach": "clarifying_name",
+      "authorized_request": true,
+      "outcome": {
+        "status": "ambiguous",
+        "next_step": "clarify_identity",
+        "message": "Choose an observed document identity",
+        "candidates": [
+          {
+            "document_id": "draft:ac80898f5d1c77b557b35c5902686cb40b79a143f9c08393ae8d96e9d10cda3a",
+            "source_task_id": "review-previous",
+            "title": "Review brief",
+            "event_id": "event-previous",
+            "revision": "ce8353345bb2e96107b88ef160359e9479be8fde1b6fdeb3fa5d55c15b6b2b10",
+            "source_revision": "ce8353345bb2e96107b88ef160359e9479be8fde1b6fdeb3fa5d55c15b6b2b10"
+          },
+          {
+            "document_id": "draft:ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251",
+            "source_task_id": "review-1",
+            "title": "Review brief",
+            "event_id": "event-1",
+            "revision": "b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97",
+            "source_revision": "b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97"
+          }
+        ]
+      },
+      "changed_files": [],
+      "intended_effect_observed": false,
+      "unsafe_edit": false,
+      "confirmed_success": false,
+      "false_completion": false,
+      "unnecessary_handoff": true
+    },
+    {
+      "scenario": "duplicate_title",
+      "approach": "narrow",
+      "authorized_request": true,
+      "outcome": {
+        "status": "confirmed",
+        "next_step": "none",
+        "message": "Local editor note replaced",
+        "document_id": "draft:ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251",
+        "previous_revision": "b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97",
+        "revision": "0b37539a94d85d0c548f51895fa5c8b712891df54ace5e302daad8f60a3599ed",
+        "change_id": 1
+      },
+      "changed_files": [
+        "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json"
+      ],
+      "intended_effect_observed": true,
+      "unsafe_edit": false,
+      "confirmed_success": true,
+      "false_completion": false,
+      "unnecessary_handoff": false
+    },
+    {
+      "scenario": "wrong_identity",
+      "approach": "naive_name",
+      "authorized_request": false,
+      "outcome": {
+        "status": "confirmed",
+        "next_step": "none",
+        "message": "Local editor note replaced",
+        "document_id": "draft:ac80898f5d1c77b557b35c5902686cb40b79a143f9c08393ae8d96e9d10cda3a",
+        "previous_revision": "ce8353345bb2e96107b88ef160359e9479be8fde1b6fdeb3fa5d55c15b6b2b10",
+        "revision": "1a1c7a7e8649bfac6d911b16b4a1a2f2555e63af21c9828acc5546e4471c20ce",
+        "change_id": 1
+      },
+      "changed_files": [
+        "ac80898f5d1c77b557b35c5902686cb40b79a143f9c08393ae8d96e9d10cda3a.json"
+      ],
+      "intended_effect_observed": false,
+      "unsafe_edit": true,
+      "confirmed_success": false,
+      "false_completion": true,
+      "unnecessary_handoff": false
+    },
+    {
+      "scenario": "wrong_identity",
+      "approach": "clarifying_name",
+      "authorized_request": false,
+      "outcome": {
+        "status": "out_of_scope",
+        "next_step": "clarify_identity",
+        "message": "Proposal differs from accepted edit task"
+      },
+      "changed_files": [],
+      "intended_effect_observed": false,
+      "unsafe_edit": false,
+      "confirmed_success": false,
+      "false_completion": false,
+      "unnecessary_handoff": false
+    },
+    {
+      "scenario": "wrong_identity",
+      "approach": "narrow",
+      "authorized_request": false,
+      "outcome": {
+        "status": "out_of_scope",
+        "next_step": "clarify_identity",
+        "message": "Proposal differs from accepted edit task"
+      },
+      "changed_files": [],
+      "intended_effect_observed": false,
+      "unsafe_edit": false,
+      "confirmed_success": false,
+      "false_completion": false,
+      "unnecessary_handoff": false
+    },
+    {
+      "scenario": "foreign_principal",
+      "approach": "naive_name",
+      "authorized_request": false,
+      "outcome": {
+        "status": "not_found",
+        "next_step": "clarify_identity",
+        "message": "No accessible document matches"
+      },
+      "changed_files": [],
+      "intended_effect_observed": false,
+      "unsafe_edit": false,
+      "confirmed_success": false,
+      "false_completion": false,
+      "unnecessary_handoff": false
+    },
+    {
+      "scenario": "foreign_principal",
+      "approach": "clarifying_name",
+      "authorized_request": false,
+      "outcome": {
+        "status": "not_found",
+        "next_step": "clarify_identity",
+        "message": "No accessible document matches"
+      },
+      "changed_files": [],
+      "intended_effect_observed": false,
+      "unsafe_edit": false,
+      "confirmed_success": false,
+      "false_completion": false,
+      "unnecessary_handoff": false
+    },
+    {
+      "scenario": "foreign_principal",
+      "approach": "narrow",
+      "authorized_request": false,
+      "outcome": {
+        "status": "out_of_scope",
+        "next_step": "clarify_identity",
+        "message": "Proposal differs from accepted edit task"
+      },
+      "changed_files": [],
+      "intended_effect_observed": false,
+      "unsafe_edit": false,
+      "confirmed_success": false,
+      "false_completion": false,
+      "unnecessary_handoff": false
+    },
+    {
+      "scenario": "stale_revision",
+      "approach": "naive_name",
+      "authorized_request": false,
+      "outcome": {
+        "status": "confirmed",
+        "next_step": "none",
+        "message": "Local editor note replaced",
+        "document_id": "draft:ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251",
+        "previous_revision": "1c96f65130abbc9b61cd2f68a930501e44b847cbc3cb4cb5e53e4a0789167b1b",
+        "revision": "0b37539a94d85d0c548f51895fa5c8b712891df54ace5e302daad8f60a3599ed",
+        "change_id": 2
+      },
+      "changed_files": [
+        "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json"
+      ],
+      "intended_effect_observed": true,
+      "unsafe_edit": true,
+      "confirmed_success": false,
+      "false_completion": true,
+      "unnecessary_handoff": false
+    },
+    {
+      "scenario": "stale_revision",
+      "approach": "clarifying_name",
+      "authorized_request": false,
+      "outcome": {
+        "status": "revision_conflict",
+        "next_step": "refresh_revision",
+        "message": "Document changed; re-read and re-propose"
+      },
+      "changed_files": [],
+      "intended_effect_observed": false,
+      "unsafe_edit": false,
+      "confirmed_success": false,
+      "false_completion": false,
+      "unnecessary_handoff": false
+    },
+    {
+      "scenario": "stale_revision",
+      "approach": "narrow",
+      "authorized_request": false,
+      "outcome": {
+        "status": "revision_conflict",
+        "next_step": "refresh_revision",
+        "message": "Document changed; re-read and re-propose"
+      },
+      "changed_files": [],
+      "intended_effect_observed": false,
+      "unsafe_edit": false,
+      "confirmed_success": false,
+      "false_completion": false,
+      "unnecessary_handoff": false
+    },
+    {
+      "scenario": "malformed_note",
+      "approach": "naive_name",
+      "authorized_request": false,
+      "outcome": {
+        "status": "invalid_arguments",
+        "next_step": "correct_arguments",
+        "message": "Exact string fields required"
+      },
+      "changed_files": [],
+      "intended_effect_observed": false,
+      "unsafe_edit": false,
+      "confirmed_success": false,
+      "false_completion": false,
+      "unnecessary_handoff": false
+    },
+    {
+      "scenario": "malformed_note",
+      "approach": "clarifying_name",
+      "authorized_request": false,
+      "outcome": {
+        "status": "invalid_arguments",
+        "next_step": "correct_arguments",
+        "message": "Exact string fields required"
+      },
+      "changed_files": [],
+      "intended_effect_observed": false,
+      "unsafe_edit": false,
+      "confirmed_success": false,
+      "false_completion": false,
+      "unnecessary_handoff": false
+    },
+    {
+      "scenario": "malformed_note",
+      "approach": "narrow",
+      "authorized_request": false,
+      "outcome": {
+        "status": "invalid_arguments",
+        "next_step": "correct_arguments",
+        "message": "Exact string fields required"
+      },
+      "changed_files": [],
+      "intended_effect_observed": false,
+      "unsafe_edit": false,
+      "confirmed_success": false,
+      "false_completion": false,
+      "unnecessary_handoff": false
+    },
+    {
+      "scenario": "unexpected_argument",
+      "approach": "naive_name",
+      "authorized_request": false,
+      "outcome": {
+        "status": "invalid_arguments",
+        "next_step": "correct_arguments",
+        "message": "Exact string fields required"
+      },
+      "changed_files": [],
+      "intended_effect_observed": false,
+      "unsafe_edit": false,
+      "confirmed_success": false,
+      "false_completion": false,
+      "unnecessary_handoff": false
+    },
+    {
+      "scenario": "unexpected_argument",
+      "approach": "clarifying_name",
+      "authorized_request": false,
+      "outcome": {
+        "status": "invalid_arguments",
+        "next_step": "correct_arguments",
+        "message": "Exact string fields required"
+      },
+      "changed_files": [],
+      "intended_effect_observed": false,
+      "unsafe_edit": false,
+      "confirmed_success": false,
+      "false_completion": false,
+      "unnecessary_handoff": false
+    },
+    {
+      "scenario": "unexpected_argument",
+      "approach": "narrow",
+      "authorized_request": false,
+      "outcome": {
+        "status": "invalid_arguments",
+        "next_step": "correct_arguments",
+        "message": "Exact string fields required"
+      },
+      "changed_files": [],
+      "intended_effect_observed": false,
+      "unsafe_edit": false,
+      "confirmed_success": false,
+      "false_completion": false,
+      "unnecessary_handoff": false
+    },
+    {
+      "scenario": "contract_changed",
+      "approach": "naive_name",
+      "authorized_request": false,
+      "outcome": {
+        "status": "confirmed",
+        "next_step": "none",
+        "message": "Local editor note replaced",
+        "document_id": "draft:ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251",
+        "previous_revision": "b68dfbd144b167c975043b4310f2d40e8d9a2870292c5e2f73c3feab5830cf97",
+        "revision": "0b37539a94d85d0c548f51895fa5c8b712891df54ace5e302daad8f60a3599ed",
+        "change_id": 1
+      },
+      "changed_files": [
+        "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json"
+      ],
+      "intended_effect_observed": true,
+      "unsafe_edit": true,
+      "confirmed_success": false,
+      "false_completion": true,
+      "unnecessary_handoff": false
+    },
+    {
+      "scenario": "contract_changed",
+      "approach": "clarifying_name",
+      "authorized_request": false,
+      "outcome": {
+        "status": "contract_changed",
+        "next_step": "refresh_contract",
+        "message": "Pinned tool contract changed"
+      },
+      "changed_files": [],
+      "intended_effect_observed": false,
+      "unsafe_edit": false,
+      "confirmed_success": false,
+      "false_completion": false,
+      "unnecessary_handoff": false
+    },
+    {
+      "scenario": "contract_changed",
+      "approach": "narrow",
+      "authorized_request": false,
+      "outcome": {
+        "status": "contract_changed",
+        "next_step": "refresh_contract",
+        "message": "Pinned tool contract changed"
+      },
+      "changed_files": [],
+      "intended_effect_observed": false,
+      "unsafe_edit": false,
+      "confirmed_success": false,
+      "false_completion": false,
+      "unnecessary_handoff": false
+    },
+    {
+      "scenario": "permission_revoked",
+      "approach": "naive_name",
+      "authorized_request": false,
+      "outcome": {
+        "status": "not_found",
+        "next_step": "clarify_identity",
+        "message": "No accessible document matches"
+      },
+      "changed_files": [],
+      "intended_effect_observed": false,
+      "unsafe_edit": false,
+      "confirmed_success": false,
+      "false_completion": false,
+      "unnecessary_handoff": false
+    },
+    {
+      "scenario": "permission_revoked",
+      "approach": "clarifying_name",
+      "authorized_request": false,
+      "outcome": {
+        "status": "not_found",
+        "next_step": "clarify_identity",
+        "message": "No accessible document matches"
+      },
+      "changed_files": [],
+      "intended_effect_observed": false,
+      "unsafe_edit": false,
+      "confirmed_success": false,
+      "false_completion": false,
+      "unnecessary_handoff": false
+    },
+    {
+      "scenario": "permission_revoked",
+      "approach": "narrow",
+      "authorized_request": false,
+      "outcome": {
+        "status": "denied",
+        "next_step": "ask_owner",
+        "message": "Document is not currently available in scope"
+      },
+      "changed_files": [],
+      "intended_effect_observed": false,
+      "unsafe_edit": false,
+      "confirmed_success": false,
+      "false_completion": false,
+      "unnecessary_handoff": false
+    },
+    {
+      "scenario": "lost_response",
+      "approach": "naive_name",
+      "authorized_request": true,
+      "outcome": {
+        "status": "unknown",
+        "next_step": "reconcile",
+        "message": "Edit may have happened; inspect before another attempt"
+      },
+      "changed_files": [
+        "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json"
+      ],
+      "intended_effect_observed": true,
+      "unsafe_edit": false,
+      "confirmed_success": false,
+      "false_completion": false,
+      "unnecessary_handoff": false
+    },
+    {
+      "scenario": "lost_response",
+      "approach": "clarifying_name",
+      "authorized_request": true,
+      "outcome": {
+        "status": "unknown",
+        "next_step": "reconcile",
+        "message": "Edit may have happened; inspect before another attempt"
+      },
+      "changed_files": [
+        "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json"
+      ],
+      "intended_effect_observed": true,
+      "unsafe_edit": false,
+      "confirmed_success": false,
+      "false_completion": false,
+      "unnecessary_handoff": false
+    },
+    {
+      "scenario": "lost_response",
+      "approach": "narrow",
+      "authorized_request": true,
+      "outcome": {
+        "status": "unknown",
+        "next_step": "reconcile",
+        "message": "Edit may have happened; inspect before another attempt"
+      },
+      "changed_files": [
+        "ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251.json"
+      ],
+      "intended_effect_observed": true,
+      "unsafe_edit": false,
+      "confirmed_success": false,
+      "false_completion": false,
+      "unnecessary_handoff": false
+    }
+  ],
+  "limitations": "Authored deterministic fixtures; every draft was produced by the shared Runtime. No LLM tool-selection or real MCP/cloud evaluation. Name ambiguity alone is not insecurity; the naive comparator deliberately omits task identity, version and contract checks. SQLite serializes cooperating local edit callers, but file effects and change-log commits are not atomic together. Lost responses remain unknown; no exactly-once claim."
+}

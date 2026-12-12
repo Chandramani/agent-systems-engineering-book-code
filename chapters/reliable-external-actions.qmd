@@ -1,0 +1,538 @@
+# Authorization, Idempotency and Uncertain Outcomes {#sec-actions}
+
+The meeting review assistant now proposes a synthetic calendar follow-up from
+the same saved brief. The host must authorize that exact effect and retain enough
+evidence to recover it. Approval does not establish delivery;
+a successful provider response does not establish permission.
+
+**Reader route — Authorize one effect and preserve its identity if the response is lost.**
+Follow @sec-authorization and the grant-admission examples, then try
+@sec-practice-actions. They extend the current brief with one no-attendee follow-up.
+The historical invitation benchmark later in the chapter explains the executor's
+recovery alternatives under a different request. Reconciliation inspects the
+original effect; it does not authorize creating a replacement.
+
+{{< include _authorization.qmd >}}
+
+
+
+## Locate the admission boundary
+
+A user decision, a local admission and a provider effect happen at different
+times. Recording approval does not reserve the calendar forever. Revoking it
+blocks a later admission but cannot retract a call that already passed the gate.
+The useful guarantee must name the boundary it protects.
+
+| Decision | Durable evidence | Limit |
+|:--|:--|:--|
+| Prepare | Exact proposal and observed grant revision | No permission or effect yet |
+| Approve | Versioned active grant for that proposal | No provider call yet |
+| Admit create | Grant revision and attempt recorded | Call can still fail or outlive revocation |
+| Observe response | Known result in the action ledger | A missing response is not absence |
+| Reconcile | Evidence about the original effect | Does not grant another write |
+
+The proposal derivation rechecks the current brief and event schedule. It does
+not rerun every note-quality or research obligation from earlier chapters. Its
+fixed payload creates a follow-up one week later with no attendees or notifications.
+It is neither a general calendar parser nor the archived Calendar/
+Drive reference adapter discussed later. Keep those scopes distinct.
+
+### Reject an approval prepared before revocation
+
+The request records the grant revision it observed. A late response cannot
+replace a newer revocation. A fresh host decision needs a newly prepared request;
+it cannot relabel the old response as current.
+
+```python
+# Executable meeting-review example
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from anton_actions.ledger import Ledger
+from anton_actions.provider import FakeCalendar
+from review_assistant.durable_actions import DurableCalendarAction
+from review_assistant.tool_contracts import project_fixture
+from review_assistant.tools import Sources
+
+with project_fixture() as project, TemporaryDirectory() as directory:
+    root = Path(directory)
+    provider = FakeCalendar(root / "provider.sqlite")
+    actor = DurableCalendarAction(project, Sources(),
+                                  Ledger(root / "actions.sqlite"), provider)
+    request = actor.prepare()
+    actor.approve(request["request_id"], principal="reader",
+                  expires=100, now=0)
+    action_id = request["proposal"]["action_id"]
+    actor.revoke(action_id, expected_revision=1, now=1)
+    try:
+        actor.approve(request["request_id"], principal="reader",
+                      expires=100, now=2)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Late approval must not undo revocation")
+    assert not actor.grant_state(action_id)["active"]
+    assert provider.effects() == {"events": 0, "invitations": 0}
+```
+
+This is a trusted local decision sequence with a logical clock. It does not
+authenticate a remote approver or prove that an approval screen displayed the
+same payload. The readable decision and its serialized binding must agree in a
+real service.
+
+### Revoke before and after create admission
+
+The hooks below expose the exact ordering. Each case uses a fresh instance of
+the same meeting project and fake provider. Nothing is sent to a real calendar.
+
+```python
+# Executable meeting-review example
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from anton_actions.ledger import Ledger
+from anton_actions.provider import FakeCalendar
+from review_assistant.durable_actions import DurableCalendarAction
+from review_assistant.tool_contracts import project_fixture
+from review_assistant.tools import Sources
+
+for boundary in ("before_write", "after_admission"):
+    with project_fixture() as project, TemporaryDirectory() as directory:
+        root = Path(directory)
+        provider = FakeCalendar(root / "provider.sqlite")
+        actor = DurableCalendarAction(project, Sources(),
+                                      Ledger(root / "actions.sqlite"), provider)
+        request = actor.prepare()
+        actor.approve(request["request_id"], principal="reader",
+                      expires=100, now=0)
+        proposal = request["proposal"]
+
+        def revoke():
+            actor.revoke(proposal["action_id"], expected_revision=1, now=0)
+
+        setattr(actor, boundary, revoke)
+        result = actor.dispatch(proposal, now=0)
+        expected = "rejected" if boundary == "before_write" else "succeeded"
+        assert result["state"] == expected
+        assert not actor.grant_state(proposal["action_id"])["active"]
+        events = 0 if boundary == "before_write" else 1
+        assert provider.effects() == {"events": events, "invitations": 0}
+```
+
+A successful effect after committed admission does not show that revocation
+failed to block a new admission. It shows why the product must distinguish
+“stop future calls” from “cancel a call already admitted.” Local transactions
+serialize grant decisions; they do not make the provider participate in them.
+The fixed proposal is also rechecked before admission, but file/source reads and
+remote dispatch are not an atomic snapshot.
+
+After a lost response, report the old effect separately from current authority.
+The retained recovery path can use read-only lookup after revocation. An absent
+or ambiguous result must remain uncertain or require review. Generating another
+action ID to escape the uncertainty would create a new intended effect, not
+recover the first one.
+
+## What happened after dispatch? {#sec-action-recovery}
+
+In the retained walkthrough, the fake provider commits the follow-up before the
+CLI exits. `action-status` therefore exposes uncertain local knowledge, not proof
+that no event exists. After revocation, `action-recover` inspects the original
+effect without restoring create permission. The final replay does not create a
+second follow-up. The task history, current draft, grant and action ledger still
+answer different questions.
+
+The older compact curriculum demonstrates a related recovery after a local
+harness rollback. Its executor keeps the original ledger identity, finds one
+matching event and records success. That journey observes one event and zero
+invitations. It does not mean the retained walkthrough installed or rolled back a
+release. Both use the existing `Ledger`, `Executor` and `FakeCalendar`; their
+requests and observations remain separate.
+
+The next benchmark changes one assumption: its request includes an invitation.
+Read it to compare recovery policies, rather than as the next command in your
+workspace. Its fault schedules and invitation counts remain those of the original
+protocol. Provider ground truth belongs to the test harness, not the proposer.
+
+## Historical recovery benchmark
+
+This older simulator uses an invitation request. The retained follow-up above has
+no attendees or notifications. Its authorization is not widened by the benchmark's
+different payload, and their effect counts must remain separate.
+
+The benchmark starts with its own authored request:
+
+> Schedule a 30-minute review of the agent book chapter on January 12 at 10 a.m.
+> India time, on my personal calendar, and invite the reviewer.
+
+The trusted fixture supplies the calendar, attendee, event fields and approval
+to the executor. It does not test model contact resolution or natural-language
+scheduling. The fake service creates the event and records an invitation, then
+the response is lost.
+
+The tool returns a timeout.
+
+If the assistant retries an ordinary create operation, the reviewer may receive
+a second invitation to a second event. If it announces failure, the user may
+create another event manually. If it announces success without evidence, it may be wrong.
+
+The central problem is deciding what to do when an external effect and local
+knowledge of that effect have diverged.
+
+### A timeout describes observation, not outcome
+
+The same client timeout can hide several different histories. The request may
+never have reached the calendar service. The service may have received it and
+rejected it without a write. The event may have been committed and the response
+lost. Or the service may still be processing the request.
+
+A retry loop cannot distinguish those histories:
+
+```python
+for attempt in range(2):
+    try:
+        return calendar.create(event)
+    except TimeoutError:
+        continue
+```
+
+The loop improves the chance that some attempt succeeds. Without additional
+guarantees, it can also create several events. Adding exponential backoff changes
+when the duplicate occurs, not whether it is possible.
+
+The executable baseline is `naive_create` in `src/anton_actions/executor.py`.
+It models an opaque calendar tool that assigns a new provider request identity on
+every call. An already idempotent tool would not have this particular failure.
+
+```bash
+python -m anton_actions.demo
+```
+
+The demo deliberately loses the first response after the provider commits. The
+baseline creates two events and two simulated invitations. The durable approach
+creates one event and recovers its original identifier. These are observed effects
+in the fake service, rather than text the assistant claims to have produced.
+
+### Choose a recovery contract before adding retries
+
+Use this pattern for external operations whose repetition matters. Calendar
+invitations, sent messages, created documents, bookings, and access changes are
+examples. Pure computation usually needs a simpler retry policy.
+
+Keep progress without treating uncertainty as permission to repeat an effect.
+Process failure can leave a call pending, and local claims alone cannot fence
+concurrent remote workers. The executor must
+also preserve the authorization boundary: approval for one invitation is not
+approval for an arbitrary number of invitations or a revised attendee list.
+
+External services offer different contracts. A service may enforce keyed
+deduplication, expose a searchable client reference, or provide no reliable
+recovery mechanism. The executor must know which contract its adapter actually
+implements. A tool description that merely says "create an event" is insufficient.
+
+### Separate a logical action from its attempts
+
+The logical action is: create this approved event once. An attempt is one request
+made while trying to complete that action.
+
+Assign an action ID when the workflow accepts the approved operation. Preserve
+that ID across retries, conversation resumes, and worker restarts. Do not let the
+model generate a replacement ID merely because the last tool call timed out.
+
+For the example, application code identifies the operation by tenant, action ID,
+and workflow step:
+
+```text
+tenant: personal
+action: action-1
+step: request-1/calendar
+tool: calendar.create
+```
+
+The ledger enforces uniqueness both for the action ID and for the accepted workflow
+step within a tenant. That catches a new action ID submitted for the same step.
+It does not solve semantic deduplication across unrelated conversations. Determining
+whether "try that again" repeats an earlier request remains a workflow decision.
+
+Do not use only a hash of the event as its identity. A user can intentionally create
+two identical events. The tests permit that when application code accepts a new
+workflow step and a new action.
+
+Caller-provided intent identifiers and changed-parameter checks are established
+API design techniques; they are especially useful when agent retries can otherwise
+appear to be fresh requests [@aws-idempotency].
+
+### Persist the approved meaning
+
+The calendar request must include its target calendar, title, explicit start and
+end timestamps with offsets, attendee list, and invitation behavior. "Tomorrow at
+ten" must be resolved before approval, not reinterpreted after a restart.
+
+The example validates those six fields, resolves its supported normalization, and
+stores a canonical JSON payload and fingerprint. Reusing an action ID with changed
+fields raises `Conflict` before contacting the provider.
+
+The approval reference is attached by trusted application code, not supplied by
+the model as proof of its own authority. The teaching implementation also stores
+an approval expiry. It does not implement an identity provider or a complete
+permission-revocation service. A production adapter needs both.
+
+The main ledger fields are:
+
+| Field | Purpose |
+|:--|:--|
+| Tenant, action ID, workflow step | Stable ownership and identity |
+| Approved payload and fingerprint | Preserve the accepted effect |
+| Approval reference and expiry | Record the authority to act |
+| Provider key | Reuse the same external request identity |
+| State, attempt count, first attempt | Track execution and recovery |
+| Claim token and lease expiry | Coordinate local workers |
+| Result and history | Preserve evidence and transitions |
+
+`Ledger.accept` in `src/anton_actions/ledger.py` inserts or returns this record
+transactionally. The unique database constraints are essential. A check followed
+by an unprotected insert would allow concurrent callers to accept duplicate work.
+
+### Make uncertainty a state
+
+The executor uses these states:
+
+```text
+prepared -> executing -> succeeded
+                 |----> rejected
+                 |----> unknown -> reconciling -> succeeded
+                                          |----> unknown
+                                          |----> needs_review
+```
+
+`rejected` means the provider definitively reports no effect for the initial
+attempt. `unknown` means an effect may have happened. `needs_review` means the
+automated recovery budget or the evidence available is insufficient.
+
+There is a subtle distinction during recovery. If an earlier attempt might have
+succeeded, a rejection of a later request does not necessarily establish that the
+earlier attempt had no effect. The implementation escalates that case instead of
+rewriting history as a definitive failure.
+
+A crashed worker can leave a record in `executing`. Once its lease expires, the
+recovery worker moves it to `unknown`. It does not immediately create another
+event.
+
+### Implementation boundaries
+
+The example uses two independent SQLite databases. The meeting review assistant's ledger stores intent
+and execution state. The fake calendar database stores actual events, invitation
+counts, and provider keys. There is no transaction spanning the databases.
+
+This matters: saving a local success record and creating an external event cannot
+be made atomic merely by wrapping the local code in a transaction.
+
+The implementation has three main responsibilities:
+
+```python
+ledger.accept(
+    "personal", "action-1", "request-1/calendar", event,
+    approval="approval-1", approved_until=1000,
+)
+executor.execute("personal", "action-1", now=0)
+executor.reconcile("personal", "action-1", now=1)
+```
+
+`now` is a logical clock in the experiment. Values such as `1000` are simulation
+units, not real-world authorization timestamps. Production code must use a
+consistent time source and account for clock skew and scheduling delay.
+
+The worker transactionally claims a prepared action, persists that it is beginning
+an attempt, and only then calls the provider. It records a confirmed result if one
+arrives. An ordinary unexpected exception leaves uncertainty. The injected
+`ProcessCrash`, which bypasses normal exception handling, leaves the executing
+record for a restarted worker to recover.
+
+#### Why a claim token is not external fencing
+
+A claim token prevents a stale worker from overwriting newer ledger state. Every
+finish operation checks the token. The concurrency test launches multiple workers
+and verifies that a single prepared record is claimed once.
+
+An expired lease does not prove the original worker has stopped. The worker may
+still finish its remote call after another worker starts reconciliation. Local
+claim tokens cannot fence an external service. A real provider's deduplication or
+conditional-write contract must address overlapping calls.
+
+The fake service commits synchronously, so it does not reproduce every possible
+late remote commit. This limits what the experiment establishes.
+
+### Recovery follows the provider contract
+
+#### Provider-enforced idempotency
+
+The fake provider can retain a mapping from key to payload and original result.
+While the mapping is valid, an identical request returns the original event and
+does not send another simulated invitation. A changed payload with that key is
+rejected.
+
+When lookup is unavailable but this contract is still valid, reconciliation can
+resubmit the frozen payload with the same key. It cannot generate another key.
+
+The example stops retries when elapsed logical time reaches the configured key
+retention period. Real adapters need a safety margin for request transit, scheduling,
+clock error, and provider-specific retention behavior. A retention window is not an
+indefinite guarantee.
+
+#### A searchable client reference
+
+Without keyed deduplication, the executor may look up the action's exact reference.
+One matching record with the expected payload provides evidence of the event.
+Multiple matches or conflicting payloads require review.
+
+Finding nothing does not prove that no event exists. A search index can lag, or a
+request can remain in flight. The delayed-lookup scenario returns no result first
+and exposes the event later. The meeting review assistant waits for evidence instead of issuing another
+create operation.
+
+In this example the provider's reference result is authoritative and its commit
+is synchronous. A production adapter must define what its lookup proves. Searching
+by event title and start time is weaker than looking up a stable identifier and
+should not silently adopt an unrelated event.
+
+#### No reliable recovery evidence
+
+If no event can be confirmed and no safe keyed retry remains, the meeting review assistant records
+`needs_review`. It may say:
+
+> The calendar request timed out. I cannot confirm whether the event was created.
+> I have paused further attempts to avoid sending a duplicate invitation.
+
+That is a useful outcome even though it does not finish the workflow. The user
+receives an accurate statement of the system's knowledge.
+
+### From the fake provider to an external adapter
+
+The included historical source snapshot contains opt-in Calendar and Drive
+write tools. Inspect `src/son_of_anton/google_actions.py` inside
+`evaluations/original/source/injection-and-provider-reference.zip`. The simulator in this chapter is separate from that integration: it
+lets us control provider behavior and test guarantees without real invitations.
+
+Place the action ledger behind the approved tool boundary. The model proposes
+`calendar.create`; trusted application code validates the proposal, resolves the
+calendar account and attendee identity, checks permission, and records the approved
+action. The tool then executes or returns the stored state of that action.
+
+An MCP server may hide several external API calls behind a single tool. Verify
+whether it accepts a stable action identity, preserves it, and exposes recovery
+evidence. Calling an MCP tool twice is not inherently idempotent. A server that
+does not expose the necessary contract may require a wrapper or changes at the
+server, where the external effects are controlled.
+
+For a Google Calendar adapter, inspect the actual event-creation contract rather
+than assuming the fake service implements it. The API permits caller-supplied event
+IDs, with specified format and scope, but documents a distributed collision-detection
+caveat. Its event ID is also distinct from `iCalUID`
+[@google-events-insert; @google-events-resource].
+Use an appropriate generated identifier, persist its association with the action,
+and validate recovered records. Do not claim that a local key alone guarantees
+exactly-once invitations from Google Calendar.
+
+The archived reference adapter
+persists Calendar event IDs and generated Drive file IDs before
+writes, and records outcomes in a local action ledger. After an uncertain create,
+it only looks up the recorded resource; it does not automatically issue another
+create, even after a 404. The Drive API exposes `files.generateIds` for allocating
+IDs before creation [@google-drive-generate-ids]. Calendar update and cancellation
+calls pass the observed event `etag` as `If-Match`; Google documents conditional
+modification and a 412 response when that version has changed
+[@google-calendar-versions].
+
+Drive writes use `drive.file`, which limits access to files created by the app
+or opened/shared with it through the supported user flow [@google-drive-scopes].
+That scope is not an exact approval for a particular overwrite. The adapter
+initially supports ordinary text files and folders; content replacement has no
+version precondition and
+should be restricted to files controlled by the meeting review assistant. Native document conversion
+and sharing are outside this initial implementation.
+
+These are deliberately narrower capabilities than the simulator can express.
+The teaching benchmark is evidence about the simulator, not a live Google API
+evaluation. The adapter's mocked tests exercise lost responses, scope checks,
+approval, changed arguments, stale event versions, and resource lookup.
+
+Availability checks are also separate from idempotency. A calendar can change
+after the meeting review assistant checks it. If avoiding conflicts is a requirement, the workflow needs
+an additional policy for that race.
+
+### Multi-step work and compensation
+
+Suppose the meeting review assistant must create the event, attach a draft, and send a separate reminder.
+These are distinct effects with distinct action records and dependencies. An error
+in sending the reminder should not restart event creation.
+
+Deleting the event later is a new authorized action. It may send cancellation
+notifications and cannot recall the original invitation. A compensating workflow
+can restore an acceptable calendar state, but cannot erase what attendees have
+already observed.
+
+The example counts a simulated invitation at event commit to make duplicate effects
+visible. Real notification delivery can have its own queues, retries, and semantics.
+Protecting event creation does not automatically protect every downstream message.
+
+### What the experiment establishes
+
+The @sec-calendar-experiment compares both implementations across six injected
+fault scenarios. Each approach is run for 100 trials per scenario. The results
+are deterministic exercises of known schedules, not a representative distribution
+of production failures.
+
+Across 600 actions per approach, the baseline produces duplicate events for 83.3%
+of actions. The durable executor produces none in these scenarios. Both produce
+at least one event for every action. The durable executor confirms completion for
+66.7% and escalates 33.3% because evidence is unavailable or a key has expired.
+
+The escalation cases already have an event in provider ground truth. The meeting review assistant does
+not know that. Crediting them as confirmed success would hide the very uncertainty
+this pattern is designed to preserve.
+
+The benchmark does not measure language-model planning, approval quality, external
+API reliability, or real recovery latency. A separate integration evaluation is
+needed before enabling a real calendar write tool.
+
+### Alternatives and consequences
+
+For a read-only calendar query, an ordinary bounded retry may suffice. For an
+effect with documented natural idempotency, the ledger may be simpler. A local
+file replacement might use a deterministic path and atomic replace, provided the
+overwrite semantics match the user's intent.
+
+For consequential writes, the durable approach adds storage, recovery work, and
+operational review. The implementation must protect stored payloads because event
+details and attendee identities are private data. Apply retention and access
+controls rather than keeping every payload forever.
+
+The ledger is also not an indefinite retry queue. Production recovery needs bounded
+attempts, backoff with jitter where appropriate, provider rate-limit handling, and
+an observable queue of unresolved actions. An outbox can transactionally connect
+accepted actions to dispatch messages, but cannot make an external calendar commit
+atomic with the ledger.
+
+The pattern's strongest practical guarantee is conditional: when the provider's
+contract prevents repeated effects, retain and use that contract across attempts.
+When evidence is insufficient, preserve uncertainty and stop unsafe writes.
+
+## Exercises
+
+### Practice {#sec-practice-actions}
+
+Use a fresh diagnostic copy for changes below; keep the retained workspace intact.
+Solution reasoning is in [the solution notes](#sec-solutions-actions). These exercises need no model,
+benchmark run or real provider.
+
+1. **Inspect the follow-up request.** Use the local DurableCalendarAction example with a temporary fake provider. Compare the proposal with its grant before dispatch.
+   **Self-check:** Before approval the call is denied. The accepted effect has no attendees and send_updates=none; this is not the older invitation benchmark.
+
+2. **Reject a late approval.** Use the prepare/approve/revoke example and replay its old approval request. Inspect grant revision and provider effects.
+   **Self-check:** The old request cannot undo the newer revocation. The provider still has zero effects in that example; no real account is used.
+
+3. **Locate revocation's boundary.** Use the before_write/after_admission hook example. Explain why its two outcomes differ.
+   **Self-check:** Before admission there is no create. After committed admission a create can finish despite revocation. The later effect does not authorize another call or prove remote cancellation.
+
+{{< include _calendar-experiment.qmd >}}
+
+The retained task, current document and logical follow-up now have separate
+identities. @sec-delegation adds read jobs over the same notes with a separately
+accepted pool. It does not renew the action grant or reopen the original execution.

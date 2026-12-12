@@ -1,0 +1,19 @@
+{
+  "artifact": "bf19ad1fbcccbd7123ac4219e051cfa351d27e7d356164e743d6c5374bfc40dc",
+  "case_id": "dev/read-recovery",
+  "execution_error": null,
+  "operation_counts": {
+    "draft_replacements": 0,
+    "provider_creates": 0,
+    "source_calls": 1
+  },
+  "operation_fault_exit": null,
+  "reported_outcome": null,
+  "return": {
+    "reused": false,
+    "status": "completed"
+  },
+  "setup_fault_exit": 74,
+  "setup_source_calls_after_draft": 1,
+  "wall_seconds": 0.001323459204286337
+}

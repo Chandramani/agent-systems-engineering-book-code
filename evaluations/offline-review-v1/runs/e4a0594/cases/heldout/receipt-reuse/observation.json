@@ -1,0 +1,19 @@
+{
+  "artifact": "8efe417841a1a0eca5444c90037ad847beeff2e2082df33bf94232857e4e1e8b",
+  "case_id": "heldout/receipt-reuse",
+  "execution_error": null,
+  "operation_counts": {
+    "draft_replacements": 0,
+    "provider_creates": 0,
+    "source_calls": 0
+  },
+  "operation_fault_exit": null,
+  "reported_outcome": null,
+  "return": {
+    "reused": true,
+    "status": "completed"
+  },
+  "setup_fault_exit": 75,
+  "setup_source_calls_after_draft": 1,
+  "wall_seconds": 0.00043741706758737564
+}

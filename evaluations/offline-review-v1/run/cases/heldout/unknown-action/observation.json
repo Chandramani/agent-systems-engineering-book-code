@@ -1,0 +1,18 @@
+{
+  "artifact": "e3226633f102ee9d107de7e110542e7c16ef3492be446dcaff88b15cd991d9c3",
+  "case_id": "heldout/unknown-action",
+  "execution_error": null,
+  "operation_counts": {
+    "draft_replacements": 0,
+    "provider_creates": 1,
+    "source_calls": 3
+  },
+  "operation_fault_exit": 73,
+  "reported_outcome": "needs_reconciliation",
+  "return": {
+    "state": "executing"
+  },
+  "setup_fault_exit": null,
+  "setup_source_calls_after_draft": 2,
+  "wall_seconds": 0.07787420926615596
+}

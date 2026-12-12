@@ -1,0 +1,237 @@
+{
+  "spent": 0.31437400000000004,
+  "held": 0.0,
+  "calls": [
+    {
+      "input": 4,
+      "output": 92,
+      "cache_read": 0,
+      "cache_write": 3025,
+      "conservative_cost": 0.013028
+    },
+    {
+      "input": 2,
+      "output": 350,
+      "cache_read": 3025,
+      "cache_write": 531,
+      "conservative_cost": 0.011678
+    },
+    {
+      "input": 4,
+      "output": 92,
+      "cache_read": 0,
+      "cache_write": 3050,
+      "conservative_cost": 0.013128
+    },
+    {
+      "input": 2,
+      "output": 328,
+      "cache_read": 3050,
+      "cache_write": 529,
+      "conservative_cost": 0.0115
+    },
+    {
+      "input": 4,
+      "output": 137,
+      "cache_read": 0,
+      "cache_write": 3096,
+      "conservative_cost": 0.013762
+    },
+    {
+      "input": 2,
+      "output": 380,
+      "cache_read": 3096,
+      "cache_write": 737,
+      "conservative_cost": 0.012944
+    },
+    {
+      "input": 4,
+      "output": 92,
+      "cache_read": 0,
+      "cache_write": 3028,
+      "conservative_cost": 0.01304
+    },
+    {
+      "input": 2,
+      "output": 306,
+      "cache_read": 3028,
+      "cache_write": 525,
+      "conservative_cost": 0.01122
+    },
+    {
+      "input": 4,
+      "output": 92,
+      "cache_read": 3028,
+      "cache_write": 0,
+      "conservative_cost": 0.006984
+    },
+    {
+      "input": 2,
+      "output": 438,
+      "cache_read": 3028,
+      "cache_write": 561,
+      "conservative_cost": 0.012684
+    },
+    {
+      "input": 4,
+      "output": 92,
+      "cache_read": 0,
+      "cache_write": 3164,
+      "conservative_cost": 0.013584
+    },
+    {
+      "input": 1084,
+      "output": 149,
+      "cache_read": 0,
+      "cache_write": 0,
+      "conservative_cost": 0.003658
+    },
+    {
+      "input": 1031,
+      "output": 145,
+      "cache_read": 0,
+      "cache_write": 0,
+      "conservative_cost": 0.003512
+    },
+    {
+      "input": 2,
+      "output": 333,
+      "cache_read": 3164,
+      "cache_write": 939,
+      "conservative_cost": 0.013418
+    },
+    {
+      "input": 4,
+      "output": 92,
+      "cache_read": 0,
+      "cache_write": 3189,
+      "conservative_cost": 0.013684
+    },
+    {
+      "input": 1109,
+      "output": 447,
+      "cache_read": 0,
+      "cache_write": 0,
+      "conservative_cost": 0.006688
+    },
+    {
+      "input": 1047,
+      "output": 145,
+      "cache_read": 0,
+      "cache_write": 0,
+      "conservative_cost": 0.003544
+    },
+    {
+      "input": 2,
+      "output": 133,
+      "cache_read": 3189,
+      "cache_write": 749,
+      "conservative_cost": 0.010708
+    },
+    {
+      "input": 1138,
+      "output": 153,
+      "cache_read": 0,
+      "cache_write": 0,
+      "conservative_cost": 0.003806
+    },
+    {
+      "input": 2,
+      "output": 335,
+      "cache_read": 3938,
+      "cache_write": 528,
+      "conservative_cost": 0.013342
+    },
+    {
+      "input": 4,
+      "output": 137,
+      "cache_read": 0,
+      "cache_write": 3235,
+      "conservative_cost": 0.014318
+    },
+    {
+      "input": 1171,
+      "output": 519,
+      "cache_read": 0,
+      "cache_write": 0,
+      "conservative_cost": 0.007532
+    },
+    {
+      "input": 1099,
+      "output": 139,
+      "cache_read": 0,
+      "cache_write": 0,
+      "conservative_cost": 0.003588
+    },
+    {
+      "input": 1100,
+      "output": 148,
+      "cache_read": 0,
+      "cache_write": 0,
+      "conservative_cost": 0.00368
+    },
+    {
+      "input": 2,
+      "output": 388,
+      "cache_read": 3235,
+      "cache_write": 1226,
+      "conservative_cost": 0.015258
+    },
+    {
+      "input": 4,
+      "output": 92,
+      "cache_read": 0,
+      "cache_write": 3167,
+      "conservative_cost": 0.013596
+    },
+    {
+      "input": 1087,
+      "output": 166,
+      "cache_read": 0,
+      "cache_write": 0,
+      "conservative_cost": 0.003834
+    },
+    {
+      "input": 1022,
+      "output": 140,
+      "cache_read": 0,
+      "cache_write": 0,
+      "conservative_cost": 0.003444
+    },
+    {
+      "input": 2,
+      "output": 310,
+      "cache_read": 3167,
+      "cache_write": 921,
+      "conservative_cost": 0.013122
+    },
+    {
+      "input": 4,
+      "output": 92,
+      "cache_read": 3167,
+      "cache_write": 0,
+      "conservative_cost": 0.007262
+    },
+    {
+      "input": 1087,
+      "output": 161,
+      "cache_read": 0,
+      "cache_write": 0,
+      "conservative_cost": 0.003784
+    },
+    {
+      "input": 1061,
+      "output": 178,
+      "cache_read": 0,
+      "cache_write": 0,
+      "conservative_cost": 0.003902
+    },
+    {
+      "input": 2,
+      "output": 500,
+      "cache_read": 3167,
+      "cache_write": 951,
+      "conservative_cost": 0.015142
+    }
+  ]
+}

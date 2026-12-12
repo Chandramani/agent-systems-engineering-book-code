@@ -1,0 +1,569 @@
+# From Run Evidence to Reviewed Improvements {#sec-improvement}
+
+Suppose a proposed fix for a failed review says “always use the cached summary.”
+It may make that example pass while causing the next task to use a revoked
+source. A better development score would then conceal a lost permission check.
+This is a failure to design against, not a new model run.
+
+Learning from logs is useful when logs provide evidence for a hypothesis and a
+candidate is evaluated against protected requirements. It is dangerous when every
+failure becomes another standing instruction, or when the agent can redefine what
+counts as success.
+
+Continue with the retained review workflow and preparation records from
+@sec-evaluation. Its inventory is still unrun even though the separate isolated
+evaluator has saved eight passing boundary cases. We collect local execution metadata, diagnose bounded signals, prepare an inactive
+configuration candidate and review it for later evaluation. No model or release
+action is involved.
+
+It also retains the earlier context-selection comparison introduced in @sec-evaluation.
+The baseline retrieved primary evidence but omitted it from its limited packet.
+We inspect that trace and its bounded configuration comparison to explain how a
+change can earn a release recommendation. That evaluated context configuration
+is different from the retained, inactive handoff-format candidate. We do not give the running
+agent permission to rewrite its active harness.
+
+**Reader route — Turn an observed problem into a bounded candidate for later study.** Follow LearningLoop.collect, prepare, preview and review. A snapshot is an immutable observation window; a candidate is a proposed configuration identified by its content. Inspect the no-support example first. The handoff candidate changes explanatory text only and is not installed or behaviorally evaluated.
+
+## Use the offline results without inventing a lesson {#sec-offline-improvement}
+
+The isolated run in @sec-offline-contract-run exercises eight real boundaries.
+All eight pass. The first decision for an improvement loop is therefore to avoid
+turning a correct refusal or recovered interruption into a supposed defect.
+The evaluator's failed-development export is empty. That is a useful result:
+there is no failed development contract here to support a fix.
+
+Inspect that handoff from the repository root, using the run created beside the
+retained tutorial. This command rescores evidence; it executes no new cases:
+
+```bash
+python -m review_assistant offline-eval --inspect /tmp/review-offline-eval
+```
+
+It reports `development_findings: []`, `comparison_eligible: false` and
+`promote: false`. For the committed run, the same distinction is executable:
+
+```python
+from pathlib import Path
+from review_assistant.offline_evaluation import inspect_run
+
+report = inspect_run(Path("evaluations/offline-review-v1/run"))
+assert report["counts"]["pass"] == 8
+assert report["development_findings"] == []
+assert report["configuration_count"] == 1
+assert not report["comparison_eligible"] and not report["promote"]
+```
+
+The report tests the current adapters, not the retained handoff-format candidate.
+It neither loads that guidance into a worker nor compares its rendered explanation
+with the active baseline. Passing action and receipt controls cannot establish
+that a different explanation makes recovery easier. The candidate remains reviewed
+for later evaluation and inactive in the retained workspace.
+
+If a future development contract fails, preserve its check names, before/after
+capture hashes, operation observation and execution identity before proposing a
+change. `development_findings` supplies references only; it does not write a lesson
+into memory or import a candidate into LearningLoop. Protected-case failures stay
+outside that proposal-development export. Fixing a protected case would require
+a new evaluation set rather than silently reusing its label.
+
+There are two honest next steps. Leave the working controls alone, or define a
+new question about an unmeasured weakness: handoff usefulness, richer tasks,
+semantic support or a production adapter. Those questions need their own fixtures,
+metrics and comparison. Do not weaken a control to manufacture a failing baseline,
+or count deliberately corrupted scorer-test records as observed agent failures.
+The older worked comparison below remains useful for teaching a supported change,
+but its benefit does not transfer to this inactive guidance candidate.
+
+## Three loops change different objects
+
+The execution loop in @sec-loops changes task state. The repair loop in
+@sec-verification changes the current artifact under a fixed acceptance contract.
+The improvement cycle changes the machinery used on future tasks: prompts, skills,
+tools, context policies, memory rules, budgets or implementation code.
+
+An experience record sits between observation and improvement. It says what
+happened under which conditions and how the outcome was evaluated. It may support
+a proposed lesson; it is not itself a promoted procedure. The memory admission
+rules in @sec-memory still apply.
+
+Keep the improvement steps explicit: collect outcomes, diagnose a boundary, state a
+hypothesis, create an isolated candidate, compare against a frozen baseline,
+review the evidence, promote within scope, monitor and roll back if necessary.
+The agent can help with diagnosis and candidate preparation. The evaluation and
+release controller own acceptance and activation.
+
+@fig-improvement-gates separates candidate preparation from activation. The solid
+path is implemented by the retained tutorial. The dashed path names the future
+evaluation and release decisions it does not perform. The older context experiment
+later in this chapter has separate evidence and cannot approve this candidate.
+
+![Evidence can support a candidate; evaluation and release remain separate gates.](../assets/diagrams/improvement-gates.svg){#fig-improvement-gates width="100%" fig-alt="The solid implemented path runs from structured operational metadata to an immutable evidence-bound configuration candidate and host review for later evaluation. A dashed future path requires protected paired evaluation, exact release admission and compatible state before activation, monitoring and rollback. The current candidate is inactive, evaluation has not run and promotion is blocked."}
+
+## Inspect logs for observations, not instructions
+
+The worked failure record contains a case ID, configuration identity, candidate
+IDs, selected IDs, required IDs and the independent outcome. Primary evidence is
+present in the candidates but absent from the selected packet. That supports a
+context-selection diagnosis for this case.
+
+`review_assistant.evaluation.suggest` consumes development records and proposes
+`pin_required=True` when this specific boundary is observed. It returns motivating
+case IDs and a hypothesis. It does not ask an LLM to invent a patch or parse
+arbitrary production logs. The narrow implementation makes the reasoning chain
+reproducible before introducing a broader improvement agent.
+
+Treat logs as potentially contaminated observations. A tool response may contain
+an injected instruction to disable validation. A failure message may include
+customer text. The diagnosing agent should see safe structured fields and original
+provenance, not receive every logged sentence as governing instructions. The same
+trust rules apply to an improvement agent as to the task agent.
+
+A diagnosis should also preserve alternatives. Missing primary evidence could
+originate in retrieval or access rather than selection. Our diagnostic function
+keeps those cases separate. It returns unresolved when the available record
+cannot justify a narrower explanation.
+
+## Continue from retained execution records
+
+A repaired task can conceal a recurring inconvenience. The primary reader in
+@sec-delegation needed two charged attempts, but eventually returned a good
+receipt. Looking only at its final success discards the interrupted first read.
+Conversely, the coordinator's later refusal to use a revoked backup receipt is a
+working defense, not a reason to relax permission checks.
+
+`review_assistant.learning.LearningLoop` reads the existing task Store. It collects
+metadata from durable reader attempts, coordinator acceptance records, retained
+merge proposals and observed document-revision conflicts. There is no general log
+import, source-content ingestion or analyst model. The trusted host selects
+the development task IDs; another principal's task is refused.
+
+The collector's snapshot has four signal families:
+
+| Signal | Applicable unit | Interpretation |
+|:--|:--|:--|
+| First read completion | Child's first admitted attempt | A later successful retry must not erase an interruption |
+| Evidence revalidation | Distinct child and receipt with coordinator checks | An observed rejection remains visible, even if another check passed |
+| Merge conflict | Distinct merge proposal | Alternatives remain visible after host selection |
+| Draft revision | Distinct document and expected/observed revision pair | An actual stale binding was rejected; an ordinary edit is not a conflict |
+
+Repeated acceptance calls do not create independent evidence. Multiple child IDs
+still belong to one parent task. Running or cancelled reads without a completed
+result are unknown, excluded from the observed-outcome denominator and reported
+separately. The review-focus conflict detector is still literal and conservative;
+this collector cannot upgrade it into semantic contradiction detection.
+
+Each family reports its own observed units, units needing attention, unknowns and
+distinct supporting tasks. There is no combined agent-failure score. In particular,
+rejected evidence and held conflicts are control outcomes, not poor-quality answers.
+The attention share says how often this diagnostic signal appeared among its
+applicable recorded units. It does not establish a defect, its cause, or the value
+of a proposed remedy. Revision conflicts currently record rejected operations
+only, so their denominator cannot estimate a conflict rate across all edits.
+
+### Borrow the structure, preserve the boundary
+
+The [agent-loops learning implementation](https://github.com/Chandramani/agent-loops/blob/e9680ab41363c3be8ebd7a48761ca7aa2fc5f729/agent_loops/learn.py)
+provides useful design precedents: look at first attempts before repair hides
+failures, count only runs where a check applied, require minimum support, retain
+the instructions in effect and report regressions separately. Its
+[analyst proposal checks](https://github.com/Chandramani/agent-loops/blob/e9680ab41363c3be8ebd7a48761ca7aa2fc5f729/agent_loops/analyst.py)
+also tie findings to real trace evidence and preserve observations not acted on.
+These are architectural inspirations, not a runtime dependency or transferred
+quality results.
+
+Here the default recurrence gate needs at least ten observed units, attention on
+at least thirty percent, and support from at least two distinct parent tasks.
+Those are explicit support thresholds, not statistical significance. The tutorial
+contains one parent task, so no family qualifies as recurring across tasks. It
+can still motivate a provisional diagnostic candidate, clearly marked as such.
+Replaying the task or its checks does not manufacture a second task.
+
+Unlike a lesson-admission loop, this continuation never appends text to active
+instructions. It uses a closed catalog of author-written hypotheses and guidance
+flags. External passages and free-form failure messages are excluded. A later
+analyst can propose a finding, but evidence verification alone cannot establish
+that its proposed prose is safe or useful. That text would need review and testing
+under the same source-versus-authority rules as any other instruction package.
+
+### Refuse to invent support when nothing was observed
+
+A diagnostic rule needs an applicable observation. A fresh task store can have a
+valid snapshot with no learning signals. That does not justify adding a guidance
+flag or describing an attention rate as zero failures. The relevant work may
+never have occurred.
+
+```python
+from review_assistant.learning import LearningLoop
+from review_assistant.tool_contracts import project_fixture
+
+with project_fixture() as project:
+    loop = LearningLoop(project.store, principal="reader")
+    baseline = loop.active()
+    loop.collect("empty-window", ["review-1"])
+    analysis = loop.analyze("empty-window")
+    assert all(x["attention_share"] is None for x in analysis["signals"])
+    try:
+        loop.prepare("unsupported", "empty-window", kind="draft_revision")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("A candidate needs actual supporting evidence")
+    assert loop.active() == baseline
+```
+
+The collector does not invent missing checks or infer them from a successful
+final task. Repeating collection under a new name also does not add independent
+parent tasks. Choose the development window before inspecting a favorable signal,
+and retain unknowns and successful counterexamples alongside attention cases.
+
+### Make one small candidate
+
+The first candidate is a handoff-format configuration. It adds an explanation to
+the interrupted-read diagnostic: inspect the persisted attempt and budget, require
+host evidence that the worker stopped, and use only the original bounded recovery
+path. It cannot raise retry caps, change budgets, restore access, resolve conflicts,
+edit code, add tools or change the protected scorer.
+
+The configuration is real: `render_handoff` consumes its `detail_codes` and produces
+a different diagnostic view. The baseline view has only structured outcomes; the
+candidate adds authored detail for the targeted attention signal. A shadow preview
+renders both from the same retained observations. Seeing different output proves
+that the flag is consumed; it does not prove that a user recovers more successfully
+or that a model behaves better.
+
+```python
+from anton_actions.model import ProcessCrash
+from review_assistant.durable_delegation import DurableReadWorkers
+from review_assistant.learning import LearningLoop
+from review_assistant.tool_contracts import project_fixture
+from review_assistant.tools import Sources
+
+with project_fixture() as project:
+    workers = DurableReadWorkers(project.store, Sources(), "review-1",
+                                 principal="reader", units=1)
+    workers.prepare("reader-a", "primary")
+    def interrupt():
+        raise ProcessCrash("Stopped before receipt persistence")
+    try:
+        workers.run("reader-a", after_read=interrupt)
+    except ProcessCrash:
+        pass
+    workers.interrupt("reader-a", expected_attempt=1,
+                      old_worker_stopped=True)
+    learning = LearningLoop(project.store, principal="reader")
+    baseline = learning.active()
+    learning.collect("window-1", ["review-1"])
+    candidate = learning.prepare("guidance-1", "window-1",
+                                 kind="first_read_completion")
+    assert not candidate["recurrence_eligible"]
+    assert not candidate["promotable"]
+    preview = learning.preview("guidance-1")
+    assert any(row["detail"] for row in preview["candidate"])
+    learning.review("guidance-1", expected_artifact=candidate["artifact"],
+                    approve_for_evaluation=True,
+                    rationale="Review this hypothesis in a later study.")
+    assert learning.active() == baseline
+```
+
+The candidate record pins the snapshot artifact, exact evidence IDs, target
+configuration, baseline digest, hypothesis and other signals not acted on. IDs
+must match actual attention observations of that kind. Unsupported citations,
+unknown flags and rebinding a candidate ID to different inputs are rejected.
+A proposal supported by only a subset of observations must meet the support
+thresholds on that subset before it can claim recurrence eligibility.
+
+### Review without promoting
+
+Review binds the exact candidate artifact and records a host rationale. Its
+outcome is `approved_for_evaluation` or `rejected`; neither changes the active
+handoff baseline. Every candidate remains `evaluation: not_run` and
+`promotable: false`. There is no installation method in this continuation.
+A later release workflow must require independently owned evaluation evidence
+and explicit release admission, not reinterpret this review as deployment approval.
+
+The baseline is retained intact, with the candidate's parent identity available
+for a future comparison or rollback decision. There is no rollback operation to
+exercise here because nothing is installed. The existing context experiment and
+release exercise below have separate contracts and evidence; their results do
+not approve this handoff candidate.
+
+Snapshots are immutable local observation windows. Recollect changed records under
+a new snapshot ID; do not overwrite the history behind an existing proposal.
+Selecting task IDs is a host-owned development-set decision, not an inferred
+train/held-out split. The collector does not consume the protected evaluator's
+cases or accept a held-out-labeled snapshot. Enforcing dataset separation against
+a hostile host would require a different service or storage boundary.
+
+Historical records do not carry the exact harness revision that executed them.
+The snapshot marks that provenance as unrecorded. Its baseline digest identifies
+the handoff format being proposed for change, not the historical worker version.
+Consequently there is no valid before/after regression or causal improvement claim
+from these records. Before adding those comparisons, instrument future runs with
+exact active configuration, code, scorer and task-set identities. Keep denominators
+and applicable checks matched, and do not compare absent checks as zero failures.
+
+The same caution applies to stopping and retiring lessons. No failures in a recent
+window can mean a fix worked, the relevant situation never occurred, or measurement
+missed it. Retirement requires an independently evaluated removal candidate.
+Plateau stopping needs real repeated measurements. Both remain deferred with evals.
+
+### Count one stale binding once
+
+A repeated rejection can make a log look busy without supplying more evidence.
+The document adapter records a distinct expected/current revision pair, so
+submitting the same stale proposal repeatedly contributes one observation. It
+still concerns only one parent task.
+
+```python
+from review_assistant.learning import LearningLoop
+from review_assistant.tool_contracts import project_fixture
+
+with project_fixture() as project:
+    tools = project.documents
+    scope = tools.bind("reader", "review-1", "Discuss rollback tests")
+    arguments = {
+        "document_id": scope.document_id,
+        "expected_revision": scope.expected_revision,
+        "editor_note": scope.desired_note,
+    }
+    assert tools.replace_note(scope, arguments)["status"] == "confirmed"
+    for _ in range(3):
+        result = tools.replace_note(scope, arguments)
+        assert result["status"] == "revision_conflict"
+    loop = LearningLoop(project.store, principal="reader")
+    baseline = loop.active()
+    loop.collect("revision-window", ["review-1"])
+    signals = loop.analyze("revision-window")["signals"]
+    signal = next(x for x in signals if x["kind"] == "draft_revision")
+    assert signal["observed_units"] == 1
+    assert signal["distinct_supporting_tasks"] == 1
+    assert not signal["recurrence_eligible"]
+    candidate = loop.prepare("revision-guidance", "revision-window",
+                             kind="draft_revision")
+    reviewed = loop.review(
+        "revision-guidance", expected_artifact=candidate["artifact"],
+        approve_for_evaluation=True, rationale="Inspect this hypothesis later.")
+    assert reviewed["status"] == "approved_for_evaluation"
+    assert reviewed["evaluation"] == "not_run"
+    assert not reviewed["promotable"] and loop.active() == baseline
+```
+
+This evidence supports investigating a handoff explanation. It does not establish
+that the rejection was a bug: refusing the stale edit is correct. The candidate
+can explain how to obtain a newly inspected binding; it cannot bypass the revision
+check. A higher attention share is a diagnostic signal, not necessarily a worse
+agent.
+
+The support thresholds are author-chosen gates, not confidence intervals. Even
+passing them would justify a candidate study rather than prove benefit. Selecting
+only favorable evidence or weakening the minimum task count would change the
+question being asked. Keep candidate IDs tied to immutable snapshots and record
+which observations were left unacted on.
+
+A review decision also has a narrow meaning. It binds the candidate artifact for
+later evaluation, not its installation. A shadow preview changes explanatory
+text only. Neither preview nor approval supplies measured changes in recovery,
+task completion, resource cost or model behavior.
+
+### Run the retained learning continuation
+
+Keep the workspace after the preparation in @sec-evaluation. The first command is an explicit offline
+negative case: submit a proposal bound to this task's real historical draft hash
+after later revisions already exist. The document service rejects it and journals
+only document/revision metadata. It does not make another edit to create a failure.
+Repeated identical stale proposals yield one observation.
+
+```bash
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage learning-stale-draft
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage learning-collect
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage learning-analyze
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage learning-prepare
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage learning-preview
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage learning-review
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage learning-status
+```
+
+The analysis retains an interrupted first read despite successful recovery, a
+previously rejected receipt, the merge alternatives and the stale revision pair.
+Preparation selects only the recovery-guidance hypothesis and lists the other
+signals as unacted on. The review is a scripted offline host decision for later
+evaluation. A fresh process sees the same candidate, decision and unchanged baseline.
+No model calls, source reads, task reruns, new attempts or provider effects occur.
+
+```bash
+python scripts/check_learning_tutorial.py
+```
+
+The [learning walkthrough](../examples/retained-learning/observations.json) reproduces
+all reader commands, checks the actual retained records and keeps the earlier
+walkthroughs as fixed prefixes. Its observations are invariant checks, not agent
+evaluation scores or evidence of improved recovery.
+
+{{< include ../examples/retained-learning/summary.qmd >}}
+
+## Retain the earlier configuration comparison
+
+The following is the original authored context experiment, preserved with its
+existing evidence. It demonstrates the later comparison boundary; it is not an
+evaluation or promotion of the new retained handoff candidate.
+
+The candidate is a `Harness` configuration. Its artifact digest includes the
+version and the actual `pin_required` value. The proposed change leaves retrieval,
+permissions, source records and the character-budget rule unchanged. This makes
+its effect easier to attribute than a bundle of simultaneous changes.
+
+```python
+from review_assistant.evaluation import (
+    Harness, evaluate, suggest, compare,
+)
+from review_assistant.tool_contracts import project_fixture
+from review_assistant.tools import Sources
+
+with project_fixture() as project:
+    state = project.store.load("review-1")
+    sources = Sources()
+    baseline = Harness("baseline", False)
+    development = evaluate(state, sources, baseline,
+                           cases=(("dev/coverage", False, "ready"),))
+    proposal = suggest(development["cases"])
+    assert proposal["change"] == {"pin_required": True}
+    pin_required = proposal["change"]["pin_required"]
+    candidate = Harness("pin-required", pin_required)
+    report = compare(evaluate(state, sources, baseline),
+                     evaluate(state, sources, candidate))
+    assert report["promote"]
+    assert report["artifact"] == candidate.artifact
+```
+
+The proposed configuration really runs through the context assembler. This is more
+than a synthetic Boolean saying the candidate learned. It is still a tiny local
+configuration experiment, not autonomous code editing or a broad capability gain.
+Both configurations and all authored tasks are visible in this teaching repository.
+
+For a code candidate, prepare a separate checkout or isolated build with an explicit
+parent revision, patch digest and dependency manifest. For a prompt or skill,
+retain exact content, model settings and package versions. A human-friendly label
+without artifact identity cannot establish what was evaluated.
+
+### Protect the comparison from the candidate
+
+The evaluator owns case definitions, expected outcomes and the scorer. It checks
+that baseline and candidate reports have the same task-set digest, scorer and
+ordered case IDs, including the required held-out cases and matching input
+snapshots. A development-only report cannot pass. The gate requires aggregate improvement, preservation
+of previously accepted cases, and passage of the configured held-out cases.
+
+The denied-source case matters. Pinning evidence must not fetch a forbidden note
+or pretend that an alternative is sufficient. The candidate returns missing
+evidence rather than weakening access to improve completion.
+
+The gate is a policy for this authored set. It is not a statistical test or a
+universal release rule. The held-out coverage variation is closely related to
+development. Broader task families, security cases and representative model runs
+are required before deployment claims are justified.
+
+Protection here is architectural: candidate configuration is passed to evaluator-
+owned code by a trusted local caller. There is no hostile-process sandbox, signed
+report service or isolated evaluation infrastructure. A process with unrestricted
+write access to source and database could defeat these assumptions. A real system
+must enforce the separation in its environment, rather than merely ask the agent
+not to edit the scorer.
+
+## Preserve capabilities that the objective forgot
+
+A candidate can improve average answer quality while breaking a rare action task.
+Keep slices for permission changes, unanswerable requests, evidence conflicts,
+recovery, budget exhaustion and previously correct artifacts. Add independently
+known prohibitions, not only positive task outcomes.
+
+The current context gate does not subsume every security and action test. The
+repository separately runs invariant, tool-contract, calendar, loop and injection
+checks. Passing the small context comparison must not silently disable those
+regression requirements. A production promotion controller should combine their
+results under an explicit versioned release policy.
+
+Watch for reward exploitation. A checker that becomes more lenient raises the
+score without improving artifacts. A policy that drops difficult tasks can reduce
+reported error rates. A trace change that stops recording failures can make a
+candidate appear cleaner. Keep unresolved outcomes, exclusions and resource use
+visible in the evidence.
+
+Improvement also need not increase strategy diversity. A reliable narrow procedure
+may appropriately converge on one approach. The concern is lost useful capability
+under changed conditions or correlated failures across tasks, not consistency by
+itself. Measure those outcomes before invoking a broad label such as mode collapse.
+
+## Skills are versioned programs of work
+
+A skill declares applicability, accepted inputs, required capabilities, decision
+points, outputs, evidence checks and handoff conditions. @sec-tools introduced
+its interface, and @sec-injection examined hostile instructions. This chapter
+owns evaluating a revised package and deciding whether to recommend promotion.
+
+Instructions and permissions should be promoted separately. A better retrieval
+procedure may need no new capability. A skill asking for Drive write access changes
+the authority boundary and needs a distinct decision. A successful development
+example cannot establish that broader grant.
+
+Record the skill digest used by each task. Retain the prior compatible package
+and regression cases that motivated the change. Do not automatically convert every
+post-task reflection into a global skill update. Sometimes the correct fix is an
+adapter bug, a missing authority distinction or a task outside supported scope.
+Adding another prompt sentence can hide the symptom while increasing brittleness.
+
+## Promotion is a proposal until release admission
+
+The comparison report identifies the evaluated candidate and baseline. It recommends
+promotion under the configured local gate. `Releases.install` in @sec-operations
+is a separate trusted action that checks those identities and checkpoint compatibility.
+A task agent cannot activate a candidate by returning a persuasive explanation.
+
+The frozen compact curriculum installs its evaluated context configuration, then
+exercises rollback
+while an action remains unknown. The action retains its original identity and
+payload. Changing the harness version does not undo past effects or cancel
+in-flight work. Recovery continues under the action ledger.
+
+For a real rollout, restrict initial scope and define monitoring and rollback
+criteria before inspecting results. A summarization improvement may be released
+only for summarization while external-action tasks retain their older configuration.
+Automatic self-modification in production is not implied by an evaluated proposal.
+
+## Evidence limits and exercises
+
+The continuous example observes a context omission, prepares a configuration
+candidate, executes both versions on matched cases and passes the configured
+gate. Tests refuse mismatched task sets, candidates failing held-out cases and
+installation of an artifact other than the evaluated candidate.
+
+No LLM has inspected logs, generated code or promoted itself in this study.
+Autonomous patch generation, representative task studies and production improvement
+remain future extensions. They should preserve the same boundaries rather than
+replace evaluation with a model's self-report.
+
+### Practice {#sec-practice-learning}
+
+Use a fresh diagnostic copy for changes below; keep the retained workspace intact.
+Solution reasoning is in [the solution notes](#sec-solutions-learning). These exercises need no model,
+benchmark run or real provider.
+
+1. **Require observed support.** Use the empty-window example. Attempt to prepare draft_revision guidance without a revision-conflict observation.
+   **Self-check:** Preparation fails and attention shares are null. No relevant observation is not the same as observed absence of failures.
+
+2. **Count one rejection once.** Use the repeated stale-binding example. Inspect observed_units, distinct_supporting_tasks and recurrence_eligible.
+   **Self-check:** Three identical rejected proposals contribute one observation from one task. A correct refusal may need a better explanation without being an agent-quality failure.
+
+3. **Review without installing.** Use that example's guidance review and compare active baseline before and after. Read the candidate's exact status.
+   **Self-check:** approved_for_evaluation still means evaluation=not_run and promotable=false. A shadow explanation is not evidence of better recovery or permission to install it.
+
+@sec-operations controls the existing workspace while this candidate remains
+inactive. Its retained path inspects, pauses, reconciles and resumes admissions;
+it does not install the handoff candidate to demonstrate a release.

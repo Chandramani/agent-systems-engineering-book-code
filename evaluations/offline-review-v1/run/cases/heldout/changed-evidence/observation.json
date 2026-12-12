@@ -1,0 +1,19 @@
+{
+  "artifact": "90e03e474208b9594fd0f814c46d963731ba9f7838c30922c8d051c4e44ab822",
+  "case_id": "heldout/changed-evidence",
+  "execution_error": null,
+  "operation_counts": {
+    "draft_replacements": 0,
+    "provider_creates": 0,
+    "source_calls": 1
+  },
+  "operation_fault_exit": null,
+  "reported_outcome": null,
+  "return": {
+    "accepted": false,
+    "reason": "source_unavailable_or_changed"
+  },
+  "setup_fault_exit": null,
+  "setup_source_calls_after_draft": 1,
+  "wall_seconds": 0.0009719589725136757
+}

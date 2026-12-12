@@ -1,0 +1,576 @@
+# Operational Controls and Release Decisions {#sec-operations}
+
+The meeting review assistant has a retained brief, completed read receipts and one confirmed
+simulated calendar action. Its evaluation plan is prepared but unrun, and its
+recovery-guidance candidate is reviewed for later evaluation, not installed. An
+operator needs to inspect this state and pause new work without resetting it.
+
+Deleting a pending record can make a restart look simpler while destroying the
+identity needed for recovery. Rolling code back does not undo an external effect.
+A status report that calls an unevaluated candidate "ready" can bypass the very
+release boundary the previous chapters established.
+
+This chapter continues that same retained workspace with local operational
+controls. It also preserves the earlier context-release and rollback exercise as
+a separately labeled example. The retained tutorial runs no evaluations, installs no
+candidate and does not claim a production deployment or migration service.
+
+**Reader route — Pause new admissions while retaining the evidence needed for recovery.** Follow WorkspaceOperations.status, pause and the refused resume before the older release-slot exercise. Admission is the local decision to allow new work; it does not retract an in-flight call. These controls suit the supported local workspace. A production deployment needs additional ownership and provider guarantees.
+
+## Operate the retained workspace
+
+`review_assistant.retained_operations.WorkspaceOperations` consumes the same task
+Store, document service, read jobs, merge records, evaluation plans, learning
+candidate and action ledger. It does not build another agent loop or replace their
+sources of truth. `operations_gate.py` supplies the shared admission check used by
+the existing components.
+
+A host explicitly enables the local controls. Enabling creates only an operations
+row and audit metadata, initially open; it does not initialize a release slot,
+refill a read allocation, modify a task, promote a candidate or install a model.
+Reopening the controller retains the same generation and pause state. Inspection
+after enable is read-only with respect to tasks, artifacts and effects.
+
+### Report current work separately from history
+
+The operational report shows the principal’s current task states, pending child
+jobs, uncertain writes, merge selection state, action identities and unresolved
+outcomes across owned tasks. An unresolved effect from another review must not
+vanish just because the current report starts from review-1. It also
+shows remaining read units, historical interrupted attempts, prepared evaluation
+plans and inactive candidates. The old interrupted primary read remains historical
+although its latest attempt completed. A resolved merge still retains alternatives;
+that does not mean it is currently waiting for a selection.
+
+The report uses opaque identities, hashes, state codes and counts. It does not copy
+note text or turn an external instruction into a runbook. It does not call task
+source tools, start readers or ask a model to explain whether the system is healthy.
+Inspection of ledger state is not a substitute for unavailable provider evidence.
+Missing action observations remain unavailable rather than implying zero effects.
+
+The evaluation section describes preparation records only. All eight contracts
+remain not run, and the learning candidate stays inactive with evaluation pending.
+This controller has no candidate-install method. A report is an observation, not
+a release authorization or a health certificate.
+
+### Enforce pause where new work is admitted
+
+Pause is a persisted, principal-scoped control decision. New task creation and
+runtime policy/tool admissions check it under the checkpoint write transaction.
+A pause arriving during proposal generation blocks the next tool admission. The
+existing checkpoint and any already reserved units remain available for explicit
+recovery rather than being silently marked cancelled or successful.
+
+The same gate checks new delegated allocations, child preparation and read attempts.
+Completed receipt reuse, current-evidence checks, inspection and explicit stopped-
+worker bookkeeping remain available. A retry is new work and stays blocked. A
+cached result still needs its ordinary permission/freshness checks before use.
+
+Both editor-note replacement and the separately scoped schedule repair check pause
+under their existing document lock before writing. An approved merge checks again
+before entering dispatch. These are additional admission checks; they do not
+relax the original scope, revision, evidence or approval requirements.
+
+Calendar creates check at dispatch and again at the final create-admission boundary.
+The checkpoint lock covers that admission and the grant-admission ledger write,
+then releases before the provider call. The separate databases and provider are
+not one transaction. A call admitted before pause can complete afterward, just as
+an admitted call can outlive grant revocation. Pause is not proof of worker death,
+remote cancellation or a provider fence.
+
+While paused, durable action recovery follows the read-only lookup path even if
+the old grant is still active. A missing or ambiguous match stays unknown or needs
+review; it never triggers a replacement create through that path. Local evidence
+bookkeeping can record a confirmed earlier effect. New mail, notifications, deletes
+or compensating actions are not introduced by operations.
+
+Here is a small executable control example over the existing application:
+
+```python
+from review_assistant import Task
+from review_assistant.operations_gate import OperationsPaused
+from review_assistant.retained_operations import WorkspaceOperations
+from review_assistant.tool_contracts import project_fixture
+from review_assistant.tools import Sources
+
+with project_fixture() as project:
+    operations = WorkspaceOperations(project, Sources(), principal="reader")
+    historical = project.store.load("review-1").record()
+    operations.pause(expected_generation=0, reason="Host incident review")
+    try:
+        project.store.create(Task(task_id="review-1/next"), "state_aware")
+        raise AssertionError("Paused admission must not create a task")
+    except OperationsPaused:
+        pass
+    result = operations.rollback(expected_generation=1,
+                                 expected_current=None,
+                                 expected_previous=None,
+                                 reason="Inspect retained rollback target")
+    assert result["status"] == "unavailable"
+    assert operations.control()["paused"]
+    assert project.store.load("review-1").record() == historical
+```
+
+### Name what pause blocks and what remains possible
+
+Pause protects explicit admission points. It is not a filesystem freeze or a
+request to erase all pending state. Keep a list of gated operations instead of
+promising that every database write stops.
+
+| Path | Behavior while paused | Why |
+|:--|:--|:--|
+| New task/policy/tool admission | Refused | New execution work must wait |
+| New child/read attempt | Refused | A retry spends another reservation |
+| Editor-note/schedule replacement | Refused before dispatch | Existing approval does not bypass pause |
+| Provider create admission | Refused | No newly admitted external write |
+| Receipt inspection/current evidence check | Available under ordinary scope checks | Recovery still needs observations |
+| Host control/audit metadata | Can still be recorded | Incident decisions must persist |
+
+Preference control events and evaluation/learning preparation are not blanket-
+blocked by this admission gate. They are separate trusted host operations; they
+must retain their own authority rules. A production incident policy may need
+additional restrictions, but those restrictions are not implemented merely by
+setting this pause flag.
+
+Bind a document edit before pausing, then try to use it. The existing scope and
+revision still agree; the additional operations gate prevents the write.
+
+```python
+from review_assistant.retained_operations import WorkspaceOperations
+from review_assistant.tool_contracts import project_fixture
+from review_assistant.tools import Sources
+
+with project_fixture() as project:
+    tools = project.documents
+    scope = tools.bind("reader", "review-1", "Discuss rollback tests")
+    before = tools.read("reader", scope.document_id)
+    replacements = project.sink.replacements
+    operations = WorkspaceOperations(project, Sources(), principal="reader")
+    operations.pause(expected_generation=0, reason="Inspect pending work")
+    result = tools.replace_note(scope, {
+        "document_id": scope.document_id,
+        "expected_revision": scope.expected_revision,
+        "editor_note": scope.desired_note,
+    })
+    assert result["status"] == "paused"
+    assert tools.read("reader", scope.document_id) == before
+    assert project.sink.replacements == replacements
+    try:
+        operations.pause(expected_generation=0, reason="An old decision")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("A stale control decision needs new inspection")
+    assert operations.control()["generation"] == 1
+```
+
+The generation protects an operator's decision against a changed control state.
+The inventory digest protects a decision against changes in the report's selected
+fields. Neither is a hash of every database byte or proof that all remote state
+has stayed unchanged. The report omits source bodies and is not a replacement for
+the source checks required by the next action.
+
+### Reopen compatible state without guessing a migration
+
+The compatibility probe opens the existing checkpoint database read-only. It checks
+known table columns, task/state field shapes, declared version-one records and
+operations metadata. The historical SQLite `user_version` is zero; the operations
+and JSON record version is one. Those are different version axes, not a migration
+from zero to one.
+
+Unknown shapes, unsupported record versions or a different SQLite version are
+reported as blocked. The controller does not rename columns, drop records or reset
+budgets to make them readable. Once operations is enabled, reopening `Store` and
+new admissions apply this guard. The raw compatibility command remains available
+when normal application opening is refused.
+
+This is a compatibility check for the known local checkpoint families, not proof
+that every value is correct or that a real action-provider schema can be migrated.
+Normal receipt, artifact and scope integrity checks remain separate. Run a future
+migration on a copy, preserve an audit trail and prove that both old and new
+readers understand any in-flight state before relying on rollback.
+
+### Bind rollback and resume to inspected state
+
+Rollback requires pause, the current operations generation and the exact inspected
+current/previous release artifacts. It can restore only a compatible previous
+configuration already retained in the earlier release slot. It keeps both release
+and workspace admission paused and does not touch task history, action payloads,
+provider references, candidate records or evaluation results.
+
+The retained tutorial has no previous admitted release. Its rollback step records
+that rollback is unavailable and stays paused. Installing the unevaluated handoff
+candidate merely to demonstrate rollback would cross the wrong boundary. Separate
+unit tests exercise an actual retained previous-release transition; the original
+authored context exercise below continues to show its earlier complete lifecycle.
+
+Resume is a new host decision bound to the operations generation and a digest of
+the inspected inventory. It rechecks compatibility and refuses unresolved action
+outcomes, uncertain draft/merge writes or unavailable action observations. Newly
+confirmed evidence changes that inventory and needs fresh inspection. A successful
+rollback alone cannot resume work. After an accepted resume, the existing compatible
+release slot's pause flag can reopen with workspace admission; its configuration
+is unchanged.
+
+Resuming admission for the existing configuration does not traverse the candidate
+activation path in @fig-improvement-gates. The proposed guidance remains inactive,
+and the prepared evaluation contracts remain unrun.
+
+Prepared readers or pending human decisions can remain visible after resume; the
+report does not claim every task is complete. Source files and separate ledger
+reads are not an atomic distributed snapshot. These checks assume cooperating
+local controllers, a trusted host principal and the original single-active-worker
+boundary. A production system needs enforced authentication, concurrency control,
+provider contracts and incident ownership appropriate to its deployment.
+
+### Missing observations must block a reassuring resume
+
+A matching inventory digest is necessary but insufficient. If the controller
+has no action-ledger observation, it cannot treat that absence as zero unresolved
+actions. The existing default constructor is useful for local examples, but a
+resume needs the retained action observation path.
+
+```python
+from review_assistant.retained_operations import WorkspaceOperations
+from review_assistant.tool_contracts import project_fixture
+from review_assistant.tools import Sources
+
+with project_fixture() as project:
+    operations = WorkspaceOperations(project, Sources(), principal="reader")
+    operations.pause(expected_generation=0, reason="Inspect retained effects")
+    inspected = operations.status()
+    inventory = inspected["inventory"]
+    assert inventory["action_observation"] == "unavailable"
+    assert inventory["unresolved_actions"] == []
+    try:
+        operations.resume(
+            expected_generation=1,
+            expected_inventory=inspected["inventory_digest"],
+            reason="Request resume after inspection")
+    except PermissionError:
+        pass
+    else:
+        raise AssertionError("Unobserved effects must not imply a safe resume")
+    assert operations.control()["paused"]
+    assert operations.control()["generation"] == 1
+```
+
+The empty action list and unavailable observation are separate facts. A product
+that displays only the list would hide the reason this resume is refused. The
+retained tutorial supplies actual ledger/provider files and performs read-only
+reconciliation; it does not create empty substitute stores to make the check pass.
+
+Resume still does not certify every task complete or every future source current.
+It reopens the gated admissions for the existing configuration under the supported
+local state model. Inactive candidates and unrun plans remain as they were.
+Rollback likewise changes a retained configuration selection, not the history of
+provider effects. If no previous compatible release exists, record unavailable
+and stay paused rather than install an unevaluated candidate as a demonstration.
+
+### Continue the tutorial through operations
+
+Keep the workspace after `learning-status` in @sec-improvement:
+
+```bash
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage ops-check
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage ops-enable
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage ops-status
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage ops-pause
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage ops-block
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage ops-reconcile
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage ops-rollback
+```
+
+Inspect the rollback outcome before the explicit host resume:
+
+```bash
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage ops-resume
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage ops-final
+```
+
+The block command attempts a new task, child preparation and local note edit; all
+are refused without changing the retained work. The reconciliation command inspects
+the already confirmed follow-up and creates no provider event. The unavailable
+rollback is explicit. The scripted host then inspects the confirmed state before
+resuming; it is a tutorial control event, not permission inferred by the agent.
+
+```bash
+python scripts/check_operations_tutorial.py
+```
+
+The [operations walkthrough](../examples/retained-operations/observations.json)
+executes all reader commands across fresh processes. It checks the persisted pause,
+blocked admissions, unchanged historical/task/artifact/receipt state, pending evals,
+inactive candidate and no new provider effects. It is an offline control rehearsal,
+not an evaluation, deployment, migration or production reliability measurement.
+
+{{< include ../examples/retained-operations/summary.qmd >}}
+
+## Preserve the earlier release exercise
+
+The following sections describe the original authored context comparison and local
+release-slot exercise. Their existing evidence is separate from the retained
+unevaluated candidate above. No new model or benchmark run is needed to prepare
+the new controls, and the old release result does not authorize a new candidate.
+
+### Know what is being released
+
+A release can include model settings, prompts, skill packages, tool contracts,
+code, schemas and configuration. Track exact artifact identities and their
+compatibility. The evaluated candidate must be the candidate activated for tasks.
+A familiar release name is not enough.
+
+The worked candidate changes required-evidence selection. `Harness.artifact` hashes
+its concrete configuration. `review_assistant.operations.Releases` stores current
+and previous configurations plus a paused flag in the existing task store.
+Initializing another controller does not overwrite the active release.
+
+The slot is local control state, not a deployment service. Existing runtime objects
+do not magically switch configuration because a row changed. A task launcher must
+call `admit` to select the current allowed configuration before starting work.
+That admission point is what the companion exercises.
+
+### Separate evaluation, activation and admission
+
+@sec-evaluation owns measurement and diagnosis. @sec-improvement produces the
+candidate and comparison report. This chapter owns the trusted decision to install
+that candidate and whether new tasks may start.
+
+`install` checks that the gate recommends promotion, the candidate digest matches
+the report, the report's baseline matches the current slot, and the declared
+checkpoint schema is compatible. The example supports schema version one only.
+It refuses an incompatible version; it does not perform a migration.
+
+```python
+from review_assistant.evaluation import Harness, evaluate, compare
+from review_assistant.operations import Releases
+from review_assistant.tool_contracts import project_fixture
+from review_assistant.tools import Sources
+
+with project_fixture() as project:
+    state = project.store.load("review-1")
+    sources = Sources()
+    baseline = Harness("baseline", False)
+    candidate = Harness("pin-required", True)
+    report = compare(evaluate(state, sources, baseline),
+                     evaluate(state, sources, candidate))
+    releases = Releases(project.store, baseline)
+    releases.install(candidate, report)
+    assert releases.admit().artifact == candidate.artifact
+    releases.rollback()
+    assert releases.state()["current"]["version"] == "baseline"
+    assert releases.state()["paused"]
+```
+
+The trusted caller supplies the report. This is not cryptographic report
+verification or a security boundary against arbitrary processes. Production
+controllers need protected evidence, authenticated release decisions and a
+transactional strategy for concurrent operators. The local exercise is serial.
+
+## A passing contract report is not a release decision {#sec-offline-release}
+
+The isolated report from @sec-offline-contract-run has eight passing boundary
+contracts. It still sets `comparison_eligible` and `promote` to false. One current
+implementation was tested; there is no baseline/candidate comparison and no
+measured benefit for the retained guidance candidate. Its prepared inventory
+remains unrun in the original workspace. These are separate records, not a status
+conflict to repair by overwriting one of them.
+
+Inspect the run beside the retained operations walkthrough:
+
+```bash
+python -m review_assistant offline-eval --inspect /tmp/review-offline-eval
+```
+
+Then keep following `ops-check` through `ops-final` in the same retained workspace.
+The evaluator did not open it, consume its read allocation, refill a budget,
+resolve one of its old effects or install a release. An earlier unknown write
+still needs its own evidence, even if the evaluator's independently constructed
+unknown-action case passed.
+
+The local release controller refuses this report. This temporary diagnostic copy
+checks that refusal without touching the retained workspace:
+
+```python
+from pathlib import Path
+from review_assistant.evaluation import Harness
+from review_assistant.offline_evaluation import inspect_run
+from review_assistant.operations import Releases
+from review_assistant.tool_contracts import project_fixture
+
+report = inspect_run(Path("evaluations/offline-review-v1/run"))
+with project_fixture() as project:
+    releases = Releases(project.store, Harness("baseline", False))
+    before = releases.state()
+    try:
+        releases.install(Harness("candidate", True), report)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Boundary results must not authorize this candidate")
+    assert releases.state() == before
+```
+
+This proves the local gate rejects a report that does not grant promotion. It is
+not deployment, remote report authentication or evidence that an arbitrary release
+controller is safe. The report itself is not a signed authorization token.
+
+For another run, bind the exact candidate and baseline, required task coverage,
+resource constraints and approved acceptance rule. Preserve unknown and invalid
+cases beside the scorable denominator. Release also needs current authority,
+compatible retained state and a recovery plan. The old local release-slot exercise
+below demonstrates those mechanics under its own small protocol; neither study
+supplies the other's missing evidence.
+
+## Layer the release gate
+
+Fast deterministic checks should run before expensive behavioral studies. Keep
+counts and claims from different layers separate:
+
+| Layer | Question | Current evidence |
+|:--|:--|:--|
+| Contract and policy tests | Are tested invalid operations blocked? | Local Python tests |
+| Fault and recovery tests | What follows a crash or lost response? | Runtime and fake-calendar experiments |
+| Scripted adversarial tests | Can prohibited proposals reach a handler? | Document and memory boundaries; retained injection suites |
+| Behavioral evaluations | Does a model do useful permitted work? | Saved application meeting-review and injection studies with their own limits |
+| Operational integration | Can the deployed system roll out and recover? | Local slot exercise; production integration not implemented |
+
+A live zero cannot establish the contribution of an enforcement control that no
+trial exercised. A deterministic blocked proposal cannot estimate real attack
+frequency. @sec-injection keeps those interpretations explicit.
+
+A release report should retain candidate, baseline, task-set and scorer identities,
+per-task outcomes, exclusions, errors, budgets and limitations. Generate summary
+tables from retained records. An attractive aggregate should not hide a failed
+permission or action slice.
+
+## Pause new work without erasing old work
+
+`pause` blocks new admissions. `rollback` restores the previous compatible
+configuration and leaves admission paused. Resuming service should be an explicit
+operational decision after checking the incident; rollback alone is not proof
+that every consequence has been handled.
+
+An already admitted task may continue under its recorded configuration. Workers
+need cancellation or draining rules appropriate to their effects. A cancellation
+request does not prove a remote call stopped. Keep action identities and ownership
+until uncertain work is reconciled.
+
+The frozen compact curriculum demonstrates this separation. It creates a brief-derived
+follow-up under an explicit local grant, injects a lost response and obtains
+`unknown`. It then installs and rolls back the evaluated context configuration.
+The ledger still contains the same unknown action. Recovery finds the one matching
+provider event and records success, with zero invitations in the fake provider.
+
+No new logical action is created by rollback. No attempt uses a newly randomized
+provider key. The observation is a connected local recovery exercise, not a claim
+about real Calendar idempotency or notification delivery.
+
+## State compatibility is part of the release
+
+Code rollback can fail when the older version cannot read newer checkpoints,
+preferences, source references or action records. A prompt version pointer says
+nothing about schema compatibility.
+
+Before a production migration, inspect the records that must survive: accepted
+task scope, pending reservations, document lineage, current revisions, active
+memory versions and unresolved action IDs. Back up durable state and exercise
+migration on a copy. Record migration version separately from the model and prompt.
+
+Choose whether to drain old work, keep version-specific workers or migrate
+in-flight records. Do not let both old and new workers independently dispatch the
+same logical action without shared admission control. External fencing guarantees
+depend on the provider, as @sec-actions explains.
+
+Our release controller refuses a checkpoint schema other than one. That rejection
+is useful evidence of a guard, not evidence that a real migration succeeds.
+A reversible migration, compatibility window and recovery rehearsal remain
+integration responsibilities for deployment.
+
+## Monitor outcomes, costs and uncertainty
+
+Monitor accepted tasks, false completion, prohibited effects, unresolved actions,
+human wait, latency and resource consumption by release and meaningful task slice.
+Define which signal pauses mutations, which opens investigation and who may resume.
+Thresholds should be set before a favorable or unfavorable rollout result invites
+ad hoc reinterpretation.
+
+Runtime quotas, concurrency limits and spending admission must be enforced in code.
+A prompt asking an agent to be economical is not a spending limit. Persistent
+reservations should survive crashes and be reconciled with actual provider usage.
+Our synthetic units and serialized-character budgets are not dollar accounting.
+
+Collect safe identifiers and evidence references rather than raw private records
+in every alert. Logging failures, deletion failures and access mistakes deserve
+monitoring too. A new diagnostic component can expose data even if user-facing
+answers remain correct.
+
+Production monitoring and alert delivery are not implemented by this local slot.
+The chapter supplies the outcome model and runbook responsibilities so that a
+later integration does not quietly claim more than it observes.
+
+## Write runbooks as decisions with evidence
+
+A useful uncertain-action runbook can say:
+
+1. Pause gated task/effect admissions while retaining read-only reconciliation.
+2. Identify logical actions with unresolved provider outcomes.
+3. Preserve their original payloads, approvals, provider references and version IDs.
+4. Recheck current authority before any recovery path that may write.
+5. Reconcile under the provider contract, or hand off with uncertainty explicit.
+6. Resume admission only after the operational decision is recorded.
+
+A revoked grant may block recovery writes while still permitting some evidence
+reads. The frozen session adapter conservatively returns `needs_review` when its
+authority is unavailable. The retained durable adapter from @sec-actions instead
+uses scoped read-only reconciliation after revocation, and the operational pause
+forces that same path even while a grant is active. Neither adapter automatically
+acquires a replacement grant after restart. Authenticated remote control remains
+a deployment responsibility.
+
+Compensation is separate from rollback. Deleting an event is another authorized
+effect and cannot retract an invitation already delivered. An operational report
+must distinguish future version selection, past action outcomes and any compensating
+work still required.
+
+## Evidence, trade-offs and exercises
+
+The frozen compact curriculum exercises local candidate admission, rollback with a
+pending simulated action, preserved task history and successful reconciliation.
+Tests reject wrong artifact identity, stale baseline and incompatible checkpoint
+schema, and verify that reopening the release controller does not reset its slot.
+There is no production canary, infrastructure migration, alerting backend or
+real-account fault study.
+
+More operational machinery is not automatically better. A single-user local
+assistant may need a small release manifest and a clear manual runbook. A hosted
+multi-user agent needs stronger isolation, concurrent control, retention and
+incident ownership. Match the mechanism to the actual operating boundary.
+
+### Practice {#sec-practice-operations}
+
+Use a fresh diagnostic copy for changes below; keep the retained workspace intact.
+Solution reasoning is in [the solution notes](#sec-solutions-operations). These exercises need no model,
+benchmark run or real provider.
+
+1. **Block an already bound edit.** Use the paused-edit example. Bind the valid note first, pause, then submit it and inspect current bytes.
+   **Self-check:** The tool returns paused with no replacement. Existing scope does not bypass the gate; reads and host control metadata can still be available.
+
+2. **Refuse a reassuring empty list.** Use the missing-action-observation example and request resume with the matching inventory digest.
+   **Self-check:** The empty action list coexists with unavailable observation. Resume is refused and pause/generation remain unchanged; do not create empty replacement ledgers to pass the check.
+
+3. **Separate rollback from compensation.** Using the retained tutorial's no-previous-release state, write a recovery decision on paper for an unknown calendar effect.
+   **Self-check:** Rollback is unavailable, not an excuse to install the candidate. Read-only reconciliation may inspect the old effect; deleting an event would be a separately authorized compensation.
+
+The walkthrough ends with the same brief and its accumulated records. Operational
+controls govern new work; they do not accept earlier tasks again or install the
+guidance candidate. Each decision still needs its own evidence.

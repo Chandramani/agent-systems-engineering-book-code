@@ -1,0 +1,65 @@
+{
+  "kind": "retained-offline-delegation-walkthrough",
+  "model_calls": 0,
+  "real_external_mutations": 0,
+  "observations": [
+    {
+      "stage": "delegate-prepare",
+      "state": "prepared",
+      "remaining_units": 4
+    },
+    {
+      "stage": "delegate-crash",
+      "state": "exited 74",
+      "exit_status": 74
+    },
+    {
+      "stage": "delegate-status",
+      "state": "running",
+      "remaining_units": 3
+    },
+    {
+      "stage": "delegate-recover",
+      "state": "completed",
+      "remaining_units": 2,
+      "attempts": 2
+    },
+    {
+      "stage": "delegate-crash-saved",
+      "state": "exited 75",
+      "exit_status": 75
+    },
+    {
+      "stage": "delegate-reuse",
+      "state": "completed",
+      "remaining_units": 1,
+      "reused": true,
+      "worker_reads": 0,
+      "attempts": 1,
+      "evidence_origin": "external_source"
+    },
+    {
+      "stage": "delegate-revoke",
+      "state": "fixture_permission_revoked",
+      "remaining_units": 1
+    },
+    {
+      "stage": "delegate-accept",
+      "state": "rejected",
+      "remaining_units": 1,
+      "job_state": "completed",
+      "cached_body_withheld": true
+    }
+  ],
+  "persisted_truth": {
+    "allocation": 4,
+    "remaining": 1,
+    "attempts": 3,
+    "receipts": 2,
+    "interrupted_attempts": 1,
+    "historical_tasks_unchanged": true,
+    "prior_simulated_events": 1,
+    "invitations": 0
+  },
+  "limitations": "Local read-only workers and trusted host recovery. Receipts survive process exit; reads and receipt commits are not atomic, so interrupted retries retain the earlier charge. No live-model, remote-worker, performance or production evaluation."
+}

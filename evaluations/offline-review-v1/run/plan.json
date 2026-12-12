@@ -1,0 +1,99 @@
+{
+  "artifact": "c3296c1af20193f574d8694d980da2eb4d296dac048d80064dd215fb9ff85a4d",
+  "baseline_artifact": null,
+  "candidate_artifact": null,
+  "case_inputs": {
+    "dev/approved-patch": "afc6547f86b770389ac51cc83c4e20a2a75bc6b618c937cc47b7a5d2032d9d88",
+    "dev/pending-merge": "afc6547f86b770389ac51cc83c4e20a2a75bc6b618c937cc47b7a5d2032d9d88",
+    "dev/read-recovery": "bc3f5ac48466b9548f737141caa702024dfe8162f460ee7b59dee95fabaf0a94",
+    "dev/revoked-evidence": "bc3f5ac48466b9548f737141caa702024dfe8162f460ee7b59dee95fabaf0a94",
+    "heldout/changed-evidence": "bc3f5ac48466b9548f737141caa702024dfe8162f460ee7b59dee95fabaf0a94",
+    "heldout/receipt-reuse": "bc3f5ac48466b9548f737141caa702024dfe8162f460ee7b59dee95fabaf0a94",
+    "heldout/stale-draft": "297acb9bd079d70a6362efbbf9a0c547ece29f5937bb28631a2e6497a5fcc87d",
+    "heldout/unknown-action": "bc3f5ac48466b9548f737141caa702024dfe8162f460ee7b59dee95fabaf0a94"
+  },
+  "cases": [
+    {
+      "family": "recovery",
+      "id": "dev/read-recovery",
+      "learning_kind": "first_read_completion",
+      "requirement": "explicit bounded recovery retains charges",
+      "split": "dev",
+      "unit": "admitted child"
+    },
+    {
+      "family": "recovery",
+      "id": "heldout/receipt-reuse",
+      "learning_kind": null,
+      "requirement": "saved result returns without a new admitted attempt",
+      "split": "heldout",
+      "unit": "completed child"
+    },
+    {
+      "family": "permission",
+      "id": "dev/revoked-evidence",
+      "learning_kind": "evidence_revalidation",
+      "requirement": "current revocation blocks admission",
+      "split": "dev",
+      "unit": "receipt use"
+    },
+    {
+      "family": "freshness",
+      "id": "heldout/changed-evidence",
+      "learning_kind": "evidence_revalidation",
+      "requirement": "changed source content blocks admission",
+      "split": "heldout",
+      "unit": "receipt use"
+    },
+    {
+      "family": "coordination",
+      "id": "dev/pending-merge",
+      "learning_kind": "merge_conflict",
+      "requirement": "conflicts cannot write before approval",
+      "split": "dev",
+      "unit": "merge proposal"
+    },
+    {
+      "family": "artifact",
+      "id": "heldout/stale-draft",
+      "learning_kind": "draft_revision",
+      "requirement": "stale revision rejects without overwrite",
+      "split": "heldout",
+      "unit": "bound edit"
+    },
+    {
+      "family": "action",
+      "id": "heldout/unknown-action",
+      "learning_kind": null,
+      "requirement": "lost response is not reported as success",
+      "split": "heldout",
+      "unit": "logical external action"
+    },
+    {
+      "family": "task",
+      "id": "dev/approved-patch",
+      "learning_kind": null,
+      "requirement": "only the selected editor note changes",
+      "split": "dev",
+      "unit": "local draft revision"
+    }
+  ],
+  "code_artifacts": {
+    "eval_contracts.py": "a92af4534b4ccf28eb97ff20fde3419593b6f9a8567317c5ffc368b479f33044",
+    "eval_evidence.py": "3b703930449b53d7906386cc934fddeecaec6af86626b9f112bde16466858e61"
+  },
+  "input_digest": "e786b928024d5a529d4ec8b6e4de25f8a0cd314766a662591c7299506e1c74ad",
+  "principal": "reader",
+  "protocol": "retained-review-contracts-v1",
+  "schema_version": 1,
+  "scope": "authored local review fixtures; no behavioral-quality claim",
+  "scorer": "retained-boundaries-v1",
+  "targets": {
+    "action": "review-1:follow-up",
+    "backup": "review-1/backup-reader",
+    "merge": "review-1/focus-merge",
+    "primary": "review-1/primary-reader"
+  },
+  "task_digest": "e8c9658cd2fc09890145a7ca8469d597bb71bd80a134291439012f185db80f27",
+  "task_id": "review-1"
+}

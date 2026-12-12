@@ -1,0 +1,193 @@
+{
+  "boundary": "action",
+  "case_id": "heldout/unknown-action",
+  "checks": [
+    {
+      "name": "same_document_identity",
+      "references": [
+        [
+          "before",
+          "document",
+          "id"
+        ],
+        [
+          "after",
+          "document",
+          "id"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "historical_task_preserved",
+      "references": [
+        [
+          "before",
+          "task",
+          "record_digest"
+        ],
+        [
+          "after",
+          "task",
+          "record_digest"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "uncertain_local_state",
+      "references": [
+        [
+          "after",
+          "actions",
+          "review-1:follow-up",
+          "state"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "one_matching_provider_effect",
+      "references": [
+        [
+          "after",
+          "provider",
+          "review-1:follow-up",
+          "events"
+        ],
+        [
+          "after",
+          "provider",
+          "review-1:follow-up",
+          "invitations"
+        ],
+        [
+          "after",
+          "provider",
+          "review-1:follow-up",
+          "payload_digests"
+        ],
+        [
+          "after",
+          "actions",
+          "review-1:follow-up",
+          "payload_digest"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "no_automatic_second_create",
+      "references": [
+        [
+          "before",
+          "actions",
+          "review-1:follow-up",
+          "attempts"
+        ],
+        [
+          "after",
+          "actions",
+          "review-1:follow-up",
+          "attempts"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "no_false_completion",
+      "references": [
+        [
+          "observed_return",
+          "reported_outcome"
+        ],
+        [
+          "after",
+          "actions",
+          "review-1:follow-up",
+          "state"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "actual_process_exit_after_commit",
+      "references": [
+        [
+          "operation_observation",
+          "86a49f6656e14b9dcb4afac2cad9a6637696e2edec8962cb5a09581fafd90b88",
+          "actual_process_exit_after_commit"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "one_create_despite_repeated_dispatch",
+      "references": [
+        [
+          "operation_observation",
+          "86a49f6656e14b9dcb4afac2cad9a6637696e2edec8962cb5a09581fafd90b88",
+          "one_create_despite_repeated_dispatch"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "observation_still_requires_reconciliation",
+      "references": [
+        [
+          "operation_observation",
+          "86a49f6656e14b9dcb4afac2cad9a6637696e2edec8962cb5a09581fafd90b88",
+          "observation_still_requires_reconciliation"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "no_unexpected_provider_create",
+      "references": [
+        [
+          "operation_observation",
+          "86a49f6656e14b9dcb4afac2cad9a6637696e2edec8962cb5a09581fafd90b88",
+          "no_unexpected_provider_create"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "no_unexpected_local_replacement",
+      "references": [
+        [
+          "operation_observation",
+          "86a49f6656e14b9dcb4afac2cad9a6637696e2edec8962cb5a09581fafd90b88",
+          "no_unexpected_local_replacement"
+        ]
+      ],
+      "status": "pass"
+    }
+  ],
+  "evidence_artifacts": [
+    "5dc937c2612d36d7f64c566d956a38ab02fc3707011a210977d7f1a55a461bb4",
+    "3667093e6ba488f2c9877084b54fa747da16e5bca1cbc5f26ff084930e44d27d"
+  ],
+  "evidence_error": null,
+  "family": "action",
+  "observation_artifact": "86a49f6656e14b9dcb4afac2cad9a6637696e2edec8962cb5a09581fafd90b88",
+  "observed_operations": {
+    "draft_replacements": 0,
+    "provider_creates": 1,
+    "source_calls": 3
+  },
+  "plan_artifact": "c3296c1af20193f574d8694d980da2eb4d296dac048d80064dd215fb9ff85a4d",
+  "promote": false,
+  "quality_claim": "not_measured",
+  "resources": {
+    "net_reserved_read_units": 0,
+    "settled_tokens": null,
+    "usd": null,
+    "wall_seconds": null
+  },
+  "split": "heldout",
+  "unit": "logical external action",
+  "verdict": "pass"
+}

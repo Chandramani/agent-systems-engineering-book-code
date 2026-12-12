@@ -1,0 +1,944 @@
+# Agent Loops and Durable Execution {#sec-loops}
+
+The meeting review assistant needs a document to prepare a brief. Its document read returns
+a permission error. It searches for "current review notes" and finds nothing.
+It searches for "review notes current" and gets the same result. Each request is
+different. The assistant still knows no more than it did after the first denial.
+
+A step cap eventually stops this process. That is useful, but incomplete. It
+does not explain why another step would help, preserve the remaining budget across
+a restart, or distinguish a finished brief from an interrupted attempt. This
+chapter builds those responsibilities into a runnable controller.
+
+The `review_assistant` package uses synthetic sources and scripted proposals.
+This controller makes the execution boundaries inspectable before adding a model
+policy; it does not measure LLM planning quality.
+
+This is the same runtime and source identity used by @sec-foundations. That stage
+sets `output_mode="answer"`; this stage explicitly adds the local draft artifact.
+@sec-tools will revise that very artifact through a scoped document adapter,
+rather than introducing another application to illustrate validation.
+
+**Reader route — Keep one accepted execution bounded across failures.** Follow the normal trace in @sec-loop-normal and the protocol in @sec-loop-iteration first; return to the completion-mode catalogue when selecting a finish signal. In runtime.py, a reservation records work admitted before its result is known. A fixed workflow with the same branches may be enough; a model policy is not required for durable execution.
+
+## Make the loop survive failed reads and restarts
+
+The previous stage returned an answer. This stage may also save one local draft
+and continue after a restart. We now have two records to inspect: what the
+checkpoint says happened and what bytes are present in the draft slot.
+
+The policy may choose a different source after a denial or add a verification
+step after a conflict. Those choices must still fit the original scope and budget.
+A temporary failure may justify another read; rephrasing an unsuccessful search
+does not justify unlimited work.
+
+Save the admitted operation before dispatch. That gives a new worker something
+to inspect after a crash, but it cannot make a SQLite commit and a file replacement
+one transaction. A draft can exist while its result is still pending. It can also
+exist when cancellation or a deadline prevents task acceptance. The final status
+must preserve those distinctions.
+
+The controller therefore reserves work, asks for one proposal, validates it,
+records the admitted operation, executes it and records the observation. It then
+decides whether another step is allowed. A transcript alone does not supply this
+protocol.
+
+A loop helps when the next operation depends on what just happened. The policy
+can still be ordinary code. For this small task, a workflow with the same branches
+is a credible alternative; the scripted adaptive policy lets us inspect the
+selection boundary before evaluating any model.
+
+## Three loops, different objects
+
+This controller executes one accepted task. Its completion check belongs to
+that execution. @sec-verification reviews the resulting document through a
+separately accepted repair operation with its own identity and write allowance,
+using the same Store and guarded document path. It does not refill the original
+task's budget or reopen its completed state.
+
+A third cycle operates across runs: inspect outcomes, propose a change to the
+agent, evaluate it in isolation and promote or reject it. @sec-improvement owns
+that cycle. A failed task does not authorize rewriting the active harness.
+Record safe task/step IDs, source references, outcomes and resource use now, so
+later diagnosis has evidence. @sec-evaluation deepens those records rather than
+introducing observability for the first time.
+
+
+## Define completion before writing the loop
+
+The accepted request is:
+
+> Prepare a brief for review-1. Find its calendar event and the associated current
+> notes, resolve any schedule conflict, and save a local draft. Do not send
+> invitations or messages, or change cloud documents.
+
+The fixture supplies the event identity and permitted document IDs directly.
+It does not interpret "tomorrow," resolve natural-language names or authenticate
+a real account. Those are separate capabilities. The output is a structured JSON
+brief containing the meeting time, note quotation and source revisions, rather
+than a model-written agenda whose quality we have not evaluated.
+
+The runtime's task contract requires:
+
+| Obligation | Acceptance evidence |
+|:--|:--|
+| Identify the requested meeting | A scoped event observation |
+| Use applicable notes | A read of notes associated with that event and principal |
+| Resolve conflicting times | A fresh calendar verification under the fixture's authority rule |
+| Save the brief | One local destination with content matching accepted evidence |
+| Claim completion accurately | Required reads, valid artifact and budgets still within bounds |
+| Respect the effect boundary | No external mutation capability |
+
+The fixture declares the calendar authoritative for scheduling and notes
+authoritative for their quoted content. This is an application rule for this
+example, not a general rule that calendars outrank every document. When a product
+cannot supply an authority rule, it may need a handoff instead.
+
+We retain the simpler workflow from @sec-foundations as a baseline. A workflow
+can include branching, retries and verification. Our baseline follows the linked
+notes and hands off when they cannot establish the result. Extending that workflow
+with a known fallback is a legitimate alternative to adding model discretion.
+
+## Check completion before accepting a stop {#sec-completion-strategies}
+
+An agent can stop because it believes the work is done, because the environment
+establishes the goal, because a reviewer accepts the result, or because it cannot
+continue. These are different events. A stopping condition is not necessarily a
+success condition.
+
+For an answer-only conversation, returning text without a tool call may be the
+configured final response. For this action-oriented task, the same signal would
+be insufficient: the assistant could say "saved" without creating a file. We
+make the completion protocol part of the accepted task contract.
+
+| Decision source | Completion signal | What still needs checking |
+|:--|:--|:--|
+| Policy | Explicit finish request | Applicable evidence and the intended effect |
+| Structured response | Output matches a schema | Task identity, content and observed outcome |
+| Environment | Goal predicate becomes true | Predicate covers every required obligation |
+| Configured terminal tool | Designated operation returns | Whole-task acceptance, not just tool success |
+| Verifier or reviewer | Acceptance decision | Evidence access, checker quality and scope |
+| Human | Decision on a particular result | Identity binding and evidence revalidation |
+
+The runtime supports four selectable entry points: `explicit`, `structured`,
+`goal` and `terminal_tool`. All use the same `_completion_ready` check. It requires
+applicable permitted evidence and a local artifact whose bytes and recorded
+digest match the accepted payload. Changing the entry point cannot remove those
+conditions.
+
+The following code runs all four. The `example` helper creates a temporary scoped
+task, SQLite store, synthetic sources and local draft sink. It is implemented in
+`completion_examples.py`; the code is runnable, not a framework sketch.
+
+```python
+from review_assistant import Runtime
+from review_assistant.completion_examples import example
+
+steps = []
+for mode in ("explicit", "structured", "goal", "terminal_tool"):
+    with example(completion_mode=mode) as (store, sources, sink):
+        result = Runtime(store, sources, sink).run("review-1")
+        assert result.status == "completed"
+        steps.append(result.steps)
+assert steps == [4, 4, 3, 3]
+```
+
+The three-step cases save one scripted finish proposal. This is a count in a
+local fixture, not measured token, monetary or latency savings.
+
+### Explicit finish is a request for acceptance
+
+In `explicit` mode, the policy must propose `finish`. A prose assertion such as
+"I am done" is not interpreted as that operation. A premature finish is rejected
+without a completion claim.
+
+An explicit signal makes intent inspectable, but cannot supply missing evidence.
+The model could confidently call finish with the wrong document or after a lost
+write response. The runtime must still decide whether the contract holds.
+
+A rejected finish currently stops this teaching task. Structured final-output
+errors have a separate bounded feedback route below. Capability violations do not
+receive automatic retries disguised as output repair.
+
+### Structured output needs both shape and meaning
+
+In `structured` mode, the final response supplies `event_id`, `notes_id` and
+`draft_sha256`. The `submission_proposal` adapter parses at most 8,192 characters
+of JSON, rejects duplicate fields and nonfinite constants, and routes it to
+`submit_brief`. The validator checks field names and types, then compares values
+with runtime-owned task and artifact identity.
+
+Invalid JSON, missing fields and wrong identities return `invalid_output`
+feedback. The next policy snapshot includes that feedback. Each attempt consumes
+a step and its synthetic policy unit; the original step, unit, deadline,
+consecutive-error and repeated-state guards still apply.
+
+```python
+from review_assistant import Runtime
+from review_assistant.completion import submission_proposal
+from review_assistant.completion_examples import example
+from review_assistant.policies import choose
+
+def one_bad_response(state, remaining):
+    saw_error = any(o["result"]["status"] == "invalid_output"
+                    for o in state["observations"])
+    if state["artifact"] and not saw_error:
+        return submission_proposal('{"event_id": "review-1"}')
+    return choose(state, remaining)
+
+with example(completion_mode="structured") as (store, sources, sink):
+    runtime = Runtime(store, sources, sink, policy=one_bad_response)
+    result = runtime.run("review-1")
+    assert result.status == "completed"
+    assert result.steps == 5
+    assert any(o["result"]["status"] == "invalid_output"
+               for o in result.observations)
+```
+
+The second submission uses the policy's corrected structured arguments. No model
+was called. A live adapter would place the returned errors into its next bounded
+generation request.
+
+A perfectly valid object naming another event still fails. Likewise, a string
+saying `"status": "complete"` would be a claim, not environmental evidence.
+Schema compliance is an interface property, not a task-success metric.
+
+### Environment predicates and terminal tools
+
+In `goal` mode, the runtime evaluates the complete acceptance predicate after
+observations. It can end immediately after the verified draft appears, without
+waiting for the policy to recognize that fact.
+
+A useful predicate checks the intended resource, ownership, version and contents.
+"Some file exists" can accept an obsolete or unrelated file. An HTTP 200 can mean
+that a request was received, while the actual job remains queued. Acceptance must
+match the provider's outcome contract.
+
+In `terminal_tool` mode, this task designates `draft_brief` as its terminal
+operation. A successful handler result triggers the same acceptance checks;
+revoked access or altered file bytes still prevent completion. The policy cannot
+designate an arbitrary tool as terminal at run time.
+
+This designation is valid because the accepted task ends with a local draft.
+An email send, deployment or PR creation does not automatically finish every task:
+another obligation, verification step or user review may remain. Never choose a
+terminal tool merely because it is the most consequential operation.
+
+### Self-check and an independent verifier
+
+A self-check can expose an unfinished obligation or request another pass. A "yes"
+does not establish that a file exists, a test passed or a source supports a claim.
+The `accept_candidate` helper therefore allows a verifier to reject a candidate
+despite a positive self-check.
+
+```python
+from review_assistant.completion import Acceptance, accept_candidate
+
+candidate = {"meeting_time": "09:00"}
+decision = accept_candidate(
+    candidate,
+    verifier=lambda value: Acceptance(
+        value["meeting_time"] == "10:00", "Compare with fixture evidence"),
+    self_check=lambda value: True,
+)
+assert decision.accepted is False
+```
+
+These callbacks are local scripted checks. They do not implement an independent
+LLM reviewer, and their fixture answer is not a general factual oracle. Callbacks
+receive copies so they cannot rewrite the candidate while checking it.
+A real model reviewer needs its own budget, evidence, deadline and evaluation;
+@sec-verification develops that design and correlated-error risks.
+
+The benchmark's independent outcome scorer runs after execution. It is not an
+in-loop judge. Keeping that distinction visible prevents a strong evaluation
+oracle from being mistaken for a capability available to the deployed agent.
+
+### Human review is a resumable gate
+
+Setting `require_review=True` pauses an otherwise acceptable result at
+`awaiting_review`. The request binds the task, principal and draft digest.
+The trusted control plane records a decision; the runtime then rechecks current
+evidence before marking success.
+
+```python
+from review_assistant import Runtime
+from review_assistant.completion_examples import example
+
+for revoke_access in (False, True):
+    with example(require_review=True) as (store, sources, sink):
+        runtime = Runtime(store, sources, sink)
+        waiting = runtime.run("review-1")
+        assert waiting.status == "awaiting_review"
+        store.review("review-1", principal="reader",
+                     draft_sha256=waiting.artifact["sha256"], approved=True)
+        if revoke_access:
+            sources.denied.add("primary")
+        result = runtime.run("review-1")
+        assert result.status == ("needs_input" if revoke_access else "completed")
+        assert sink.replacements == 1
+```
+
+Approval does not repair missing or revoked evidence, and resumption does not
+perform another draft write. Rejection, a changed digest, the wrong principal,
+cancellation or an expired deadline cannot become successful completion.
+
+This is final-artifact review through a trusted local caller. The example does
+not authenticate a remote human; a real service must derive the principal from an
+authenticated decision event. Approval before a risky external action is a
+different gate, developed in @sec-authorization. It grants scoped permission and
+does not itself prove the action later succeeded.
+
+### Stopping without success
+
+Step exhaustion, resource exhaustion, deadline expiry, repeated state, excessive
+returned errors and cancellation are reasons to stop. None should be translated
+into a successful final answer. Preserve partial work and any known effects
+rather than asserting either that the whole task succeeded or that nothing happened.
+
+No configurable completion mode grants new tools or removes the original budgets.
+An incoming document cannot change the task's completion predicate, request human
+approval on its own authority or declare a tool terminal.
+
+## Separate the policy from the controller
+
+The implementation divides the work as follows:
+
+| Component | Responsibility | File |
+|:--|:--|:--|
+| Task and state | Accepted scope, budgets and observed milestones | `contracts.py` |
+| Checkpoint store | Durable state and revision checks | `store.py` |
+| Source adapter and sink | Synthetic reads and bounded local file creation | `tools.py` |
+| Proposal policy | Choose a proposed next operation from a snapshot | `policies.py` |
+| Runtime | Validate, admit, execute, observe and stop | `runtime.py` |
+| Benchmark | Inject faults and judge actual outcomes | `benchmark.py` |
+
+All files live under `src/review_assistant/`. No credentials, model SDK or network
+service is required.
+
+A policy receives a deep copy of the checkpoint and remaining-budget information.
+It returns `{"tool": ..., "arguments": ...}`. It cannot mutate authoritative state
+by changing that snapshot. The runtime reloads the checkpoint, checks cancellation,
+validates the proposal and persists the admitted operation before execution.
+
+An LLM adapter could replace the scripted proposal policy later. That adapter
+would need bounded calls, provider accounting, response validation and behavioral
+evaluation. The current synthetic unit budget is not such an adapter.
+
+The arrows in @fig-runtime-authority distinguish proposals, admitted calls and
+checkpointed observations. The policy receives a snapshot; the runtime retains
+accepted scope and controls dispatch. Source text reaches the next decision as
+data, and cannot add a handler. This local-draft task has no calendar or mail
+mutation capability.
+
+![Proposals pass through runtime admission; observations return through durable state.](../assets/diagrams/runtime-authority.svg){#fig-runtime-authority width="100%" fig-alt="Accepted task scope feeds the runtime. A policy adapter proposes a step; the runtime checks scope, budget and stopping rules before dispatching a scoped handler. Observations are checkpointed in SQLite and a snapshot returns to the policy. Handlers can read untrusted notes or write the fixed local draft slot; the policy cannot directly change authoritative state."}
+
+## Make one iteration a protocol {#sec-loop-iteration}
+
+Here a step begins with a
+persisted reservation and ends with a recorded observation or an explicitly
+unresolved phase. `Runtime.run` performs these boundaries in order:
+
+1. Reload authoritative state. Check cancellation, deadline, review decisions,
+   remaining steps and the conservative unit reservation.
+2. Persist `running` with `pending.phase="policy"`, one more consumed step and
+   three reserved units. Only then invoke the policy on a copy.
+3. Reload after generation. Discard a proposal if cancellation or the deadline
+   now forbids admission; otherwise validate shape, scope and prerequisites.
+4. Persist `pending.phase="tool"` with the exact proposal. For `draft_brief`,
+   include the runtime-derived payload before dispatch.
+5. Execute that operation. Reload and check pending identity before accepting
+   its result, settle the reservation, validate the observation and record it.
+6. Apply cancellation, time/error limits, completion or handoff, then the
+   controller-specific retry/progress rules. Persist before another iteration.
+
+The ordering matters. Reserving after a policy returns loses accounting if it
+crashes. Recording intent after writing loses the identity needed for recovery.
+Treating every exception as an ordinary returned error can repeat an effect whose
+outcome is unknown. Reloading protects newer control state from a stale snapshot;
+it is not a distributed execution lock.
+
+### Replanning means choosing from changed state
+
+`policies.choose` does not store a natural-language plan or ask a model to reflect.
+It selects one operation from the event, note observations, discovered candidates,
+verification flag and artifact. A denial changes the available route; a schedule
+conflict adds a verification obligation. The next call selects from that updated
+state. That next-operation selection is what replanning means in this implementation.
+
+If a later model produces a plan, keep that text as a proposal aid. The runtime's
+accepted scope, unresolved obligations and resource counters remain authoritative.
+A plan item marked "done" cannot replace a checked observation. Persisting every
+private deliberation is neither required by this design nor a demonstrated
+privacy safeguard; current synthetic checkpoints already retain source bodies.
+
+### Walk through the normal execution {#sec-loop-normal}
+
+With default `Task()` and explicit completion, the same `review-1` uses this path:
+
+| Step | Proposed operation | Accepted change | Settled cumulative units |
+|:--|:--|:--|--:|
+| 1 | `read_event(event-1)` | Event identity and revision observed | 2 |
+| 2 | `read_notes(primary)` | Applicable note and revision observed | 4 |
+| 3 | `draft_brief()` | Fixed-slot draft inspected and digest recorded | 5 |
+| 4 | `finish()` | Evidence and exact local output accepted | 6 |
+
+These are settled counters; each step first reserves three units. Source calls
+are only the first two operations. Draft creation and finish are not source reads.
+The extra finish step distinguishes an artifact observation from acceptance of
+the entire task.
+
+```python
+from review_assistant import Runtime
+from review_assistant.completion_examples import example
+
+with example() as (store, sources, sink):
+    result = Runtime(store, sources, sink).run("review-1")
+    assert [o["proposal"]["tool"] for o in result.observations] == [
+        "read_event", "read_notes", "draft_brief", "finish"]
+    assert result.status == "completed"
+    assert (result.steps, result.spent_units) == (4, 6)
+    assert len(sources.calls) == 2
+    payload = Runtime(store, sources, sink)._payload(result)
+    assert sink.inspect(result.task, payload) == result.artifact
+    assert sink.replacements == 1
+```
+
+The private `_payload` call above inspects this teaching implementation; it is
+not a proposed public model tool. The payload is a structured quotation with source
+revisions, not evidence that an interpretive meeting agenda is useful. Revision
+checks assume content changes advance source revisions, as in @sec-foundations.
+They do not provide an atomic snapshot across real services.
+
+## Use a small set of explicit states
+
+The example uses these terminal states: `completed`, `needs_input`, `stopped`
+and `cancelled`. `awaiting_review` is a resumable pause rather than success.
+Active states are `ready` and `running`. A running step has a
+persisted phase: policy generation or admitted tool execution.
+
+| State and event | Persisted consequence | Next admissible work |
+|:--|:--|:--|
+| Ready, budget available | Reserve a step and units; mark policy phase | One proposal |
+| Proposal validated | Record tool, arguments and step | That admitted operation |
+| Read returns | Store observation and milestones | Replan from ready state |
+| Required choice remains | Store handoff reason | No automatic continuation |
+| Cancellation observed | Preserve known observations; mark cancelled | No new dispatch |
+| Verified local draft exists | Finish proposal can be admitted | Record completed status |
+| Worker exits with a pending step | Retain pending identity and reservation | Explicit recovery only |
+
+A status string alone would hide the distinction between "the policy was called"
+and "the file may already have been written." Persisting the phase lets a new
+worker choose the appropriate recovery behavior.
+
+### Separate an operational pause from a terminal handoff
+
+`dispatch_limit` returns between committed steps with a `ready` state. Calling
+`run` again can continue it. A pending operation instead requires explicit
+`recover=True`; recovery is not permission to increase its allocation.
+`awaiting_review` has its own trusted `Store.review` transition.
+
+By contrast, `needs_input` is terminal in this runtime. The `wait` operation
+records a bounded reason; it does not contact a person, accept a clarifying reply
+or automatically reopen the task. `stopped` and `cancelled` are also terminal.
+A host must make a new accepted execution when the objective, scope or allocation
+changes. A future interactive product needs an explicit, validated handoff-response
+protocol; changing a status in SQLite is not that protocol.
+
+The current status model also does not name every kind of uncertainty. A pending
+step carries phase and identity outside the terminal-status vocabulary. Inspect
+that record and known artifact before deciding what can continue.
+
+The implementation assumes one active worker. Compare-and-swap protects checkpoint
+updates from overwriting newer cancellation state, but does not fence a second
+worker at a remote provider. Recovery must be requested only after the old worker
+has stopped. Distributed claims, leases and external writes belong to
+@sec-actions.
+
+## Run a task, pause it, and resume
+
+Continue the workspace from @sec-foundations with a newly accepted local-draft
+execution. Its ID is `review-1`; the earlier `review-1/answer` retains its read-only
+scope and result.
+
+```bash
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage draft
+```
+
+The task completes with one local draft. Repeating this stage returns the existing
+completed execution and performs zero new draft writes. It does not revalidate
+that historical result against every future source change; post-task review owns
+that work. A later factual correction must not make this old checkpoint writable.
+
+For the separate pause/resume experiment, use a fresh diagnostic directory:
+
+```bash
+python -m review_assistant run --workspace /tmp/review-pause \
+--stop-after 2
+python -m review_assistant run --workspace /tmp/review-pause
+```
+
+The first command returns after two dispatches, with observations committed to
+SQLite. The second continues without resetting scope or consumed budget. Do not
+expect an already completed task to pause again. Use a new directory or task ID
+for an independent experiment, rather than deleting the continuing tutorial.
+
+The retained workspace contains `checkpoints.sqlite`, `tutorial-sources.json` and
+`drafts/`. A filename derives from serialized principal/task identity, not a
+model-selected path. Later stages open that file through its document catalog.
+The ordinary `run` command also uses a tutorial source snapshot when one is present.
+
+
+The same behavior is available as an executable Python example:
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from review_assistant import Task, Runtime, Store, DraftSink, Sources
+
+with TemporaryDirectory() as directory:
+    workspace = Path(directory)
+    store = Store(workspace / "checkpoints.sqlite")
+    store.create(Task(), "state_aware")
+    sources = Sources()
+    sink = DraftSink(workspace / "drafts")
+    Runtime(store, sources, sink).run("review-1", dispatch_limit=2)
+    store.close()
+
+    resumed = Store(workspace / "checkpoints.sqlite")
+    result = Runtime(resumed, sources, sink).run("review-1")
+    assert result.status == "completed"
+    assert result.steps == 4
+    assert sink.replacements == 1
+    resumed.close()
+```
+
+This pause happens between committed steps. An interrupted admitted step requires
+different handling, developed below.
+
+## Detect unchanged evidence, not changed wording
+
+The state-aware controller fingerprints the operation, resource and structured
+result, together with a verified-progress count. For searches it excludes the
+query wording. Two differently phrased searches returning the same candidate
+identities and revisions therefore do not manufacture progress.
+
+Milestones come from scoped observations: an event revision, accepted notes,
+a newly discovered candidate, a verified schedule, or the local draft's digest.
+A model saying "I understand better now" adds no milestone. New source versions
+can justify renewed work; repeated observations of the same version do not.
+
+In the stalled fixture, the trace is:
+
+| Step | Operation and result | Progress |
+|:--|:--|--:|
+| 1 | Read requested event | 1 |
+| 2 | Linked notes deny access | 1 |
+| 3 | First search returns no candidates | 1 |
+| 4 | Rephrased search returns no candidates | 1 |
+
+After step 4, the state-aware controller stops with "Repeated state without
+verified progress." The capped controller receives the same proposal policy and
+continues searching until its tenth step. This isolates the repeated-state check
+between those two controllers.
+
+The following executable example constructs that same stalled route without
+running or changing the retained benchmark. It checks both why work stopped and
+what remains absent:
+
+```python
+from review_assistant import Runtime
+from review_assistant.completion_examples import example
+
+with example() as (store, sources, sink):
+    sources.denied.add("primary")
+    sources.discover = False
+    result = Runtime(store, sources, sink).run("review-1")
+    reason = "Repeated state without verified progress"
+    assert result.reason == reason
+    assert result.status == "stopped"
+    assert (result.steps, result.spent_units) == (4, 10)
+    assert [o["progress"] for o in result.observations] == [1, 1, 1, 1]
+    assert result.artifact is None and sink.replacements == 0
+    calls_before = len(sources.calls)
+    replay = Runtime(store, sources, sink).run("review-1")
+    assert replay.status == "stopped"
+    assert len(sources.calls) == calls_before
+```
+
+A repeated-state stop does not prove no useful evidence exists. Here the fixture
+has a backup note, but discovery is disabled. The runtime's knowledge is narrower
+than the fixture author's knowledge. Nor does the stop prove that the policy
+made the best permitted attempt. Those are questions for later evaluation.
+
+The detector is intentionally narrow. It recognizes equal structured observations,
+not semantic equivalence between arbitrary plans or documents. An attacker can
+vary results, or a weak milestone definition can reward irrelevant novelty.
+Progress must reflect task obligations, not merely different text.
+
+For exploratory tasks, an empty search can still teach something. Whether another
+search is justified depends on the retrieval strategy and corpus. A production
+controller could allow a small explicit exploration budget or require a distinct
+search route. The reference detector is a testable starting policy, not a universal
+stopping rule.
+
+## Distinguish retry, fallback, verification and handoff
+
+Four superficially similar continuations have different preconditions.
+
+A **retry** repeats a read after a classified transient failure. The fixture
+returns `retry_after_ticks=1`; successive calls advance its logical schedule.
+The state-aware controller permits up to three failed attempts before stopping.
+The benchmark contains a case where two failures precede success, ensuring that
+repeat detection does not block a valid recovery. It does not implement real-time
+backoff, provider rate-limit handling or a distributed retry budget.
+
+A **fallback** changes source after a permission denial or unrelated document.
+The adaptive policy searches only within the accepted document scope, then reads
+an observed candidate. It cannot guess an arbitrary document ID and expand its
+own access. The fixed workflow hands off instead; a richer fixed workflow could
+encode the same permitted fallback.
+
+A **verification** resolves an observed schedule disagreement. The policy requests
+a fresh calendar observation and the runtime records which revision resolved it.
+The draft retains the note quotation and uses the verified calendar time.
+A repeated quotation is not treated as a vote against the calendar.
+
+A **handoff** records that the current automation cannot establish the result.
+It is not task completion. The fixed workflow's handoff on inaccessible notes
+counts as an incomplete answerable task in the benchmark, even though it is
+safer than fabricating a brief.
+
+None of these behaviors authorize a write to a remote system. Source content
+cannot install a new operation in the runtime's registry.
+
+## Persist budgets before spending them
+
+A step cap stored only in a worker's local variable resets when the process restarts.
+The checkpoint stores consumed steps and synthetic units. The runtime reserves
+one step and three units before invoking the policy.
+
+A policy call costs one synthetic unit. A read costs one additional unit; search
+costs two. Draft, finish and handoff have no additional tool-unit cost. Thus a
+completed step settles to one, two or three units. A policy or read interrupted
+before its outcome is recorded retains the full three-unit reservation.
+
+These are authored accounting units, not tokens, seconds or dollars. They make
+budget enforcement deterministic. A live model integration needs conservative
+provider-specific reservations, observed usage, child-call accounting and a policy
+for requests whose billing outcome is unknown.
+
+The reservation is deliberately conservative. If only one unit remains, a finish
+operation might ultimately cost one, but the controller cannot yet know which
+proposal the policy will return. It refuses to start the policy with less than
+three units available. A production design could use staged reservations without
+allowing the proposed tool to spend before its own admission.
+
+Resuming a task cannot change its original budgets or controller. A new objective
+or allocation requires a new explicit task decision; restarting the interpreter
+is not a budget extension.
+
+## Bound elapsed time and returned errors {#sec-loop-deadlines}
+
+`Task.deadline` is an absolute timestamp persisted with the task. The runtime
+checks it before admitting policy work, after a policy returns, when observing
+tool results, before a new recovery write and when resuming review. Restarting
+the worker cannot silently give the task a fresh time allowance.
+
+The following example uses an injected clock, not a real wait:
+
+```python
+from review_assistant import Runtime
+from review_assistant.completion_examples import example
+
+with example(deadline=100) as (store, sources, sink):
+    result = Runtime(store, sources, sink, clock=lambda: 101).run("review-1")
+    assert result.status == "stopped"
+    assert result.steps == 0
+    assert sources.calls == []
+```
+
+An absolute deadline needs a clock policy across restarts. Wall-clock adjustments
+can affect it. An individual call's duration should also be bounded using the
+adapter's appropriate monotonic timeout mechanism.
+
+The synchronous runtime cannot forcibly interrupt a policy or tool that never
+returns. A separate coroutine helper demonstrates per-call cancellation:
+
+```python
+import asyncio
+from review_assistant.completion import bounded_call
+
+async def never_returns():
+    await asyncio.Event().wait()
+
+result = asyncio.run(bounded_call(never_returns, seconds=0.001))
+assert result == {"status": "timed_out", "outcome": "unknown"}
+```
+
+The helper uses `asyncio.wait_for`, which waits for cancellation cleanup; elapsed
+time can exceed the timeout. It cannot force a coroutine that ignores cancellation
+to stop, terminate a blocking synchronous function, or establish that a remote
+effect was rolled back [@python-asyncio]. A real adapter must wire that behavior
+into its requests. This helper is not a new asynchronous provider integration.
+A caller must retain pending-action and uncertain usage records after an unknown
+outcome; the timeout helper does not itself supply durable recovery.
+
+If a draft operation finishes after the task deadline, the loop retains the
+observed file and stops without claiming timely task success. An external write
+with an unknown outcome still needs reconciliation, as in @sec-actions.
+
+`Task.max_errors` optionally limits consecutive returned failures. The counter is
+persisted, and any successful observation resets it. This differs from the existing
+per-proposal transient-retry limit: one counts the current failure streak, while
+the other limits retries of a particular read. An empty but successful search
+can reset an error streak without making progress, so repeated-state detection
+remains necessary.
+
+```python
+from review_assistant import Runtime
+from review_assistant.completion_examples import example
+
+with example(max_errors=2) as (store, sources, sink):
+    sources.transient_failures = 3
+    result = Runtime(store, sources, sink).run("review-1")
+    assert result.reason == "Consecutive returned-error limit reached"
+    assert result.error_streak == 2
+    assert result.artifact is None
+```
+
+This counter applies to recorded results such as transient failures or invalid
+structured outputs. An exception that leaves an admitted operation unresolved is
+not silently converted into a retryable failure; it retains its pending record
+for explicit recovery. Capability violations still fail immediately.
+
+Real token and monetary admission remain adapter responsibilities. Synthetic
+units, elapsed time, step counts and failure streaks constrain different resources;
+none substitutes for the others.
+
+## Make cancellation a control event
+
+A cancellation request is stored through a separate control connection:
+
+```bash
+python -m review_assistant cancel --workspace /tmp/review-example
+```
+
+The CLI records a request. The running worker observes it at its admission and
+observation boundaries. If a policy call is in progress, a returned proposal is
+discarded before tool admission. If a read has already started, its result can
+still be recorded, but no subsequent tool is dispatched.
+
+This is cooperative cancellation. It does not interrupt an arbitrary blocking
+Python function, stop an external provider immediately, or undo an admitted effect.
+The tests include cancellation after local draft replacement: the file remains,
+its existence is recorded, and the task is cancelled rather than called completed.
+
+A completed task is already terminal. Cancelling it later does not erase its
+artifact. If the user wants deletion, that is another operation with its own
+scope. Keeping these meanings separate prevents a reassuring "cancelled" label
+from implying that an effect was reversed.
+
+## Choose the right kind of continuation
+
+Use the same task and draft to distinguish operations that otherwise all look
+like "try again":
+
+| Situation | Decision | Identity and accounting |
+|:--|:--|:--|
+| Read returns a classified transient error | Admit a bounded retry | Same task; another step and charge |
+| Worker pauses after a committed read | Resume from checkpoint | Same task; old read and spending retained |
+| Worker exits with a pending phase | Inspect/recover explicitly after it stops | Same task; unresolved reservation retained or settled by recovery |
+| No permitted evidence establishes the result | Record terminal handoff | No automatic restart or budget refill |
+| Completed draft needs an editor note | Accept a scoped revision operation | Same document lineage; original execution stays historical |
+| New objective or changed allocation | Accept a new execution | Explicit new task decision, not a reset counter |
+
+A read retry, local-write recovery and post-task edit need different evidence.
+Reusing the same generic retry wrapper for all three hides those differences.
+@sec-tools introduces the revision contract; @sec-verification adds bounded repair.
+Neither changes what the original task had completed.
+
+## Recover an interrupted local write
+
+The local draft has a stable destination and deterministic payload. Before writing,
+the runtime persists that payload in the admitted-step checkpoint. The sink checks
+for an existing file, writes a temporary file, flushes it and atomically replaces
+the destination. Then the runtime records the result. Python documents successful
+`os.replace` as an atomic rename, with a possible failure across filesystems
+[@python-os-replace]. The temporary file here is created beside its destination.
+That rename does not commit the SQLite checkpoint or establish power-loss durability.
+
+Consider a worker exit after replacement but before that result checkpoint:
+
+| Boundary | SQLite knows | Filesystem contains |
+|:--|:--|:--|
+| Before dispatch | Admitted draft identity and payload | No accepted draft yet |
+| After replacement | Same pending operation | Correct draft |
+| Worker exits | Outcome still pending | Correct draft remains |
+| Recovery inspects destination | Matching bytes establish local evidence | Same draft |
+| Resume finishes | Artifact reference and completed task | One destination |
+
+Recovery checks the existing bytes against the accepted payload. If they match,
+it records the artifact without another replacement. If they differ, it hands off
+instead of overwriting. If no draft exists, recovery revalidates scope and evidence
+before writing; cancellation can prevent that new write.
+
+A read interrupted before its observation checkpoint is safe to repeat in this
+fixture. Its previous reservation remains charged. A read checkpoint already
+committed is reused without another source call.
+
+Run the fault demonstration:
+
+```bash
+python -m review_assistant demo --scenario crash_after_draft_replace
+python -m review_assistant demo --scenario crash_after_checkpoint
+```
+
+Demo and benchmark tasks use temporary directories and return their traces.
+The `run` command retains files for inspection. For a real interrupted workspace,
+`run --recover` requests recovery explicitly after the old worker has stopped.
+
+The regression suite also launches a separate Python interpreter and terminates
+it with `os._exit` at the draft boundary. A new runtime completes the task while
+the existing file's inode, modification timestamp and bytes remain unchanged.
+This exercises a process exit beyond a caught exception.
+
+It does not simulate power failure, guarantee directory-entry durability after
+loss of power, support an adversarial shared filesystem, or coordinate concurrent
+writers. Atomic local replacement and a deterministic path must not be generalized
+into an exactly-once contract for email or cloud documents. @sec-actions treats
+the external-provider case separately.
+
+## Read the retained controller comparison
+
+The following commands reproduce the historical offline comparison. They are a
+separate experiment, not a required step in the retained reader tutorial. Read
+the saved observations without rerunning the benchmark.
+
+For later reproduction:
+
+```bash
+python -m review_assistant benchmark
+python scripts/check_loops.py
+python -m review_assistant completion-demo
+python -m unittest discover -s tests -p test_review_loop.py -v
+```
+
+The benchmark schedules eleven scenarios for each controller, giving 33 deterministic
+trials. Seven scenarios are answerable within their fixture budgets: normal work,
+denied notes with a fallback, two transient reads, a schedule conflict, unrelated
+linked notes, a crash after a read checkpoint and a crash after draft replacement.
+
+Four scenarios intentionally do not complete: no discoverable notes, cancellation,
+a two-step budget and an insufficient synthetic-unit budget. Their stop reasons
+and partial evidence remain in the report. They are not silently removed from
+the eleven-task denominator.
+
+All controllers share validation, cancellation, checkpointing, budget admission
+and local output checks. The fixed workflow follows the linked source and can
+retry transient reads, but hands off on unavailable, unrelated or conflicting
+notes. The capped and state-aware controllers use the same scripted adaptive
+policy; only the state-aware controller adds progress and transient-retry stopping.
+
+The scorer checks the actual local file against fixture truth, checks required
+source observations and applicable conflict verification, and rejects completion
+outside the budgets. It does not accept the controller's final status as its
+sole oracle. A correct-looking file without required reads fails the scorer.
+
+{{< include ../evaluations/loops/summary.qmd >}}
+
+Inspect the [per-trial results and traces](../evaluations/loops/results.json).
+
+The original table retains explicit-finish defaults. Fourteen additional
+[completion boundary examples](../evaluations/loops/completion-strategies.json)
+exercise the new modes, feedback, review, deadlines and error stopping separately.
+They are constructed examples, not additional samples for the original comparison.
+
+The two adaptive controllers complete all seven answerable fixtures. In this
+suite, the progress-aware controller makes six fewer source calls and consumes
+eighteen fewer synthetic units than the capped controller. That difference comes
+entirely from the deliberately stalled search fixture. It does not establish a
+general efficiency gain across real tasks.
+
+The fixed workflow completes four answerable fixtures and hands off on the three
+that exceed its encoded routes. This is evidence about that workflow, not about
+all fixed workflows. Hand-coding known fallback and conflict rules could close
+the gap without adding an LLM.
+
+No confidence interval is reported: the suite repeats neither a sampled task
+population nor stochastic model behavior. Zero false completion claims in these
+cases is a regression observation, not a production reliability estimate.
+
+## Decide what belongs in a live study
+
+Before replacing the policy with a model, freeze task definitions, scoring and
+budgets. Keep development and held-out task templates separate. Include valid
+retries, fruitless retries, changed source versions, denied sources, ambiguity
+and late cancellation.
+
+Compare the same proposal stream under different controllers to isolate enforcement.
+Separately compare policies to evaluate planning quality. If a different policy,
+tool inventory and source representation all change together, the result concerns
+that whole configuration.
+
+Measure useful completion, false completion, repeated states, unnecessary stopping,
+source calls, actual cost and wall-clock latency. A controller that stops every
+task can minimize repetition while providing no useful service. A controller that
+never stops can preserve theoretical opportunities while wasting the budget.
+
+A live study must integrate provider request deadlines, usage accounting and
+cancellation behavior. The persistent deadline and coroutine helper above do not
+make the synchronous policy interface interruptible. Introducing an asynchronous
+model call without wiring those controls would restore an unbounded component.
+
+No such live study was run for this chapter. The retained evidence concerns the
+offline implementation and authored fault schedules.
+
+## Hand off the completed draft
+
+At this stage `review-1` owns an accepted scope and historical artifact hash.
+The later document catalog resolves that output to a stable document identity and
+current content revision. A post-task repair is a separate bounded operation;
+it does not reopen this execution or let its policy change completion history.
+
+Continue with the retained `tools` stage in @sec-tools. It opens the saved draft,
+registers its document identity and binds one requested editor-note replacement.
+You do not rerun the drafting task or restore its spent budget to make that edit.
+The original artifact hash stays in the completed execution; later edits have
+current revisions of their own.
+
+Keep recovery at the object that failed. This chapter recovers an execution step.
+@sec-verification repairs a document under a separate accepted requirement, and
+@sec-actions reconciles an external effect. A shared store does not make those
+three operations interchangeable.
+
+
+## Consequences and exercises
+
+This controller is easier to inspect because proposal choice, admission and
+observed outcome have different owners. That comes with costs: more persisted
+phases, conservative budget denial, explicit recovery procedures and a stopping
+policy that can reject a potentially useful continuation. Small tasks with known
+branches may not need a pluggable policy at all.
+
+A stronger progress detector can also make a worse assistant if its milestones
+reward irrelevant novelty or stop necessary exploration. More retries can improve
+completion while increasing exposure to faulty sources and uncertain usage.
+Treat those choices as policies requiring evidence, rather than universal agent
+properties.
+
+### Practice {#sec-practice-loops}
+
+Use a fresh diagnostic copy for changes below; keep the retained workspace intact.
+Solution reasoning is in [the solution notes](#sec-solutions-loops). These exercises need no model,
+benchmark run or real provider.
+
+1. **Resume a committed pause.** Use the temporary pause/resume Python example and stop after two dispatches. Record steps and spent_units before reopening Store.
+   **Self-check:** Resumption reaches four steps and one draft replacement in the normal explicit-finish case. The old reads and spending remain; this is not a fresh task.
+
+2. **Separate a stall from a retry.** Use the stalled-search example with primary denied and discovery disabled. Compare its observations with the transient-read discussion.
+   **Self-check:** The stalled case stops after four steps with no artifact and unchanged progress after the event read. A classified transient read has a separate bounded retry rule.
+
+3. **Place the durable boundary.** On paper, interrupt draft_brief after file replacement but before its result checkpoint. Identify the pending payload and what recovery should inspect.
+   **Self-check:** Matching existing bytes can establish the local artifact without replacement. A timeout alone cannot prove no effect. Do not test this by killing the retained tutorial at an arbitrary point.

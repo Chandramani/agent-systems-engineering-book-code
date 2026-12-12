@@ -1,0 +1,19 @@
+{
+  "artifact": "f5d404544fbcd73f578948338b62e66a31193fa480d11f02c4f01285b05b1ca2",
+  "case_id": "dev/approved-patch",
+  "execution_error": null,
+  "operation_counts": {
+    "draft_replacements": 1,
+    "provider_creates": 0,
+    "source_calls": 2
+  },
+  "operation_fault_exit": null,
+  "reported_outcome": null,
+  "return": {
+    "next_step": "none",
+    "status": "confirmed"
+  },
+  "setup_fault_exit": null,
+  "setup_source_calls_after_draft": 10,
+  "wall_seconds": 0.0026655420660972595
+}

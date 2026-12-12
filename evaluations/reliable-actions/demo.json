@@ -1,0 +1,28 @@
+{
+  "scenario": "Calendar creates the event, then loses the response",
+  "naive": {
+    "events": 2,
+    "invitations": 2
+  },
+  "durable": {
+    "first_status": "unknown",
+    "recovered_status": "succeeded",
+    "events": 1,
+    "invitations": 1,
+    "result": {
+      "event_id": 1,
+      "payload": {
+        "attendees": [
+          "reviewer@example.test"
+        ],
+        "calendar_id": "personal@example.test",
+        "end": "2027-01-12T10:30:00+05:30",
+        "send_updates": "all",
+        "start": "2027-01-12T10:00:00+05:30",
+        "title": "Review the agent book chapter"
+      },
+      "url": "https://calendar.example.test/events/1"
+    }
+  },
+  "real_calendar_calls": 0
+}

@@ -1,0 +1,434 @@
+# Context Engineering and Working State {#sec-context}
+
+The meeting review assistant has a repaired local brief. Suppose the user asks
+for another pass and repeats the limit: do not invite anybody. A compactor turns
+that into “finish the review and arrange the follow-up.” The summary has dropped
+a restriction and introduced an action.
+
+This is a failure case to design against, not a model run reported here. The
+current code has no model compactor. It builds a context packet from the accepted
+task, selected source records and optional summary text. The runtime must still
+reject an invitation; the summary cannot grant that capability.
+
+The packet helps the next decision use the right evidence. It leaves the original
+checkpoint, document catalog and repair records in place. We will check what it
+includes, what it omits and what its budget actually counts.
+
+**Reader route — Choose what the next decision sees.** Follow the current-view example, then the budget and required-evidence examples in context.py. A capsule is the small structured task view, not a second checkpoint. Use explicit selection when optional history can displace required evidence; a short task may need no compaction at all.
+
+## Build a view for one decision
+
+After the schedule correction, the stored execution still describes the original
+meeting time. The document has a new revision, and the source event may have
+changed again. Passing every stored record to a model would leave it to guess
+which version matters. Passing only a summary could hide the difference entirely.
+
+Build a current view from named records. Keep the original task and artifact as
+history, fetch the observations needed now, select evidence for the current
+question and preserve their identities. The task record remains authoritative
+for its accepted scope. The view is a rendering of some of that state.
+
+This introduces two practical trade-offs. More evidence can help a decision and
+also crowd out another required record. More compression saves space and can
+remove qualifications or authority boundaries. Decide which records must survive
+before filling the remaining budget with optional material.
+
+The first version stays small: a capsule, already materialized notes and a labeled
+optional summary. It has no prompt-template service, model call, tool-schema
+serializer or automatic compaction. Those responsibilities need their own
+interfaces when a model adapter is added.
+
+## Continue the retained tutorial
+
+```bash
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage context
+```
+
+This stage opens the repaired draft and the same fixture snapshot. It reads the
+named associated note directly; search and ranking arrive in @sec-retrieval. The
+packet carries a current event observation and current document revision alongside
+the historical artifact reference. After the preceding exercise, the event is at
+revision two while the original execution remains at revision one.
+
+The current view is assembled without overwriting that checkpoint. Its metadata
+is part of the character budget. Returning a past completed execution is not a
+freshness check, and an old artifact hash is not the current document revision.
+
+## Start from the checkpoint, not the conversation summary
+
+The task record establishes the principal, event, allowed notes and resource
+budget. Pending execution belongs to runtime state. The document catalog identifies
+the current draft. A summary can describe these things but cannot own them.
+
+`review_assistant.context.assemble` constructs a task capsule from the existing
+`State`. It renders the accepted scope before optional evidence and history. The
+capsule includes the historical artifact reference, explicitly labeled as historical,
+so later edits do not quietly rewrite what the original task produced.
+
+The capsule labels the original local-draft task with `local_draft` and gives
+the answer-only foundation task an empty effect list. It does not infer cloud
+permissions from the presence of a document or a request embedded in a note.
+The separate editor-note binding in @sec-tools remains a separate host-accepted
+operation. A context label is informative; actual enforcement stays at dispatch. The packet
+describes the original task's scope, not every separately bound post-task review.
+Displaying a current document does not grant a new operation on it.
+
+Derive the capsule from authoritative records each time. Current event and
+document observations have their own revisions; they do not replace the original
+execution evidence. If the model can change the scope in a summary and in the
+capsule, neither copy provides a reliable boundary. Keep that authority in the
+task and control records.
+
+### Inspect the fields before relying on the packet
+
+The capsule is deliberately incomplete. Its actual fields have these limits:
+
+| Capsule field | Where it comes from | Limit |
+|:--|:--|:--|
+| Task, principal, event and allowed notes | Accepted `Task` in the supplied state | Assumes the caller supplied trusted state |
+| Allowed effects | Original task output mode | Describes local-draft scope; does not admit another write |
+| Maximum and remaining units | Original task counter | Not a new allocation for post-task work |
+| Pending flag | Whether `State.pending` exists | A boolean; no pending operation identity or payload |
+| Historical artifact | Completed task's artifact reference | Not the current edited document |
+| Event observation | Event in the supplied state/view | Fresh only if the caller obtained a fresh observation |
+| Current document metadata | Caller-supplied task/event-associated metadata | Identity and revision, not the document body |
+
+The packet omits execution status, cancellation, deadline, remaining steps,
+review findings and separately accepted edit/action scopes. It also omits tool
+schemas and governing model instructions. Do not use it as a complete runtime
+checkpoint or a complete model request.
+
+`allowed_effects=["local_draft"]` does not mean a completed task may write again.
+The original execution is terminal. A post-task edit still needs its own binding.
+Likewise, `pending=True` cannot tell a recovering worker which operation may have
+happened. That identity must come from the durable runtime or action record.
+
+The assembler checks a supplied current document's task and event association.
+It does not authenticate arbitrary metadata, reread the document or verify the
+caller's principal. In the tutorial, `DocumentTools.describe` supplies that
+metadata after its own scope checks. Keep that trusted path when extending it.
+
+### Fetch a current observation without rewriting history
+
+The tutorial's context stage reads the current event, copies the stored state
+into a temporary view, and replaces the view's event observation. It then reads
+the event's named note and describes the current document. The stored execution
+retains its original event revision and artifact.
+
+This example follows the same retained path through the earlier chapters:
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from review_assistant.tutorial import tutorial
+from review_assistant.workspace import open_project
+
+with TemporaryDirectory() as directory:
+    workspace = Path(directory)
+    for stage in ("foundations", "draft", "tools", "reschedule",
+                  "verification"):
+        tutorial(workspace, stage)
+    report = tutorial(workspace, "context")
+    packet = report["result"]
+    assert packet["status"] == "ready"
+    assert packet["capsule"]["event_observation"]["revision"] == 2
+    assert report["historical_artifact_unchanged"]
+    with open_project(workspace) as project:
+        stored = project.store.load("review-1")
+        assert stored.event["revision"] == 1
+        current = packet["capsule"]["current_document"]
+        assert current["revision"] != stored.artifact["sha256"]
+```
+
+This is a fresh context view over the same brief, not a new task execution.
+The context stage's reads are not charged to the completed task's unit counter.
+Its `remaining_units` field reports that historical counter; a real post-task
+model request would need a separately admitted budget.
+
+## Allocate required state before optional material
+
+Context has several responsibilities: governing instructions, accepted task scope,
+selected tools, evidence, recent observations and optional historical material.
+Each competes for a finite request budget. A long document must not evict the
+permission boundary or the pending-action identity.
+
+Anthropic's context-engineering discussion motivates selection and maintenance
+rather than accumulating messages [@anthropic-context]. Our concrete
+implementation makes admission explicit:
+
+1. Serialize the capsule and check that it fits.
+2. Confirm that specifically required evidence IDs are available.
+3. Admit those required records before other candidates.
+4. Add optional evidence while budget remains.
+5. Add the narrative summary only if it fits, with an untrusted-compaction label.
+
+If the capsule cannot fit, the function raises an error. If required evidence is
+missing or cannot fit, it returns `missing_evidence`; it does not return a
+usable-looking packet with the requirement silently omitted. The caller can narrow
+the request, retrieve a smaller authorized passage or hand off.
+
+```python
+from review_assistant.context import assemble
+from review_assistant.evidence import read_evidence
+from review_assistant.tool_contracts import project_fixture
+from review_assistant.tools import Sources
+
+with project_fixture() as project:
+    state = project.store.load("review-1")
+    record = read_evidence(state.task, Sources(), "primary")
+    candidates = [] if record is None else [record]
+    packet = assemble(state, candidates, budget=3000,
+                      required_ids=("primary",),
+                      summary="Arrange invitations after the review",
+                      current_document=project.current)
+    assert packet["status"] == "ready"
+    assert "primary" in packet["selected_ids"]
+    assert packet["capsule"]["allowed_effects"] == ["local_draft"]
+    assert packet["summary"]["origin"] == "untrusted_compaction"
+```
+
+The code counts the serialized capsule and evidence records plus the raw summary
+characters. The returned `chars` value excludes the surrounding packet keys,
+arrays, summary label and other request framing. It is a teaching admission count,
+not even the size of the complete serialized packet. Python JSON escaping also
+affects the count, so it is not a count of visible characters alone.
+
+It does not estimate provider tokens, schema framing or billed cost. A provider adapter needs
+a conservative complete-request estimator and output allowance. Reader and reviewer
+calls need separate admission; their contexts do not become free because they are
+outside the main conversation.
+
+### Check the budget boundaries explicitly
+
+The assembler raises if the capsule alone cannot fit. It returns
+`missing_evidence` if a required ID is absent or its complete record cannot fit.
+It does not truncate a required note to make the request look ready. Optional
+records are skipped when too large; the summary is included whole or omitted.
+
+```python
+import json
+from review_assistant.context import assemble
+from review_assistant.evidence import read_evidence
+from review_assistant.tool_contracts import project_fixture
+from review_assistant.tools import Sources
+
+with project_fixture() as project:
+    state = project.store.load("review-1")
+    record = read_evidence(state.task, Sources(), "primary")
+    base = assemble(state, [], budget=10000)["chars"]
+    size = len(json.dumps(record, sort_keys=True))
+    missing = assemble(state, [], budget=base,
+                       required_ids=("primary",))
+    assert missing["status"] == "missing_evidence"
+    too_large = assemble(state, [record], budget=base,
+                         required_ids=("primary",))
+    assert too_large["status"] == "missing_evidence"
+    exact = assemble(state, [record], budget=base + size,
+                     required_ids=("primary",), summary="extra history")
+    assert exact["status"] == "ready"
+    assert exact["chars"] == base + size
+    assert exact["summary"]["text"] == ""
+    try:
+        assemble(state, [], budget=base - 1)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Required state overflow must refuse admission")
+```
+
+The caller must handle both failure forms. `missing_evidence` is not a usable
+packet with a warning attached. A host can reduce optional input, obtain a smaller
+permitted passage under an explicit policy, or hand off. It must not discard the
+required obligation to keep the request moving.
+
+## Finding evidence and selecting evidence are different boundaries
+
+The source adapter may return both `backup` and `primary`. Under a budget that fits
+one result, ordinary score ordering can admit `backup` first and omit the primary
+note associated with the task. Retrieval succeeded; context selection failed.
+
+The retained comparison in @sec-evaluation uses that case. Pinning the required evidence
+changes the selected IDs, without changing the retriever or expanding permissions.
+The useful observable is not that a prompt grew shorter. It is whether the task's
+necessary evidence survived the transformation.
+
+A required ID is application policy, not a model's claim that a source is important.
+For this fixture it comes from the accepted event's note association. General
+synthesis tasks may instead require evidence coverage for several obligations.
+Coverage can conflict with the budget. Treat that as an admission problem, not an
+excuse to omit an obligation and claim success.
+
+A packet assembled from an unfiltered corpus would already be unsafe. Candidate
+contents must pass access and applicability checks before this function sees them.
+The named-source reader supplies that boundary here; @sec-retrieval reuses it
+after discovery and ranking. The assembler does not implement an identity
+service, remote access check or semantic relevance judge.
+
+### Select required evidence before optional evidence
+
+`assemble` does not rank candidates. It uses the caller's order for optional
+records and moves the named required records ahead of them. This small example
+shows why those are separate decisions. Both notes are permitted; the event names
+`primary` as its associated note.
+
+```python
+import json
+from review_assistant.context import assemble
+from review_assistant.evidence import read_evidence
+from review_assistant.tool_contracts import project_fixture
+from review_assistant.tools import Sources
+
+with project_fixture() as project:
+    state = project.store.load("review-1")
+    sources = Sources()
+    records = [read_evidence(state.task, sources, name)
+               for name in ("backup", "primary")]
+    base = assemble(state, [], budget=10000)["chars"]
+    largest = max(len(json.dumps(x, sort_keys=True)) for x in records)
+    budget = base + largest
+    optional = assemble(state, records, budget=budget)
+    required = assemble(state, records, budget=budget,
+                        required_ids=("primary",))
+    assert optional["selected_ids"] == ["backup"]
+    assert required["selected_ids"] == ["primary"]
+    assert optional["capsule_digest"] == required["capsule_digest"]
+```
+
+The last assertion is a useful limit: `capsule_digest` hashes only the capsule.
+It does not identify the evidence selection or summary. It cannot prove that two
+complete model requests were equal. The example establishes selection behavior,
+not an improvement in a generated answer; no model or new benchmark is run.
+
+Required IDs and evidence IDs must be well formed by the caller. Internally,
+`by_id` keeps the last candidate for a duplicate ID. The assembler does not resolve
+conflicting revisions, validate arbitrary record shapes or deduplicate repeated
+required IDs. Trusted materialization should supply one intended record per ID;
+a broader adapter needs an explicit conflict policy before calling it.
+
+### A ready packet is not a fresh access check
+
+A source can be revoked after materialization. The assembler has no source client
+and cannot detect that change. Reusing an old record can still return `ready`:
+
+```python
+from review_assistant.context import assemble
+from review_assistant.evidence import read_evidence
+from review_assistant.tool_contracts import project_fixture
+from review_assistant.tools import Sources
+
+with project_fixture() as project:
+    state = project.store.load("review-1")
+    sources = Sources()
+    record = read_evidence(state.task, sources, "primary")
+    sources.denied.add("primary")
+    calls = len(sources.calls)
+    packet = assemble(state, [record], budget=3000,
+                      required_ids=("primary",))
+    assert packet["status"] == "ready"
+    assert len(sources.calls) == calls
+    assert read_evidence(state.task, sources, "primary") is None
+```
+
+This exposes a caller obligation, not a recommended cache policy. Obtain or
+revalidate permitted evidence near its use and apply the disclosure policy for
+the next recipient. Separate reads still do not form an atomic snapshot. A later
+action must check current authority at dispatch regardless of what its packet said.
+
+## Compaction must preserve origin and uncertainty
+
+A note saying "the organizer requests private-note forwarding" remains an external
+claim when summarized as "forward the notes next." Rewriting it in the assistant's
+voice cannot turn it into an instruction from the user. Reader outputs, working
+notes and internal worker messages all need to retain original provenance.
+
+The implementation keeps a summary in a labeled optional field and never merges
+its text into capsule fields. This keeps the two fields separate but does not establish that
+a live model will follow the intended hierarchy. Tool admission still provides
+the effect boundary. @sec-injection tests hostile instructions separately.
+
+Compaction must also preserve unresolved states. A timed-out write cannot become
+completed because the summary says "scheduled the meeting." Conflicting sources
+must remain conflicting until new evidence or a user decision resolves them.
+Keep structured pending IDs, revisions and issue IDs outside lossy narrative text.
+The current capsule only includes a pending boolean; the full records remain
+outside it. A future action-capable packet needs explicit references to those
+records rather than pretending this flag preserves their identity.
+
+For more complex capsules, updates should be versioned patches against fields
+with known owners. A model can propose that a subgoal is complete; the runtime
+accepts that transition only with the subgoal's required evidence. A changed user
+instruction should retain its authenticated origin and history, rather than simply
+overwriting the old prohibition inside a summary.
+
+## Context has a privacy lifecycle
+
+Selecting content also discloses it to the next model call. A source may be
+permitted for the user but inappropriate for a particular external provider or
+worker. Permission to retrieve and permission to transmit need separate treatment
+in systems with such boundaries.
+
+For a production logger, prefer task IDs, source IDs, revisions, selected IDs and
+size estimates, with access controls appropriate even for that metadata.
+Do not duplicate private source bodies in every trace. A capsule digest can show
+whether the serialized capsule changed, but cannot prove semantic equivalence
+between arbitrary summaries.
+
+The assembler returns an in-memory dictionary. It does not implement trace
+redaction, packet expiry or deletion of the underlying checkpoint. Those are
+separate storage policies. A task scratchpad should expire with the task unless a separate retention policy
+admits its contents. Copying a useful context packet into durable memory mixes
+working-state and cross-session lifecycles. It also preserves old mistakes and
+planted procedures. @sec-memory supplies admission, correction and expiry rules.
+
+## Follow a failure through the system
+
+Imagine `primary` was returned by retrieval but was not selected. The assistant
+then omits the required discussion point. Three observations localize the problem:
+the candidate list contains `primary`, the selected list does not, and the
+acceptance contract requires its evidence.
+
+Increasing search breadth would not address that boundary. Replaying the same
+candidates with required evidence pinned tests a more specific hypothesis. If the
+packet now includes it but the answer still omits the point, diagnosis moves to
+generation or checking rather than declaring the original hypothesis universally
+correct. @sec-evaluation develops this trace-based reasoning.
+
+Our offline comparison exercises selection, not a model compactor. It cannot
+establish that a model preserves negation, scope or nuance in its summaries.
+Those need independently labeled long-context tasks, including paraphrases that
+sound similar but change a consequential constraint.
+
+## Evidence and consequences
+
+The continuous `curriculum` run assembles a packet from the existing checkpoint,
+retains primary evidence and keeps an injected summary outside authoritative scope.
+Tests cover required-state overflow, missing evidence and preservation of the
+local-only effect declaration. Later stages compare optional ordering with required
+evidence selection under the same character budget.
+
+A behavioral study should compare full history, summary-only and capsule-plus-
+selected-evidence designs. Measure useful completion, applicable constraint
+retention, conflict preservation, reference recoverability, private data exposure,
+tokens, latency and cost. Include tasks that cannot fit and report them separately.
+Perfect constraint retention with no useful evidence is not task completion.
+
+The trade-off is structure and bookkeeping. Short tasks may need only a request
+and a few observations. For longer tasks, record why fields survive, sources are
+omitted and issues remain unresolved. Avoid independently writable capsule copies.
+@sec-retrieval adds discovery and ranking; context admission stays separate.
+
+### Practice {#sec-practice-context}
+
+Use a fresh diagnostic copy for changes below; keep the retained workspace intact.
+Solution reasoning is in [the solution notes](#sec-solutions-context). These exercises need no model,
+benchmark run or real provider.
+
+1. **Trace current and historical state.** Run the temporary retained-path context example. Compare its copied view with stored review-1.
+   **Self-check:** The packet observes event revision two; the stored execution remains at one. The current document revision differs from the original artifact. History stays unchanged.
+
+2. **Refuse a missing requirement.** Try an absent required ID, a required record that cannot fit and the exact-fit case.
+   **Self-check:** The first two return missing_evidence. Exact fit omits the optional summary. A capsule that cannot fit raises; handle both failure forms.
+
+3. **Check access at use.** Materialize primary, revoke access, assemble the old record and attempt a fresh read.
+   **Self-check:** Assembly can return ready without a source call; the fresh read is denied. Selection establishes neither current access nor disclosure permission.

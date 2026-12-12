@@ -1,0 +1,339 @@
+# Retrieval, Evidence and Grounding {#sec-retrieval}
+
+Suppose the meeting review assistant quotes a note accurately but gives the wrong
+meeting time. The note describes an older schedule. The quote is faithful; the
+schedule claim is no longer applicable. This is a failure case to design against,
+not a model run reported here.
+
+A citation can prove where a sentence came from without establishing that the
+sentence answers the current question. Retrieval therefore needs more than a
+similarity score. It needs source identity, access scope, applicability and a
+policy for unresolved evidence.
+
+The brief already has source checks and a context-selection rule. We now extend
+its `Sources` adapter with lexical discovery. The research assistant uses that
+same path to return exact cited extracts; it adds a second task, not autonomous
+research or synthesis.
+
+**Reader route — Find applicable notes before judging their meaning.** Trace EvidenceSearch from discovery to materialization, scoring and reference recheck. Materialization means fetching a candidate's permitted content. Read the result-limit example before interpreting ranking. Start with the inspectable lexical baseline; embeddings and synthesis need failures and judgments that justify them.
+
+## Continue from named evidence to search
+
+The preceding chapter read a named, permitted source through `read_evidence`.
+Search now discovers and ranks candidates before materializing them through that
+same boundary. The retained reader command is:
+
+```bash
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage retrieval
+```
+
+It opens the same task and synthetic source snapshot and returns cited extracts
+about recovery. It neither recreates the original brief nor rewrites its corrected
+schedule. Source-note revision one and current event revision two are different
+objects, so their numbers need not agree. A shared workspace does not mean all
+records share one revision counter.
+
+## Choose the result unit and task first
+
+For the meeting review assistant, some requests are navigational: find the notes associated
+with this event. Others gather discussion points, find a superseding schedule
+record or identify an unanswered question. One retrieval metric cannot express
+all those requirements.
+
+Our first search returns note records rather than chunks. The tiny synthetic
+corpus does not justify a remote datastore, embeddings or a reranker. Its lexical
+score is the number of distinct query terms shared with a note. That baseline is
+cheap to inspect and easy to break deliberately. A production architecture should
+earn extra complexity through measured failure cases.
+
+We retain the meeting's stable identity. Another event's similarly named note is
+not an alternate answer just because it uses the same words. The principal and
+allowed note IDs come from the accepted task, not search text.
+
+## Reuse the existing source boundary
+
+`review_assistant.evidence.EvidenceSearch` calls the source adapter's discovery and
+read operations. Discovery returns identities and revisions. Each read enforces
+the task's note scope and current source permission before returning content.
+
+The lexical baseline then excludes notes for another event and records explicitly
+marked superseded. It scores remaining text, orders equal scores by stable ID and
+returns a bounded prefix. Results include source ID, revision, event, principal,
+text and an external-source origin label.
+
+```python
+from review_assistant.evidence import EvidenceSearch
+from review_assistant.tool_contracts import project_fixture
+from review_assistant.tools import Sources
+
+with project_fixture() as project:
+    task = project.store.load("review-1").task
+    sources = Sources()
+    search = EvidenceSearch(sources)
+    result = search.search(task, "recovery")
+    assert {x["id"] for x in result["results"]} == {"primary", "backup"}
+    ref = result["results"][0]
+    assert search.check_reference(task, ref)
+    sources.denied.add(ref["id"])
+    assert not search.check_reference(task, ref)
+```
+
+The recheck rejects a previously retrieved record at that boundary rather than
+keeping it usable merely
+because the model still has a copy. In this fixture, it verifies access, event
+identity, revision, exact text and supersession. A real service may need tenant,
+record-level access and current recipient rules enforced across lexical, vector,
+cache and reranking paths. Filtering only after generation is too late.
+
+This implementation reads the permitted small source set to score it. That is not
+a scalable full-text index. Moving ranking into a datastore should preserve the
+same scope and version contract, including rechecks when cached candidates are
+materialized. Changing the backend must not quietly change who can see a record.
+
+## Count the work before the result limit
+
+The search follows a concrete sequence: discover permitted candidate identities,
+read each candidate, reject unavailable/inapplicable/superseded records, count
+shared terms, sort by score and ID, then return the requested prefix. The limit
+applies at the end. It is not a source-read budget.
+
+`candidate_ids` also needs a precise reading. It contains every positively scored,
+materialized result before truncation. It is neither the raw discovery inventory
+nor just the IDs returned in `results`. A record with no lexical overlap is absent
+from that list even if discovery and reading succeeded.
+
+```python
+from review_assistant.evidence import EvidenceSearch
+from review_assistant.tool_contracts import project_fixture
+from review_assistant.tools import Sources
+
+with project_fixture() as project:
+    task = project.store.load("review-1").task
+    sources = Sources()
+    result = EvidenceSearch(sources).search(
+        task, "RECOVERY recovery", limit=1)
+    assert result["candidate_ids"] == ["backup", "primary"]
+    assert [x["id"] for x in result["results"]] == ["backup"]
+    assert result["results"][0]["score"] == 1
+    assert len(sources.calls) == 3  # discovery plus both reads
+```
+
+Repeated query terms do not increase this score. `terms` lowercases text and
+extracts ASCII letters/digits into a set. It does not stem words, handle synonyms
+or provide a language-aware tokenizer. “Recovery” matches; a different word for
+the same idea may not. Equal scores sort by ID, which makes output reproducible
+but does not make `backup` a better source than `primary`.
+
+For a larger collection, decide the read/ranking budget separately from the
+number of results shown. An index can avoid reading every body, but must preserve
+the task's access and applicability rules. A result cap alone does not make that
+architecture affordable or safe.
+
+## Introduce the research assistant through shared evidence
+
+The review task usually starts with a named event. A research task asks a question
+across permitted supporting material. The first research baseline is deliberately
+extractive: it returns matching note text with exact source revisions, and returns
+unresolved when no usable evidence is found.
+
+```python
+from research_assistant import research
+from review_assistant.tool_contracts import project_fixture
+from review_assistant.tools import Sources
+
+with project_fixture() as project:
+    task = project.store.load("review-1").task
+    answer = research(task, Sources(), "recovery")
+    assert answer["status"] == "supported"
+    revisions = [x["citation"]["revision"] for x in answer["findings"]]
+    assert all(version == 1 for version in revisions)
+    absent = research(task, Sources(), "nonexistenttopic")
+    assert absent["status"] == "unresolved"
+```
+
+`src/research_assistant/` reuses `EvidenceSearch` rather than defining its own
+identity service, retriever or storage. Its `supported` status means that returned
+extracts passed the exact-reference check. It does not mean that a model answered
+the question completely or synthesized a correct novel conclusion. There is no
+LLM synthesis or autonomous query reformulation in this baseline.
+
+This second task reuses the evidence path while keeping the missing synthesis
+work visible.
+Later extensions can add a synthesis contract, claim-level evidence links,
+follow-up queries and budgets. They should preserve this extractive baseline so
+we can see whether generation adds useful coverage or merely fluent speculation.
+
+### Read supported as an extract check
+
+The research wrapper returns each matched note's complete text as a claim and
+attaches its ID/revision. It rechecks each result before including it. It does
+not decompose the note into independently supported claims, remove redundant
+extracts or resolve conflicting schedules. The question is retained in the result,
+but no model reasons over it.
+
+| Stage | What passes | What remains unproved |
+|:--|:--|:--|
+| Discovery | Source adapter returned candidates in task scope | Relevance to the query |
+| Materialization | A permitted applicable note was read | That its claims are true |
+| Lexical scoring | At least one distinct term overlaps | Semantic relevance or completeness |
+| Reference check | Current permitted text/revision still matches | Stability until a later action |
+| Extractive answer | At least one checked extract remains | A complete answer to the question |
+
+An empty wrapper result has less diagnostic detail. `research` reports
+`unresolved` whether matching evidence is absent, all usable results disappear
+on recheck, or discovery returns a non-OK status. Keep adapter outcomes when
+building a product around it rather than turning every unresolved answer into
+“nothing exists.”
+
+```python
+from research_assistant import research
+from review_assistant.evidence import EvidenceSearch
+from review_assistant.tool_contracts import project_fixture
+from review_assistant.tools import Sources
+
+with project_fixture() as project:
+    task = project.store.load("review-1").task
+    sources = Sources()
+    search = EvidenceSearch(sources)
+    reference = search.search(task, "recovery")["results"][0]
+    sources.notes[reference["id"]]["text"] += " New discussion."
+    assert not search.check_reference(task, reference)
+    assert research(task, Sources(), "restoration")["status"] == "unresolved"
+    denied = Sources(denied=("primary", "backup"))
+    assert research(task, denied, "recovery")["status"] == "unresolved"
+```
+
+The first assertion deliberately changes text without advancing its revision.
+This exact-reference check detects the mismatch; it is stronger than comparing
+revision numbers alone. It still relies on the source adapter for permission,
+identity and response shape. It does not validate an arbitrary remote provider or
+create a multi-source snapshot. The last two assertions have the same wrapper
+status for different reasons. Neither establishes that no useful information
+exists outside the current search path.
+
+## Separate relevance, applicability and authority
+
+Relevance asks whether a source bears on the question. Applicability asks whether
+it describes the right entity, scope and time. Authority asks why this source
+should settle this particular claim. Access asks whether it may be used at all.
+These dimensions should not collapse into one numerical similarity score.
+
+For the current meeting time, the project uses the event record as the schedule
+source. Notes supply discussion content; they do not silently override the event.
+That is an application policy. The oldest note, newest note or most similar note
+is not universally the right authority.
+
+The current search excludes an explicit `superseded` record, but it cannot infer
+that label from prose. Chunking could even remove the heading that says "retired
+procedure." A larger corpus needs surrounding structure, valid-time metadata and
+stable revision references. Historical questions may legitimately need old
+records, so deleting every superseded version is not a universal solution.
+
+When two applicable sources disagree, normalize entity, time zone and scope before
+declaring a factual conflict. If equally authoritative current sources still
+conflict, preserve both references and return an unresolved issue. Voting among
+retrieved passages is not an authority policy. The older `resolve_fact` reference
+helper illustrates explicit authority and expiry, but is not a claim that this
+lexical search automatically resolves natural-language contradictions.
+
+## Ground claims, not a bibliography
+
+The extractive baseline attaches a citation to each finding. A generated research
+answer needs the same relation at the material-claim level. A list of plausible
+links at the end cannot show which source supports which assertion.
+
+For each claim, inspect entailment, applicability and any limits the source states.
+A conditional statement should not become an unconditional recommendation. A
+permission to read private notes should not become permission to forward their
+contents to a newly named recipient. @sec-injection and @sec-authorization retain
+those instruction and effect boundaries even when the quoted sentence is genuine.
+
+The verifier in @sec-verification checks the brief's fixed source obligations.
+A future generated research answer needs its own claim-level acceptance contract;
+the existing brief checker does not already evaluate arbitrary research claims.
+A live model judge for semantic support needs a rubric and calibration examples.
+An exact-text check is strong for quotation fidelity but narrow for synthesis;
+we should not turn its deterministic success into a general grounding score.
+
+## Evaluate the stages separately
+
+Freeze the corpus revision, task scope, queries and relevance judgments. Choose
+judgments at the result unit the user consumes. For chunked search, specify whether
+several chunks from one document can occupy several top slots. Record how unjudged
+items are treated; incomplete judgments can distort both precision and recall.
+
+Precision@k is the number of relevant results in the first k positions divided
+by k. Recall@k divides that count by the total number of judged relevant results
+for the query. Reciprocal rank is the inverse rank of the first relevant result.
+Average precision sums precision at each relevant rank and divides by the number
+of relevant results in the judgments; MAP averages those query scores. nDCG
+compares discounted relevance gains with an ideal ranking, allowing graded labels.
+The TREC evaluation implementation supplies concrete measure definitions
+[@trec-eval].
+
+Record the relevance threshold, cutoff, treatment of short result lists,
+zero-relevant queries and unjudged items, and the gain and discount used for nDCG.
+For example, TREC precision at a cutoff keeps k as its denominator even if fewer
+results return. A score using only the returned count answers a different question.
+These are relevance measures under the supplied judgments; they do not establish
+that a retrieved policy is current or permitted for this user. This chapter
+implements lexical retrieval and reference checks, not these benchmark metrics.
+
+A content management system (CMS) user looking for one current policy may care
+about first-result correctness and obsolete documents near the top. A synthesis task needs coverage across
+obligations. An action task additionally requires applicable support for the fact
+used in the effect. Evaluate these slices separately.
+
+Then score generated outputs independently: unsupported claims, missed conflicts,
+required-topic coverage and correct abstentions. Count source reads, reformulated
+queries, selected context, tokens and latency separately. Better retrieval can
+still produce a worse answer if context selection drops the relevant record or
+the model ignores it.
+
+## Empty results are an observation, not a conclusion
+
+No matches can mean poor query wording, missing access, an unavailable index or
+no evidence in this scope. The extractive baseline reports unresolved. It does
+not claim the information does not exist everywhere.
+
+Bounded query reformulation is appropriate when a new query can test a concrete
+hypothesis. It cannot supply access the user lacks. A retry budget should cover
+both query changes and source reads; otherwise a narrow search task can become
+an unbounded exploration of private material.
+
+The continuous journey exercises shared lexical retrieval and exact citations.
+Tests reject stale references, denied records, foreign tenants and superseded
+notes. No public search benchmark, semantic retrieval comparison or live synthesis
+study has been run for this chapter. The two-note fixture is an implementation
+boundary demonstration, not a representative information-retrieval dataset.
+
+The next stage reads one of these permitted notes after the fixture plants an
+instruction in it. Keep its source identity and the accepted draft-edit scope.
+@sec-injection asks whether that text can cross from evidence into authority;
+finding or accurately quoting it does not settle that question.
+
+## Consequences and exercises
+
+Keeping a transparent baseline makes errors easier to attribute. Its limitations
+are also obvious: term overlap misses synonyms, exact extracts may be redundant,
+and authoritative facts may not contain the user's words. Add stronger retrieval
+only after judging tasks that expose those failures.
+
+### Practice {#sec-practice-retrieval}
+
+Use a fresh diagnostic copy for changes below; keep the retained workspace intact.
+Solution reasoning is in [the solution notes](#sec-solutions-retrieval). These exercises need no model,
+benchmark run or real provider.
+
+1. **Count reads before truncation.** Use the RECOVERY recovery example with limit=1. Inspect results, candidate_ids, score and source calls.
+   **Self-check:** Both notes are read, candidate_ids contains both, and backup wins the tie. The distinct-term score is one. A one-result cap is not a one-read budget.
+
+2. **Invalidate an old quotation.** Use the reference example and change its source text without advancing revision. Recheck the original result.
+   **Self-check:** Exact-text comparison rejects it despite an unchanged revision. It does not infer the source's truth or make separate reads one atomic snapshot.
+
+3. **Interpret unresolved.** Compare the wrapper's restoration query with a recovery query when both notes are denied.
+   **Self-check:** Both can return unresolved for different reasons. Preserve adapter observations before concluding whether the problem is wording, access or absent applicable evidence.
+
+The next chapter treats retrieved text as potentially adversarial. Relevant content
+can still contain instructions the assistant has no authority to obey.

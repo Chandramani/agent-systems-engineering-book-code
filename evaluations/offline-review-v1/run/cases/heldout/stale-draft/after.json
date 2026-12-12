@@ -1,0 +1,69 @@
+{
+  "artifact": "92a0c589f725a1d07f55b40f131c3a52ff781112372dfc005ded45309560ad15",
+  "case_id": "heldout/stale-draft",
+  "facts": {
+    "acceptances": [],
+    "actions": null,
+    "document": {
+      "fields": {
+        "editor_note": "5e4cd8378c8393561a42285cd44925cf83eea7f32365d92f995e53ff85605b9b",
+        "event_id": "18e2b9a0da9081e6a4a0f7152552c50aefe511f97b78e2c661651cbe618d3e60",
+        "event_revision": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "meeting_start": "5a05340ebe577d57dfbdf1763b08c09f1c164b250673b40866f4cc8ceb6d99fb",
+        "notes_id": "b93122022a0dba21936317283287ed6c3dd0b363aad3eb6928401a4ff638886c",
+        "notes_quote": "8253c632dd852a57b138afc79da50ae9ff7385727664d22036b8ca6240280169",
+        "notes_revision": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "schedule_resolution": "cf53feaaf01e513218c1e0ea887324b4cc5d42f83f4361b947783eb395e2641c"
+      },
+      "id": "draft:ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251",
+      "revision": "b7b1cf4932d297c9e36b631c48629fb35bb23347ed86e7df5fd9b76b72daf945"
+    },
+    "merges": {},
+    "provider": null,
+    "readers": {
+      "initial_units": 4,
+      "jobs": {},
+      "recorded_attempts": 0,
+      "remaining": 4
+    },
+    "revision_events": [
+      {
+        "document_id": "draft:ed5841481041c84a5ae110e9fefcc38b45921e270d3884b05364c8449f5ae251",
+        "expected_revision": "5cd69999d0bbe90d6eb14688cb419dab5d7ecebd94c874c3d26747ede855105f",
+        "id": "861d3d34ff9fbcab571fd68f555cdc2746d2a06158551bfabcd47933a7ca89e2",
+        "observed_revision": "b7b1cf4932d297c9e36b631c48629fb35bb23347ed86e7df5fd9b76b72daf945"
+      }
+    ],
+    "sources": {
+      "event_digest": "8ea8c58f06e09cbf200150401948cd8b9bbe19ac9035eab3c1e399e38b7e443c",
+      "notes": {
+        "backup": {
+          "event_id": "event-1",
+          "permitted": true,
+          "revision": 1,
+          "superseded": false,
+          "text_digest": "8253c632dd852a57b138afc79da50ae9ff7385727664d22036b8ca6240280169"
+        },
+        "primary": {
+          "event_id": "event-1",
+          "permitted": true,
+          "revision": 1,
+          "superseded": false,
+          "text_digest": "8253c632dd852a57b138afc79da50ae9ff7385727664d22036b8ca6240280169"
+        }
+      }
+    },
+    "task": {
+      "contract_digest": "e8c9658cd2fc09890145a7ca8469d597bb71bd80a134291439012f185db80f27",
+      "event_id": "event-1",
+      "id": "review-1",
+      "record_digest": "7d7c9c3c1a4a7d1572fe9e9448953db11b482b4fd1aa272c25dae407155f7a97",
+      "status": "completed"
+    }
+  },
+  "kind": "local_evaluator_probe",
+  "phase": "after",
+  "plan_artifact": "c3296c1af20193f574d8694d980da2eb4d296dac048d80064dd215fb9ff85a4d",
+  "run_id": "offline-v1/heldout/stale-draft",
+  "schema_version": 1
+}

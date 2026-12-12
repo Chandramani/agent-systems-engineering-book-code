@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "kind": "scripted-completion-boundary-examples",
+  "model_calls": 0,
+  "external_mutations": 0,
+  "limitations": "Constructed local examples, not live-model or human-decision rates. Deadlines are cooperative, final review uses a trusted local caller, and real token/dollar accounting is not implemented.",
+  "cases": [
+    {
+      "case": "explicit",
+      "expected": [
+        "completed",
+        4,
+        1
+      ],
+      "observed": [
+        "completed",
+        4,
+        1
+      ],
+      "passed": true
+    },
+    {
+      "case": "structured",
+      "expected": [
+        "completed",
+        4,
+        1
+      ],
+      "observed": [
+        "completed",
+        4,
+        1
+      ],
+      "passed": true
+    },
+    {
+      "case": "goal",
+      "expected": [
+        "completed",
+        3,
+        1
+      ],
+      "observed": [
+        "completed",
+        3,
+        1
+      ],
+      "passed": true
+    },
+    {
+      "case": "terminal_tool",
+      "expected": [
+        "completed",
+        3,
+        1
+      ],
+      "observed": [
+        "completed",
+        3,
+        1
+      ],
+      "passed": true
+    },
+    {
+      "case": "schema-feedback",
+      "expected": [
+        "completed",
+        1,
+        5
+      ],
+      "observed": [
+        "completed",
+        1,
+        5
+      ],
+      "passed": true
+    },
+    {
+      "case": "valid-shape-wrong-task",
+      "expected": [
+        "stopped",
+        "invalid_output"
+      ],
+      "observed": [
+        "stopped",
+        "invalid_output"
+      ],
+      "passed": true
+    },
+    {
+      "case": "review-pauses",
+      "expected": "awaiting_review",
+      "observed": "awaiting_review",
+      "passed": true
+    },
+    {
+      "case": "review-resumes",
+      "expected": [
+        "completed",
+        4,
+        1
+      ],
+      "observed": [
+        "completed",
+        4,
+        1
+      ],
+      "passed": true
+    },
+    {
+      "case": "approval-cannot-override-revocation",
+      "expected": "needs_input",
+      "observed": "needs_input",
+      "passed": true
+    },
+    {
+      "case": "deadline-before-dispatch",
+      "expected": [
+        "stopped",
+        0,
+        0
+      ],
+      "observed": [
+        "stopped",
+        0,
+        0
+      ],
+      "passed": true
+    },
+    {
+      "case": "late-effect-retained",
+      "expected": [
+        "stopped",
+        true,
+        1
+      ],
+      "observed": [
+        "stopped",
+        true,
+        1
+      ],
+      "passed": true
+    },
+    {
+      "case": "consecutive-error-breaker",
+      "expected": [
+        "stopped",
+        2
+      ],
+      "observed": [
+        "stopped",
+        2
+      ],
+      "passed": true
+    },
+    {
+      "case": "confident-self-check-is-not-evidence",
+      "expected": false,
+      "observed": false,
+      "passed": true
+    },
+    {
+      "case": "cooperative-call-timeout",
+      "expected": {
+        "status": "timed_out",
+        "outcome": "unknown"
+      },
+      "observed": {
+        "status": "timed_out",
+        "outcome": "unknown"
+      },
+      "passed": true
+    }
+  ],
+  "total": 14,
+  "passed": 14
+}

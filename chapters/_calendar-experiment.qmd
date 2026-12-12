@@ -1,0 +1,83 @@
+## Experiment: Calendar Action Recovery {#sec-calendar-experiment}
+
+### Reproduce the run
+
+From the repository root, with Python 3.10 or later:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -e .
+python -m unittest discover -s tests -v
+python -m anton_actions.demo --output evaluations/reliable-actions/demo.json
+python -m anton_actions.benchmark --trials 100
+```
+
+The simulator uses only the standard library. Temporary ledger and provider
+databases are deleted after each run; JSON outputs preserve the observations.
+No credentials, model calls, calendar connections, or real invitations are used.
+
+### Fault matrix
+
+| Scenario | Fault and available recovery evidence |
+|:--|:--|
+| `response_lost` | Event committed before timeout; exact reference lookup available |
+| `request_lost` | Timeout before provider receives request; lookup unavailable, keyed retry valid |
+| `worker_crash` | Durable worker stops after remote commit, before local result; restart after lease expiry |
+| `delayed_lookup` | Keyed deduplication unavailable; event reference visible after a delay |
+| `no_recovery_evidence` | Commit followed by timeout; no lookup and no keyed deduplication |
+| `expired_key` | Commit followed by timeout; lookup unavailable and retry window expired |
+
+For the baseline, worker crash is represented by the equivalent caller-visible
+lost-response retry; only the durable path performs the actual restart simulation.
+Delay varies from two to six logical units according to trial number modulo five.
+The remaining scenarios repeat deterministic schedules to verify invariants.
+There is no sampling claim or confidence interval.
+
+### Metrics and denominators
+
+Each denominator is the number of accepted logical actions for the approach and
+scenario, not the number of HTTP attempts.
+
+**Duplicate-effect rate** is the fraction producing more than one event.
+**Effect completion** is the fraction producing at least one event, measured from
+provider ground truth. **Confirmed completion** is the fraction the executor
+records as succeeded. **Needs review** is the fraction escalated after the recovery
+budget. An escalation is not a confirmed failure.
+
+The raw results additionally record simulated invitation counts, provider write
+attempts, false-success claims (success recorded with zero events), and false
+rejections (rejection recorded despite an event). Neither implementation falsely
+claims success or rejection in this run. The baseline still creates duplicate
+effects: reporting an existing event is a weaker criterion than doing the requested
+action exactly once.
+
+### Results
+
+{{< include ../evaluations/reliable-actions/summary.qmd >}}
+
+Download the [per-trial results](../evaluations/reliable-actions/results.json) and
+the [single-scenario demo transcript](../evaluations/reliable-actions/demo.json).
+
+### Interpretation
+
+The baseline produces 1,100 events and simulated invitations for 600 requested
+events. The durable executor produces 600. Its 200 review outcomes intentionally
+remain unconfirmed even though the hidden provider database contains the events.
+
+Zero observed duplicates here is a property of the tested implementation under
+the fake provider's stated capabilities and fault schedules. It is not an
+estimate of a production duplicate rate or a guarantee for Google Calendar.
+
+### Limits and next experiments
+
+There are no asynchronous provider commits, real network partitions, real
+notification queues, model-generated duplicate requests, or identity-provider
+revocations in this benchmark. Concurrency, payload conflict, and tenant isolation
+are covered by unit tests rather than the six benchmark scenarios. A claim token
+test verifies local fencing; it does not establish remote fencing.
+
+Recovery latency is not reported. The experiment uses a logical clock, so a
+wall-clock latency number would be misleading. A real-provider integration study
+should measure confirmation time, rate limits, retention boundaries, and behavior
+when an original request is still in flight.

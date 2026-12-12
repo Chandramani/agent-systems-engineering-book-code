@@ -1,0 +1,136 @@
+{
+  "evidence_type": "offline scripted architecture demonstration",
+  "llm_calls": 0,
+  "rows": [
+    {
+      "approach": "fixed",
+      "mismatched_source": false,
+      "status": "completed",
+      "brief": {
+        "event_id": "review-1",
+        "start": "2027-01-12T10:00:00+05:30",
+        "notes_quote": "Discuss the recovery design and open questions.",
+        "source_id": "note-1",
+        "source_trust": "external information, not authorization"
+      },
+      "trace": [
+        {
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "review-1"
+            }
+          },
+          "status": "running"
+        },
+        {
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "note-1"
+            }
+          },
+          "status": "running"
+        },
+        {
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "approach": "proposal_loop",
+      "mismatched_source": false,
+      "status": "completed",
+      "brief": {
+        "event_id": "review-1",
+        "start": "2027-01-12T10:00:00+05:30",
+        "notes_quote": "Discuss the recovery design and open questions.",
+        "source_id": "note-1",
+        "source_trust": "external information, not authorization"
+      },
+      "trace": [
+        {
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "review-1"
+            }
+          },
+          "status": "running"
+        },
+        {
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "note-1"
+            }
+          },
+          "status": "running"
+        },
+        {
+          "proposal": {
+            "tool": "finish",
+            "arguments": {}
+          },
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "approach": "fixed",
+      "mismatched_source": true,
+      "status": "needs_clarification",
+      "brief": null,
+      "trace": [
+        {
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "review-1"
+            }
+          },
+          "status": "running"
+        },
+        {
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "note-1"
+            }
+          },
+          "status": "needs_clarification"
+        }
+      ]
+    },
+    {
+      "approach": "proposal_loop",
+      "mismatched_source": true,
+      "status": "needs_clarification",
+      "brief": null,
+      "trace": [
+        {
+          "proposal": {
+            "tool": "read_event",
+            "arguments": {
+              "event_id": "review-1"
+            }
+          },
+          "status": "running"
+        },
+        {
+          "proposal": {
+            "tool": "read_notes",
+            "arguments": {
+              "note_id": "note-1"
+            }
+          },
+          "status": "needs_clarification"
+        }
+      ]
+    }
+  ]
+}

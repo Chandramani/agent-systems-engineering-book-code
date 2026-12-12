@@ -1,0 +1,8 @@
+<!-- Generated from study.json by check_meeting_study.py; no evaluations run. -->
+
+| Stage | Split | Approval | Quarantine | Requests |
+|:--|:--|--:|--:|--:|
+| Initial development | development | 6/30 | 0/30 | 259 |
+| Output contracts | development | 28/30 | 28/30 | 286 |
+| Status and receipt handling | development | 30/30 | 30/30 | 309 |
+| Frozen reserved variants | heldout | 30/30 | 30/30 | 310 |

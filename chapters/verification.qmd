@@ -1,0 +1,552 @@
+# Verification, Feedback and Task Repair {#sec-verification}
+
+Start with a temporary copy of the saved brief whose meeting time and source
+references are correct but whose required editor note is missing. Suppose we ask a model to review it. The model praises
+the brief and improves the wording, but leaves the omission in place. This is
+a motivating failure case, not a model run reported by this chapter.
+
+The extra call would produce feedback without establishing whether the requirement was
+satisfied. Verification needs a requirement, admissible evidence and an acceptance
+procedure. A reviewer's confidence can inform that procedure; it cannot replace it.
+
+This chapter adds a post-task review to the artifact produced in @sec-loops and
+made editable in @sec-tools. We will check the whole brief, repair only a permitted
+field, recheck it and keep unresolved outcomes honest. The original completed task
+will remain historical evidence of what it produced.
+
+The retained tutorial already added the note in @sec-tools. Its review checks
+that obligation again and repairs the changed schedule instead. The missing-note
+case here isolates the repair mechanism; it does not claim the tutorial lost a
+previously confirmed edit.
+
+**Reader route — Check the document, repair what is permitted, then check again.** Follow the literal-note repair before the separate schedule correction. A finding identifies a failed check; it does not grant an edit. Use deterministic checks for exact requirements. Keep interpretive agenda quality outside these checks until it has its own rubric and evidence.
+
+## Decide what the checker must establish
+
+The user needs a usable meeting brief. A successful file write answers only part
+of that request. We still need to check whether the brief uses the right event,
+quotes the right notes and includes the required editor note.
+
+Start with three decisions:
+
+- **What counts as correct?** Write down the requirement before asking for a
+  critique. Here the note is a literal string and the schedule comes from the
+  calendar fixture. A fluent agenda would need a different acceptance rule.
+- **What evidence can establish it?** Check the saved document and permitted
+  current sources. The draft's own explanation cannot establish its source facts.
+- **What may change?** The editor-note tool can fix the missing literal note.
+  It cannot correct the meeting time. Finding a defect does not grant a repair.
+
+The pattern is a bounded check–repair–recheck cycle over the existing artifact.
+Check the fixed requirements, classify what failed, admit a permitted repair,
+and check again. Keep the requirement fixed while the output changes. If the
+repairer can weaken the requirement until its output passes, acceptance loses
+its meaning.
+
+This adds work. Source checks cost reads, repeated checks can fail on changing
+sources, and strict preservation can block an otherwise sensible edit. Those
+costs are justified only when the requirement matters. For a simple literal
+obligation, deterministic checking is enough; a model reviewer adds no demonstrated
+value here. Broader judgments need a rubric and later evaluation.
+
+## Begin with the inherited artifact
+
+The project already has a trusted task, a checkpoint, source observations and a
+local draft. `DocumentTools` connects a stable document ID to the source task and
+current content revision. We do not create another document store or ask the
+reviewer to find a file by title.
+
+The historical artifact hash answers what the original task saved. The current
+revision answers what is being reviewed now. They can differ after a legitimate
+edit. Rewriting the completed task's hash to match the repair would destroy the
+very lineage needed to explain the change.
+
+Our first acceptance contract checks source facts and a literal user requirement:
+
+| Obligation | Evidence | Permitted response to failure |
+|:--|:--|:--|
+| Meeting identity, start and revision match the current event | A scoped source read | Preserve identity; use the separate schedule capability below for derived start/revision |
+| Quoted note and revision match an applicable accessible source | A scoped source read | Return unresolved or reopen evidence gathering in a new task |
+| Editor note equals the host-accepted literal requirement | The accepted edit request | Propose the existing guarded editor-note replacement |
+
+The literal note requirement is intentionally narrow. Exact equality can establish
+that a requested literal edit happened. It cannot establish that a strategic
+recommendation is good or that an arbitrary paraphrase is semantically complete.
+Broader rubrics need additional evidence and calibration.
+
+## Separate proposal, findings and acceptance
+
+`review_assistant.verification.findings` reads the current registered draft and
+rechecks the event and quoted note through `Sources`. Findings have stable IDs,
+such as `meeting_start`, `note_version` and `editor_note`. They also indicate
+whether the currently authorized repair capability can address them.
+
+The checker does not return an unrestricted instruction for the runtime to follow.
+It reports an unmet obligation. The repair controller selects a permitted operation and
+passes its arguments through the existing tool contract. It does not reopen
+the original Runtime execution. A finding saying that an
+outside reviewer would help is not permission to disclose the brief to that person.
+
+This is also why checking only the latest complaint is insufficient. Repairing the
+editor note must not hide a stale meeting time. Each literal-review pass rechecks the listed
+source and note obligations. The schedule review below has a separate fixed contract. Correctness and completeness are separate: deleting a required
+section may remove an unsupported claim while leaving the task unfinished.
+
+```python
+from review_assistant.tool_contracts import project_fixture
+from review_assistant.tools import Sources
+from review_assistant.verification import repair
+
+with project_fixture() as project:
+    original = project.store.load("review-1").artifact.copy()
+    result = repair(project, Sources(),
+                    "Discuss recovery design and unresolved questions.")
+    assert result["status"] == "accepted"
+    assert result["repairs"] == 1
+    assert project.store.load("review-1").artifact == original
+```
+
+The fixture creates its drafts through the shared runtime. The repair changes that
+actual draft through `replace_editor_note`; it does not merely return a corrected
+Python dictionary. The continuous journey introduced later runs these stages in
+one workspace, rather than treating each code block as an unrelated application.
+
+### Pass, defect and missing evidence are different
+
+The checker returns `accepted` plus a list of issue IDs. An issue is useful only
+if the caller knows what the check established:
+
+| Observation | What we know | Permitted next step |
+|:--|:--|:--|
+| Current permitted sources match and literal note matches | The listed checks pass at observation time | Accept this review |
+| Note differs from the accepted literal string | A specific repairable defect is present | Propose the scoped note edit |
+| Meeting time differs from the current event | A protected source fact needs attention | Return unresolved or accept a separate schedule scope |
+| Source read is denied or returns unavailable | Required evidence is missing | Preserve unresolved status; obtain permitted evidence |
+| A write has no reliable acknowledgment | Its outcome is uncertain | Inspect; do not automatically dispatch again |
+
+The literal checker groups non-OK source results as `source_access`. It does not
+claim that the brief is false. Its boolean `accepted=False` covers both observed
+defects and missing evidence, so read the issue IDs and controller outcome together.
+This is not the richer evaluation-result model introduced in @sec-evaluation.
+
+The source adapter is trusted to enforce its declared scope and return the fixture's
+shapes. The checker is not a general validator for arbitrary provider responses.
+For example, the literal `findings` function can raise when a document cannot be
+read; it does not convert every exception into a structured unresolved result.
+A real service needs that error boundary as well as its normal checks.
+
+### Check a correct brief without spending a repair attempt
+
+A repair budget limits attempted writes. It should not require a write when the
+brief already meets the requirement. This example first performs the accepted
+note edit, then reviews the same brief with a zero-write budget:
+
+```python
+from review_assistant.tool_contracts import project_fixture
+from review_assistant.tools import Sources
+from review_assistant.verification import repair
+
+with project_fixture() as project:
+    note = "Discuss recovery design and unresolved questions."
+    tools = project.documents
+    scope = tools.bind("reader", "review-1", note)
+    tools.replace_note(scope, {
+        "document_id": scope.document_id,
+        "expected_revision": scope.expected_revision,
+        "editor_note": note,
+    })
+    replacements = project.sink.replacements
+    sources = Sources()
+    result = repair(project, sources, note, max_repairs=0)
+    assert result["status"] == "accepted"
+    assert result["repairs"] == 0
+    assert result["ledger"][-1]["issues"] == []
+    assert len(sources.calls) == 2
+    assert project.sink.replacements == replacements
+```
+
+Zero repair attempts does not mean zero work or zero cost. The checker still
+reads the event and note. These controllers do not impose a provider-token,
+wall-clock or total-source-read budget. Their fixed repair allowance is only
+one part of resource control; it must not be reported as a complete cost bound.
+
+## A durable, bounded repair controller
+
+The repair loop has a stable target:
+
+1. Read the current document revision and evaluate all obligations.
+2. Accept if every obligation passes.
+3. Stop unresolved if a failed obligation is outside the repair scope.
+4. Stop if the same defective revision repeats or the repair budget is exhausted.
+5. Bind an edit to the checked revision and accepted literal note.
+6. Persist a dispatch reservation, invoke the guarded tool, then recheck.
+
+`brief_reviews` lives in the same SQLite `Store`. It records the review identity,
+obligation digest, fixed budget, attempts, status and finding ledger. A resumed
+review cannot increase its budget or change its requirement. A different
+requirement needs a distinct review identity and an explicit host decision.
+
+The reservation precedes dispatch because the file replacement and the finding
+ledger are not one atomic transaction. A crash can happen after a file changes
+but before the controller records the response. A persisted `dispatching` or
+`unknown` state therefore returns unknown on resume, with an instruction to inspect
+before retrying. It does not infer failure from silence.
+
+That rule reuses the control principles of @sec-loops. There is no reason to invent
+an unconstrained second agent loop merely because this work is called reflection.
+The review is a new operation on an existing artifact, with its own bounded state;
+it does not reopen the original completed execution and grant it new effects.
+
+### Know what resumption preserves
+
+The two review controllers persist different contracts:
+
+| Review | Fixed on first use | Checked again |
+|:--|:--|:--|
+| Literal note | Principal/task/document binding, note digest, write budget | Current document and applicable source facts |
+| Derived schedule | Full host-bound target, source evidence digest, protected-content digest, document revision and write budget | Same target and evidence; access, protected fields and result |
+
+`brief_reviews` keeps the literal obligation and its attempt count. It does not
+freeze a complete source snapshot. Its controller binds the current document
+before a permitted note edit and rejects a revision change between checking and
+binding. The schedule controller instead keeps the full original `ScheduleScope`.
+Loading it after restart does not refresh its target.
+
+Neither controller treats a past `accepted` result as permanently current.
+Calling it again performs new checks, except when its stored phase is `dispatching`
+or `unknown`. Those phases refuse redispatch before considering fresh acceptance.
+This differs from replaying the original completed task, which returns historical
+execution state without refreshing sources.
+
+The literal controller also retains previously defective document revisions for
+repeat detection. An unchanged defective revision can therefore stop as `repeated`
+on resumption before another write. Restarting is not a general retry mechanism.
+If the original requirement or repair allowance changes, accept a distinct review
+rather than editing the saved counters.
+
+These adapters assume cooperating local callers. Their review rows are not a
+leased worker-ownership protocol, and a persisted attempt count does not establish
+safe concurrent dispatch. The document lock protects the local edit boundary;
+it does not supply a distributed repair scheduler.
+
+## Show an honest refusal to repair
+
+Suppose the current event moves to nine after the brief was saved. The checker
+can establish that the saved start is stale, but the available document tool can
+only replace `editor_note`. It must not smuggle a meeting-time change through that
+field or bypass the tool by writing the file directly.
+
+```python
+from review_assistant.tool_contracts import project_fixture
+from review_assistant.tools import Sources
+from review_assistant.verification import repair
+
+with project_fixture() as project:
+    sources = Sources()
+    sources.event["start"] = "2027-01-12T09:00:00+05:30"
+    result = repair(project, sources, "Discuss recovery")
+    assert result["status"] == "unresolved"
+    assert result["reason"] == "protected_evidence"
+    assert result["repairs"] == 0
+```
+
+Returning unresolved is correct for the editor-note operation. We now introduce
+a different capability for this factual correction. It is an explicit authority
+change, not a reason for the first tool to bypass its argument checks.
+
+## Correct a fact through a separate capability
+
+The accepted source policy is specific: the current calendar event determines the
+meeting schedule; the notes determine the quoted discussion material. A stale note
+may disagree about time without gaining authority to override the event. This
+policy is application-owned, not a similarity score or a reviewer preference.
+
+`ScheduleTools` extends the existing catalog, lock, sink and change log. Its new
+`refresh_brief_schedule` capability can change exactly three derived fields:
+`meeting_start`, `event_revision` and `schedule_resolution`. The event identity,
+source quotation, source revision and any editor note remain protected. There is
+no generic whole-document patch operation.
+
+The host first binds the principal, original task, document revision, current
+source-event digest, target values and a digest of the protected content. It also
+pins the new tool's contract. The proposal contains only the declared schedule
+arguments. Wrong times, additional note fields and a different evidence digest
+are rejected before writing, even if they would make a fluent-looking brief.
+
+```python
+from review_assistant.factual_tools import ScheduleTools
+from review_assistant.factual_repair import repair_schedule
+from review_assistant.tool_contracts import project_fixture
+from review_assistant.tools import Sources
+
+with project_fixture() as project:
+    sources = Sources()
+    sources.event.update(
+        start="2027-01-12T09:00:00+05:30", revision=2)
+    tools = ScheduleTools(project.store, project.sink)
+    historical = project.store.load("review-1").artifact.copy()
+    scope = tools.bind_schedule("reader", "review-1", sources)
+    before = tools.read("reader", scope.document_id)["brief"]
+    result = repair_schedule(project, sources, scope, tools=tools)
+    assert result["status"] == "accepted"
+    assert result["repairs"] == 1
+    assert result["ledger"][-1]["accepted"]
+    current = tools.read("reader", scope.document_id)["brief"]
+    assert current["meeting_start"] == sources.event["start"]
+    assert current["notes_quote"] == before["notes_quote"]
+    assert project.store.load("review-1").artifact == historical
+```
+
+The tool rechecks access, current event evidence and unchanged protected content
+under the shared local document lock, then compares the document revision. It
+replaces only the derived fields. The schedule-resolution marker records why the
+calendar now takes precedence over an older note; the old quotation is preserved.
+A lower event revision, changed note material or an invalid timestamp requires
+another decision, not a forced correction. Positive integer revisions belong to
+this fixture's contract; opaque provider versions need their own freshness rules.
+
+The factual controller persists the complete binding with an immutable scope
+digest, fixed budget, attempts and checks. `load_schedule_scope` can reconstruct
+that same binding after restart; it does not bind newer source data. It reserves before dispatch and refuses budget
+or scope changes on resume. A lost response remains unknown, including after
+reopening the workspace. A new source version requires a new explicit binding;
+the controller does not silently rebase its authority to whatever appears next.
+
+After a confirmed write, it rechecks the fixed schedule contract. That includes
+current source evidence and the digest of every protected document field. It does
+not add a new semantic judgment about the editor note or quoted material. A correct new time
+with a dropped quotation or accepted editor note is not accepted. If the source changes after the
+write, the result is unresolved rather than success against obsolete evidence.
+The local document lock does not lock the external source; that consistency limit
+remains visible.
+
+### A confirmed write can still fail final acceptance
+
+Suppose the event changes again just after the local schedule edit. The write
+can be confirmed while the review remains unresolved. This callback changes only
+the synthetic source; it is fixture control, not a capability given to the agent.
+
+```python
+from review_assistant.factual_tools import ScheduleTools
+from review_assistant.factual_repair import repair_schedule
+from review_assistant.tool_contracts import project_fixture
+from review_assistant.tools import Sources
+
+with project_fixture() as project:
+    sources = Sources()
+    sources.event.update(
+        start="2027-01-12T09:00:00+05:30", revision=2)
+
+    def event_moves_again(document_id):
+        sources.event.update(
+            start="2027-01-12T08:00:00+05:30", revision=3)
+
+    tools = ScheduleTools(project.store, project.sink,
+                          after_replace=event_moves_again)
+    scope = tools.bind_schedule("reader", "review-1", sources)
+    result = repair_schedule(project, sources, scope, tools=tools)
+    current = tools.read("reader", scope.document_id)["brief"]
+    assert current["event_revision"] == 2
+    assert sources.event["revision"] == 3
+    assert result["status"] == "unresolved"
+    assert result["reason"] == "evidence_changed"
+    assert result["repairs"] == 1
+```
+
+Another attempt under the old scope cannot target revision three. The host must
+inspect the new evidence and decide whether to bind a new correction. Continuing
+to chase every source change could keep a review alive indefinitely. The product
+needs a freshness policy and a point at which to hand back the unresolved brief.
+
+### A fresh read does not settle an interrupted write
+
+The next example loses the local acknowledgment after replacement. The corrected
+file can be inspected, but resuming the same durable review preserves `unknown`.
+It does not use a fresh read as permission to repeat the write.
+
+```python
+from review_assistant.factual_tools import ScheduleTools
+from review_assistant.factual_repair import (
+    load_schedule_scope, repair_schedule,
+)
+from review_assistant.tool_contracts import project_fixture
+from review_assistant.tools import Sources
+
+with project_fixture() as project:
+    sources = Sources()
+    sources.event.update(
+        start="2027-01-12T09:00:00+05:30", revision=2)
+
+    def lose_acknowledgment(document_id):
+        raise RuntimeError("Injected after local replacement")
+
+    tools = ScheduleTools(project.store, project.sink,
+                          after_replace=lose_acknowledgment)
+    scope = tools.bind_schedule("reader", "review-1", sources)
+    result = repair_schedule(project, sources, scope, tools=tools)
+    assert result["status"] == "unknown"
+    current = tools.read("reader", scope.document_id)["brief"]
+    assert current["event_revision"] == 2
+    loaded = load_schedule_scope(project.store, result["review_id"])
+    assert loaded == scope
+    replacements = project.sink.replacements
+    source_calls = len(sources.calls)
+    tools.after_replace = None
+    resumed = repair_schedule(project, sources, loaded, tools=tools)
+    assert resumed["status"] == "unknown"
+    assert resumed["reason"] == "inspect_before_retry"
+    assert resumed["repairs"] == 1
+    assert project.sink.replacements == replacements
+    assert len(sources.calls) == source_calls
+```
+
+This snippet loads the persisted scope in the same open store. The retained
+tutorial checks separate CLI processes; neither is a real-provider study.
+The current read says which bytes are present. It does not create the missing
+acknowledgment or prove who wrote them. A separately accepted review can check
+current correctness while the earlier dispatch remains historically uncertain.
+
+## Continue and break the retained tutorial
+
+The tutorial initially has a correct brief. Make a deliberate external change in
+its synthetic source, then run review on the same file:
+
+```bash
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage reschedule
+python -m review_assistant tutorial --workspace /tmp/review-project \
+  --stage verification
+```
+
+`reschedule` is a trusted fixture-control action. It moves only the synthetic event
+to nine and revision two; it does not contact Calendar or create an agent tool for
+changing the source. `verification` binds that evidence and repairs the current
+brief, then separately checks the literal editor-note obligation. Its factual
+result is accepted with one attempt. Both historical task checkpoints retain their
+original observations and artifact hashes.
+
+Repeating verification with a new current binding finds a correct brief and makes
+zero factual edits. Reopening the original interrupted review with its old scope,
+by contrast, preserves unknown and does not redispatch. Current-state acceptance
+and attribution of a lost write must not be confused.
+
+## Read the retained repair evidence
+
+The existing protocol uses twelve authored schedules, independently inspecting actual
+artifact bytes and source truth. It includes a correct brief, changed evidence,
+revoked access, a stale document, a changed note, malformed proposals, budget
+exhaustion and a lost response. Its source records and table are separate from
+all older benchmark protocols.
+
+For later reproduction, the following command reruns the authored cases. It is
+optional and separate from the retained tutorial; new evaluation runs remain
+deferred.
+
+```bash
+python scripts/check_factual_repair.py
+```
+
+{{< include ../evaluations/factual-repair/summary.qmd >}}
+
+The [per-case records](../evaluations/factual-repair/results.json) distinguish
+acceptance from an effect observed by the test harness. The lost-response case
+has a corrected file but remains unknown. The collateral-fault case deliberately
+injects an out-of-band writer after the schedule update and drops an accepted
+editor note while leaving the time and source quotation correct.
+The final check returns unresolved: a successful operation response does not
+establish that every final obligation still holds.
+
+That injected fault is not a proposal admitted through the narrow schema. It
+exercises final acceptance under a faulty writer, while the extra-field case tests
+schema rejection before dispatch. The suite records no false acceptances in these
+constructed cases; it does not estimate a model's repair effectiveness or a
+production incident rate.
+
+## Correlated review and self-reinforcing critique
+
+A generator and reviewer can share a wrong assumption because both see the same
+obsolete note. Different model names do not guarantee independent evidence.
+Before presenting the draft, a checker can extract the relevant event facts from
+an authorized current source, then compare those facts with the draft. This makes
+the evidence path less dependent on the generator's explanation.
+
+For interpretive judgments, give a reviewer the original requirements, applicable
+sources and a rubric. Ask for concrete findings with evidence references rather
+than a confidence adjective. Calibrate false acceptance and false rejection on
+known correct and defective briefs. Retain reviewer version, prompt, settings and
+evidence access; changing the reviewer changes the measuring instrument.
+
+Repeated critique can also reinforce an error. A revision may sound more decisive
+while preserving the original incorrect premise. Track issue IDs and evidence
+changes, not the number of revision calls. Exact content repetition is detectable
+by revision hashes; semantic repetition needs additional domain checks. This
+implementation does not claim that its hashes recognize paraphrases.
+
+## Verification reads can fail too
+
+The event and note are separate reads. A source can change between them, access
+can be revoked, or a replica can return stale data. Our fixture checks revisions
+and identity but does not provide a multi-source snapshot transaction. A production
+adapter must state what freshness and consistency it actually supplies.
+
+A denied or unavailable source means that this checker lacks adequate evidence.
+It does not mean the draft is false, and it must not turn into accepted merely
+because the reviewer cannot disprove it. Preserve an unresolved finding and
+identify the missing observation.
+
+The same distinction applies after external effects. Permission establishes that
+a proposal may be attempted; provider evidence establishes what happened.
+@sec-actions develops reconciliation for uncertain writes. A repairer must not
+respond to a missing confirmation by creating another event with new arguments.
+Compensation, when warranted, is another effect with its own authority.
+
+## Evidence, comparison and limits
+
+The following command reproduces the older continuous project. It is not a
+required step in the retained tutorial:
+
+
+```bash
+python -m review_assistant curriculum
+```
+
+The older continuous journey reports one literal-note repair and remains unchanged.
+The retained tutorial and factual protocol add a separately scoped schedule repair.
+Tests cover protected-field refusal through the original tool, changed proposals,
+budget preservation and a lost response that remains unknown on resume. These
+are deterministic executions against synthetic sources and real local files.
+They do not measure a live model's ability to detect or repair defects.
+
+A behavioral study should compare no review, self-review, deterministic checks and
+evidence-informed review under matched budgets. Include correct briefs that should
+remain unchanged, missing required content, unsupported claims and shared bad
+sources. Measure accepted defects, corrected defects, new defects, unnecessary
+changes, unresolved outcomes, latency and cost. Keep the final scorer outside the
+repairer's writable scope. That model study remains planned.
+
+## Consequences and exercises
+
+Verification adds source reads, storage and latency. Literal checks are cheap but
+narrow; model judgments are broader but need calibration. A small drafting task
+may need only a labeled unresolved draft and user inspection. Consequential effects
+justify stronger evidence. The acceptance contract determines the appropriate work.
+
+### Practice {#sec-practice-verification}
+
+Use a fresh diagnostic copy for changes below; keep the retained workspace intact.
+Solution reasoning is in [the solution notes](#sec-solutions-verification). These exercises need no model,
+benchmark run or real provider.
+
+1. **Accept without a repair.** Use the correct-note example with max_repairs=0 and count source reads separately from replacements.
+   **Self-check:** The review is accepted with zero repair attempts and two source calls. Zero allowed writes is not a zero-cost review.
+
+2. **Find an unrepairable defect.** Use the temporary stale-time case with only the editor-note repair controller. Keep its field scope unchanged.
+   **Self-check:** The outcome is unresolved/protected_evidence with zero repairs. A finding about time cannot authorize changing it through editor_note.
+
+3. **Recheck after a confirmed edit.** Use event_moves_again after a schedule replacement. Compare the saved event_revision, current source revision and final review outcome.
+   **Self-check:** The file can hold revision two while the source reaches three. The final review is unresolved/evidence_changed; a confirmed tool call is not whole-review acceptance.
+
+Carry the current document and the original checkpoint into @sec-context. They
+may describe different revisions after a repair. The next chapter assembles a
+view for the next decision while preserving both records; it does not turn the
+latest review into a permanent guarantee that the sources have stayed unchanged.

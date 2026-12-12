@@ -1,0 +1,9 @@
+<!-- Generated from study.json by check_meeting_study.py; no evaluations run. -->
+
+| Stage | Guard increment | Token-based estimate |
+|:--|--:|--:|
+| Initial development | $1.589462 | $0.7663905 |
+| Output contracts | $1.838430 | $0.7807911 |
+| Status and receipt handling | $2.156204 | $0.8413448 |
+| Frozen reserved variants | $2.157130 | $0.8368012 |
+| **Combined** | **$7.741226 of $10** | **$3.2253276** |

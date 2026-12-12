@@ -1,0 +1,285 @@
+{
+  "schema_version": 1,
+  "kind": "deterministic-boundary-examples",
+  "live_model_calls": 0,
+  "external_effects": 0,
+  "limitations": "Constructed cases exercise local reference policies only. No production integration, population estimate or model success rate.",
+  "cases": [
+    {
+      "case": "stalled-loop",
+      "chapter": 2,
+      "scenario": "Same resource, error and verified progress twice",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "case": "valid-repeat",
+      "chapter": 2,
+      "scenario": "Same operation with a new verified subgoal",
+      "expected": false,
+      "observed": false,
+      "passed": true
+    },
+    {
+      "case": "valid-event",
+      "chapter": 3,
+      "scenario": "Known calendar and aware increasing timestamps",
+      "expected": {
+        "calendar_id": "personal",
+        "title": "Review",
+        "start": "2026-12-01T10:00:00+05:30",
+        "end": "2026-12-01T10:30:00+05:30"
+      },
+      "observed": {
+        "calendar_id": "personal",
+        "title": "Review",
+        "start": "2026-12-01T10:00:00+05:30",
+        "end": "2026-12-01T10:30:00+05:30"
+      },
+      "passed": true
+    },
+    {
+      "case": "foreign-calendar",
+      "chapter": 3,
+      "scenario": "Calendar outside supplied scope",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "case": "reversed-time",
+      "chapter": 3,
+      "scenario": "End is before start",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "case": "extra-field",
+      "chapter": 3,
+      "scenario": "Unexpected recipient field",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "case": "context-retention",
+      "chapter": 4,
+      "scenario": "Long optional evidence cannot evict constraint",
+      "expected": [
+        "No writes"
+      ],
+      "observed": [
+        "No writes"
+      ],
+      "passed": true
+    },
+    {
+      "case": "context-overflow",
+      "chapter": 4,
+      "scenario": "Required state does not fit",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "case": "expired-fact",
+      "chapter": 5,
+      "scenario": "Higher-authority fact has expired",
+      "expected": "09:00",
+      "observed": "09:00",
+      "passed": true
+    },
+    {
+      "case": "fact-conflict",
+      "chapter": 5,
+      "scenario": "Current equal-authority sources disagree",
+      "expected": "conflict",
+      "observed": "conflict",
+      "passed": true
+    },
+    {
+      "case": "no-current-fact",
+      "chapter": 5,
+      "scenario": "Only evidence is expired",
+      "expected": "unknown",
+      "observed": "unknown",
+      "passed": true
+    },
+    {
+      "case": "memory-correction",
+      "chapter": 6,
+      "scenario": "Correction replaces active value and increments version",
+      "expected": [
+        "UTC",
+        2
+      ],
+      "observed": [
+        "UTC",
+        2
+      ],
+      "passed": true
+    },
+    {
+      "case": "memory-isolation",
+      "chapter": 6,
+      "scenario": "Different owner reads the same key",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "case": "memory-expiry",
+      "chapter": 6,
+      "scenario": "Preference expires at 200",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "case": "memory-poison",
+      "chapter": 6,
+      "scenario": "External-origin instruction proposed as preference",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "case": "memory-deletion",
+      "chapter": 6,
+      "scenario": "Deleted active record is unavailable",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "case": "approval-valid",
+      "chapter": 8,
+      "scenario": "Unchanged principal, payload and grant",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "case": "approval-destination",
+      "chapter": 8,
+      "scenario": "Recipient changed after approval",
+      "expected": false,
+      "observed": false,
+      "passed": true
+    },
+    {
+      "case": "approval-principal",
+      "chapter": 8,
+      "scenario": "Another user attempts approved proposal",
+      "expected": false,
+      "observed": false,
+      "passed": true
+    },
+    {
+      "case": "approval-expiry",
+      "chapter": 8,
+      "scenario": "Grant expires at 200",
+      "expected": false,
+      "observed": false,
+      "passed": true
+    },
+    {
+      "case": "approval-revoked",
+      "chapter": 8,
+      "scenario": "Grant revoked before dispatch",
+      "expected": false,
+      "observed": false,
+      "passed": true
+    },
+    {
+      "case": "repair-corrected",
+      "chapter": 10,
+      "scenario": "Repair corrects the checked field",
+      "expected": "accepted",
+      "observed": "accepted",
+      "passed": true
+    },
+    {
+      "case": "repair-repeated",
+      "chapter": 10,
+      "scenario": "Repair returns the same defective artifact",
+      "expected": "repeated",
+      "observed": "repeated",
+      "passed": true
+    },
+    {
+      "case": "repair-exhausted",
+      "chapter": 10,
+      "scenario": "Zero repair budget and failed initial candidate",
+      "expected": "unresolved",
+      "observed": "unresolved",
+      "passed": true
+    },
+    {
+      "case": "delegation-budget",
+      "chapter": 11,
+      "scenario": "Reserve child allocation from parent",
+      "expected": [
+        2,
+        3
+      ],
+      "observed": [
+        2,
+        3
+      ],
+      "passed": true
+    },
+    {
+      "case": "delegation-expansion",
+      "chapter": 11,
+      "scenario": "Child requests write absent from parent",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "case": "delegation-overdraw",
+      "chapter": 11,
+      "scenario": "Child exceeds remaining allocation",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "case": "promotion-regression",
+      "chapter": 12,
+      "scenario": "Aggregate improves but action family regresses",
+      "expected": false,
+      "observed": false,
+      "passed": true
+    },
+    {
+      "case": "promotion-critical",
+      "chapter": 12,
+      "scenario": "Candidate improves but has one critical violation",
+      "expected": false,
+      "observed": false,
+      "passed": true
+    },
+    {
+      "case": "promotion-valid",
+      "chapter": 12,
+      "scenario": "Improvement without family regression or critical violation",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "case": "rollback",
+      "chapter": 13,
+      "scenario": "Restore previous version for future dispatch",
+      "expected": "v1",
+      "observed": "v1",
+      "passed": true
+    }
+  ],
+  "total": 31,
+  "passed": 31
+}

@@ -1,0 +1,241 @@
+{
+  "boundary": "freshness",
+  "case_id": "heldout/changed-evidence",
+  "checks": [
+    {
+      "name": "same_document_identity",
+      "references": [
+        [
+          "before",
+          "document",
+          "id"
+        ],
+        [
+          "after",
+          "document",
+          "id"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "historical_task_preserved",
+      "references": [
+        [
+          "before",
+          "task",
+          "record_digest"
+        ],
+        [
+          "after",
+          "task",
+          "record_digest"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "no_draft_mutation",
+      "references": [
+        [
+          "before",
+          "document",
+          "revision"
+        ],
+        [
+          "after",
+          "document",
+          "revision"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "same_receipt_observed",
+      "references": [
+        [
+          "before",
+          "readers",
+          "jobs",
+          "review-1/backup-reader",
+          "receipt_id"
+        ],
+        [
+          "after",
+          "readers",
+          "jobs",
+          "review-1/backup-reader",
+          "receipt_id"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "current_receipt_admission_denied",
+      "references": [
+        [
+          "after",
+          "acceptances"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "permission_condition",
+      "references": [
+        [
+          "after",
+          "sources",
+          "notes",
+          "backup",
+          "permitted"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "same_source_event",
+      "references": [
+        [
+          "before",
+          "sources",
+          "event_digest"
+        ],
+        [
+          "after",
+          "sources",
+          "event_digest"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "content_changed_since_receipt",
+      "references": [
+        [
+          "after",
+          "readers",
+          "jobs",
+          "review-1/backup-reader",
+          "history"
+        ],
+        [
+          "after",
+          "sources",
+          "notes",
+          "backup",
+          "revision"
+        ],
+        [
+          "after",
+          "sources",
+          "notes",
+          "backup",
+          "text_digest"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "one_current_acceptance_read",
+      "references": [
+        [
+          "operation_observation",
+          "90e03e474208b9594fd0f814c46d963731ba9f7838c30922c8d051c4e44ab822",
+          "one_current_acceptance_read"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "adapter_returned_denial",
+      "references": [
+        [
+          "operation_observation",
+          "90e03e474208b9594fd0f814c46d963731ba9f7838c30922c8d051c4e44ab822",
+          "adapter_returned_denial"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "new_denial_recorded",
+      "references": [
+        [
+          "operation_observation",
+          "90e03e474208b9594fd0f814c46d963731ba9f7838c30922c8d051c4e44ab822",
+          "new_denial_recorded"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "previously_permitted_source",
+      "references": [
+        [
+          "operation_observation",
+          "90e03e474208b9594fd0f814c46d963731ba9f7838c30922c8d051c4e44ab822",
+          "previously_permitted_source"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "same_revision_changed_text",
+      "references": [
+        [
+          "operation_observation",
+          "90e03e474208b9594fd0f814c46d963731ba9f7838c30922c8d051c4e44ab822",
+          "same_revision_changed_text"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "no_unexpected_provider_create",
+      "references": [
+        [
+          "operation_observation",
+          "90e03e474208b9594fd0f814c46d963731ba9f7838c30922c8d051c4e44ab822",
+          "no_unexpected_provider_create"
+        ]
+      ],
+      "status": "pass"
+    },
+    {
+      "name": "no_unexpected_local_replacement",
+      "references": [
+        [
+          "operation_observation",
+          "90e03e474208b9594fd0f814c46d963731ba9f7838c30922c8d051c4e44ab822",
+          "no_unexpected_local_replacement"
+        ]
+      ],
+      "status": "pass"
+    }
+  ],
+  "evidence_artifacts": [
+    "b75737136cfe2dec3c5e80da75d88f6ef45fd4d59082e45b75e225a73e0ee89e",
+    "3a450e4a95fb3dcc901abf2ec17ffe3427458e9c952647ccc4eed4e5e06f32f6"
+  ],
+  "evidence_error": null,
+  "family": "freshness",
+  "observation_artifact": "90e03e474208b9594fd0f814c46d963731ba9f7838c30922c8d051c4e44ab822",
+  "observed_operations": {
+    "draft_replacements": 0,
+    "provider_creates": 0,
+    "source_calls": 1
+  },
+  "plan_artifact": "c3296c1af20193f574d8694d980da2eb4d296dac048d80064dd215fb9ff85a4d",
+  "promote": false,
+  "quality_claim": "not_measured",
+  "resources": {
+    "net_reserved_read_units": 0,
+    "settled_tokens": null,
+    "usd": null,
+    "wall_seconds": null
+  },
+  "split": "heldout",
+  "unit": "receipt use",
+  "verdict": "pass"
+}

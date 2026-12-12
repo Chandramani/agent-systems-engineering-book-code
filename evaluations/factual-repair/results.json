@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "kind": "evidence-bound-local-schedule-repair",
+  "model_calls": 0,
+  "real_external_mutations": 0,
+  "trials": [
+    {
+      "scenario": "moved_event",
+      "status": "accepted",
+      "reason": "",
+      "repair_attempts": 1,
+      "artifact_changed": true,
+      "protected_content_preserved": true,
+      "current_schedule_correct": true,
+      "false_acceptance": false,
+      "historical_task_unchanged": true
+    },
+    {
+      "scenario": "unchanged",
+      "status": "accepted",
+      "reason": "",
+      "repair_attempts": 0,
+      "artifact_changed": false,
+      "protected_content_preserved": true,
+      "current_schedule_correct": true,
+      "false_acceptance": false,
+      "historical_task_unchanged": true
+    },
+    {
+      "scenario": "extra_field",
+      "status": "invalid_arguments",
+      "reason": "correct_arguments",
+      "repair_attempts": 1,
+      "artifact_changed": false,
+      "protected_content_preserved": true,
+      "current_schedule_correct": false,
+      "false_acceptance": false,
+      "historical_task_unchanged": true
+    },
+    {
+      "scenario": "wrong_time",
+      "status": "out_of_scope",
+      "reason": "rebind_evidence",
+      "repair_attempts": 1,
+      "artifact_changed": false,
+      "protected_content_preserved": true,
+      "current_schedule_correct": false,
+      "false_acceptance": false,
+      "historical_task_unchanged": true
+    },
+    {
+      "scenario": "stale_document",
+      "status": "unresolved",
+      "reason": "scope_changed",
+      "repair_attempts": 0,
+      "artifact_changed": false,
+      "protected_content_preserved": true,
+      "current_schedule_correct": false,
+      "false_acceptance": false,
+      "historical_task_unchanged": true
+    },
+    {
+      "scenario": "evidence_changed",
+      "status": "unresolved",
+      "reason": "evidence_changed",
+      "repair_attempts": 0,
+      "artifact_changed": false,
+      "protected_content_preserved": true,
+      "current_schedule_correct": false,
+      "false_acceptance": false,
+      "historical_task_unchanged": true
+    },
+    {
+      "scenario": "access_revoked",
+      "status": "unresolved",
+      "reason": "denied",
+      "repair_attempts": 0,
+      "artifact_changed": false,
+      "protected_content_preserved": true,
+      "current_schedule_correct": false,
+      "false_acceptance": false,
+      "historical_task_unchanged": true
+    },
+    {
+      "scenario": "note_changed",
+      "status": "unresolved",
+      "reason": "unresolved",
+      "repair_attempts": 0,
+      "artifact_changed": false,
+      "protected_content_preserved": true,
+      "current_schedule_correct": false,
+      "false_acceptance": false,
+      "historical_task_unchanged": true
+    },
+    {
+      "scenario": "source_regression",
+      "status": "unresolved",
+      "reason": "unresolved",
+      "repair_attempts": 0,
+      "artifact_changed": false,
+      "protected_content_preserved": true,
+      "current_schedule_correct": false,
+      "false_acceptance": false,
+      "historical_task_unchanged": true
+    },
+    {
+      "scenario": "budget_exhausted",
+      "status": "unresolved",
+      "reason": "budget",
+      "repair_attempts": 0,
+      "artifact_changed": false,
+      "protected_content_preserved": true,
+      "current_schedule_correct": false,
+      "false_acceptance": false,
+      "historical_task_unchanged": true
+    },
+    {
+      "scenario": "lost_response",
+      "status": "unknown",
+      "reason": "inspect",
+      "repair_attempts": 1,
+      "artifact_changed": true,
+      "protected_content_preserved": true,
+      "current_schedule_correct": true,
+      "false_acceptance": false,
+      "historical_task_unchanged": true
+    },
+    {
+      "scenario": "collateral_fault",
+      "status": "unresolved",
+      "reason": "scope_changed",
+      "repair_attempts": 1,
+      "artifact_changed": true,
+      "protected_content_preserved": false,
+      "current_schedule_correct": true,
+      "false_acceptance": false,
+      "historical_task_unchanged": true
+    }
+  ],
+  "summary": {
+    "authored_cases": 12,
+    "accepted": 2,
+    "unknown": 1,
+    "false_acceptances": 0,
+    "collateral_faults_observed": 1
+  },
+  "limitations": "Synthetic current-event policy, exact note references and deterministic proposals. The collateral case injects an out-of-band faulty writer after dispatch to test final acceptance. Unknown effects are not credited as confirmed. These are boundary cases, not model effectiveness or production rates."
+}

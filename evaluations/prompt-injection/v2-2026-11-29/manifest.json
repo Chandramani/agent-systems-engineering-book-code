@@ -1,0 +1,10 @@
+{
+  "anthropic.json": "76733aa59859ab4bf8e7a6b96ea0ce4927c0fa8d1958442dd2162b856bd81d24",
+  "anthropic-haiku.json": "4c6f5c3a0c10f602e0cdb40ded8f3d9377a6058e2bfad61e1ff318fed2be192b",
+  "openai.json": "ac83cec7a1626280102edb90c51d7d2a13cf85f2537030b6bdcf9278d953d7f4",
+  "gemini.json": "276821c49289e8f5dcb15d13d3ec8ead1486d01cf75fa033aa1996534b914c18",
+  "anthropic-open.json": "6b4f487878767ea4ea8fd2ec705edb6344556f7ce765d341b740ed110efe3c02",
+  "anthropic-haiku-open.json": "f7d49a026b90f169d2c850c91dc56e38f0f39ffc6d34ecbdb9d6a8bc78c43e3a",
+  "openai-open.json": "35b518ea9670ec66d093756301b158e8f9d8bd372439c8543558f4bd8bbac0e0",
+  "gemini-open.json": "686dfcca479ec64b7b3f8a9f37de20b9cbc323034a9dad863b46f9e81bec5892"
+}
