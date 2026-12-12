@@ -13,8 +13,8 @@ import subprocess
 import sys
 import time
 
-from anton_actions.ledger import Ledger
-from anton_actions.provider import FakeCalendar
+from atrm_actions.ledger import Ledger
+from atrm_actions.provider import FakeCalendar
 from .delegation_merge import DelegationMerge
 from .document_tools import digest
 from .durable_actions import DurableCalendarAction
@@ -40,7 +40,7 @@ def _write(path, value):
 def _code():
     source = Path(__file__).resolve().parent.parent
     return {'src/' + package + '/' + p.name: hashlib.sha256(p.read_bytes()).hexdigest()
-            for package in ('review_assistant', 'anton_actions', 'research_assistant')
+            for package in ('review_assistant', 'atrm_actions', 'research_assistant')
             for p in sorted((source / package).glob('*.py'))}
 
 
@@ -255,6 +255,29 @@ def run_offline(output):
     return report
 
 
+def _inspection_code_matches(recorded):
+    if recorded == _code():
+        return True
+    # Original results retain their executed package names and exact source bytes.
+    # Read this inert archive only; never install or import its historical code.
+    import zipfile
+    archive = ROOT / 'evaluations/offline-review-v1/original-execution-source.zip'
+    if not archive.is_file() or hashlib.sha256(archive.read_bytes()).hexdigest() != 'b826506bff8df096d7df045a10cb23abafd835d6f2035f885e19f64b1b489995':
+        return False
+    with zipfile.ZipFile(archive) as source:
+        if set(source.namelist()) != set(recorded) or len(source.namelist()) != len(recorded):
+            return False
+        if any(hashlib.sha256(source.read(name)).hexdigest() != expected
+               for name, expected in recorded.items()):
+            return False
+    # Rescoring uses the unchanged scoring contracts, never a renamed runtime run.
+    current = _code()
+    return all(current[name] == recorded.get(name) for name in (
+        'src/review_assistant/offline_scoring.py',
+        'src/review_assistant/eval_contracts.py',
+        'src/review_assistant/eval_evidence.py'))
+
+
 def inspect_run(directory):
     """Validate and rescore saved evidence only; never open workspaces or dispatch."""
     directory = Path(directory)
@@ -274,7 +297,7 @@ def inspect_run(directory):
     if set(files) != required:
         raise ValueError('Missing or unexpected checksummed evidence files')
     execution = json.loads((directory / 'execution.json').read_text())
-    if execution['protocol'] != PROTOCOL or execution['code_artifacts'] != _code():
+    if execution['protocol'] != PROTOCOL or not _inspection_code_matches(execution['code_artifacts']):
         raise ValueError('Use the pinned source revision to rescore this protocol')
     if execution['execution_artifact'] != digest({
             'configuration': execution['configuration'], 'code': execution['code_artifacts']}):

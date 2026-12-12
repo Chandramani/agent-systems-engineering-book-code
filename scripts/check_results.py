@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-from anton_actions.benchmark import SCENARIOS, render_summary, summarize
+from atrm_actions.benchmark import SCENARIOS, render_summary, summarize
 
 root = Path(__file__).resolve().parents[1]
 folder = root / "evaluations/reliable-actions"

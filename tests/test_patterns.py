@@ -1,7 +1,7 @@
 """Adversarial boundary tests, separate from the generated demonstrations."""
 import unittest
 
-from anton_actions.patterns import (
+from atrm_actions.patterns import (
     Approval, Coordinator, Fact, MemoryBook, VersionSlot, bounded_repair,
     build_context, digest, promote, repeated_without_progress, resolve_fact,
     validate_event,

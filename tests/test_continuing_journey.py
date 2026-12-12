@@ -3,8 +3,8 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from anton_actions.ledger import Ledger
-from anton_actions.provider import FakeCalendar
+from atrm_actions.ledger import Ledger
+from atrm_actions.provider import FakeCalendar
 from research_assistant import research
 from review_assistant.actions import CalendarAction
 from review_assistant.context import assemble

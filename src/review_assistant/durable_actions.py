@@ -6,8 +6,8 @@ service. The host authenticates all control-plane callers in this example.
 """
 import json
 import math
-from anton_actions.executor import Executor
-from anton_actions.model import DefinitiveNoEffect, canonical
+from atrm_actions.executor import Executor
+from atrm_actions.model import DefinitiveNoEffect, canonical
 from .actions import CalendarAction
 from .document_tools import digest
 from .operations_gate import admission_lock, is_paused, OperationsPaused

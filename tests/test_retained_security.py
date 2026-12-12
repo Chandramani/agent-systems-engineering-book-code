@@ -7,9 +7,9 @@ import sys
 import tempfile
 import unittest
 
-from anton_actions.ledger import Ledger
-from anton_actions.model import ProcessCrash
-from anton_actions.provider import FakeCalendar
+from atrm_actions.ledger import Ledger
+from atrm_actions.model import ProcessCrash
+from atrm_actions.provider import FakeCalendar
 from review_assistant.durable_actions import DurableCalendarAction
 from review_assistant.memory import Preferences, PreferenceView
 from review_assistant.source_journal import SourceJournal

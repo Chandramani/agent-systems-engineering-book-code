@@ -252,8 +252,8 @@ def continue_operations(directory,stage):
             if response['status']=='paused':denied.append('draft_edit')
             result = {'status':'blocked','blocked':denied}
         elif stage=='ops-reconcile':
-            from anton_actions.ledger import Ledger
-            from anton_actions.provider import FakeCalendar
+            from atrm_actions.ledger import Ledger
+            from atrm_actions.provider import FakeCalendar
             from .durable_actions import DurableCalendarAction
             for name in ('actions.sqlite','provider.sqlite'):
                 path = Path(directory)/name

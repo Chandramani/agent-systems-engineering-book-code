@@ -475,7 +475,7 @@ the answer because the caller required one raw JSON object. Other cases omitted
 the event read or described a rejected local edit as an uncertain calendar action.
 A plausible brief was not enough to complete the accepted contract.
 
-This historical study originally used **Son of Anton** to exercise the same
+This historical study used the application now named **ATRM** to exercise the same
 meeting-review task family with a live model. Its included execution snapshots show how the agent and registry choose and
 admit operations over synthetic events, notes and local artifacts. It does not
 execute the book's `review-1` workspace or score the eight prepared contracts above.

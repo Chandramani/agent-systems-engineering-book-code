@@ -9,8 +9,8 @@ python -m venv .venv
 source .venv/bin/activate
 pip install -e .
 python -m unittest discover -s tests -v
-python -m anton_actions.demo --output evaluations/reliable-actions/demo.json
-python -m anton_actions.benchmark --trials 100
+python -m atrm_actions.demo --output evaluations/reliable-actions/demo.json
+python -m atrm_actions.benchmark --trials 100
 ```
 
 The simulator uses only the standard library. Temporary ledger and provider

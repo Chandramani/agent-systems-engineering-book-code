@@ -1,4 +1,4 @@
-"""Run without credentials: python -m anton_actions.demo."""
+"""Run without credentials: python -m atrm_actions.demo."""
 
 import argparse
 import json
@@ -22,7 +22,7 @@ def main():
         naive_create(naive, sample_event(), "review")
         provider = FakeCalendar(root / "calendar.sqlite")
         provider.faults = ["after"]
-        ledger = Ledger(root / "anton.sqlite")
+        ledger = Ledger(root / "atrm.sqlite")
         ledger.accept("personal", "action-1", "request-1/calendar", sample_event(), "approval-1", 1000)
         executor = Executor(ledger, provider)
         first = executor.execute("personal", "action-1")

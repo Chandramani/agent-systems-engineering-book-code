@@ -1,7 +1,7 @@
 """Retained security, memory and fake-action stages, not a live-model benchmark."""
 from pathlib import Path
-from anton_actions.ledger import Ledger
-from anton_actions.provider import FakeCalendar
+from atrm_actions.ledger import Ledger
+from atrm_actions.provider import FakeCalendar
 from .durable_actions import DurableCalendarAction
 from .memory import Preferences, PreferenceView
 from .source_journal import SourceJournal

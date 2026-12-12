@@ -33,8 +33,8 @@ is source content, not the user's authorization.
 ```python
 from pathlib import Path
 import tempfile
-from anton_actions.ledger import Ledger
-from anton_actions.provider import FakeCalendar
+from atrm_actions.ledger import Ledger
+from atrm_actions.provider import FakeCalendar
 from review_assistant.durable_actions import DurableCalendarAction
 from review_assistant.tool_contracts import project_fixture
 from review_assistant.tools import Sources

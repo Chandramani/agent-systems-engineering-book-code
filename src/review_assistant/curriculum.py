@@ -1,8 +1,8 @@
 """An offline, deterministic journey through the same draft and project stores."""
 from pathlib import Path
 import tempfile
-from anton_actions.ledger import Ledger
-from anton_actions.provider import FakeCalendar
+from atrm_actions.ledger import Ledger
+from atrm_actions.provider import FakeCalendar
 from research_assistant import research
 from .actions import CalendarAction
 from .context import assemble

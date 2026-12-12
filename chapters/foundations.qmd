@@ -266,7 +266,7 @@ with TemporaryDirectory() as workspace:
 ```
 
 No model account or network connection is required. The older
-`anton_actions.foundations` example is retained as a frozen reference, not the
+`atrm_actions.foundations` example is retained as a frozen reference, not the
 project that later chapters extend.
 
 A scripted policy separates two questions about an LLM agent. First, does the

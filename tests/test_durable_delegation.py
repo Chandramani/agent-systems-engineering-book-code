@@ -9,7 +9,7 @@ import tempfile
 import threading
 import unittest
 
-from anton_actions.model import ProcessCrash
+from atrm_actions.model import ProcessCrash
 from review_assistant import Store, Sources, Task
 from review_assistant.delegation import ReadWorkers
 from review_assistant.durable_delegation import DurableReadWorkers

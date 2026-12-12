@@ -233,7 +233,7 @@ that the flag is consumed; it does not prove that a user recovers more successfu
 or that a model behaves better.
 
 ```python
-from anton_actions.model import ProcessCrash
+from atrm_actions.model import ProcessCrash
 from review_assistant.durable_delegation import DurableReadWorkers
 from review_assistant.learning import LearningLoop
 from review_assistant.tool_contracts import project_fixture

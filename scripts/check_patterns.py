@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from anton_actions.patterns import report
+from atrm_actions.patterns import report
 
 root = Path(__file__).resolve().parents[1]
 saved = json.loads((root / "evaluations/patterns/results.json").read_text())

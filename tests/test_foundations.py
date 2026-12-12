@@ -1,6 +1,6 @@
 import unittest
 
-from anton_actions.foundations import fixed, fixture, proposal_loop, scripted_policy
+from atrm_actions.foundations import fixed, fixture, proposal_loop, scripted_policy
 
 
 class FoundationTests(unittest.TestCase):

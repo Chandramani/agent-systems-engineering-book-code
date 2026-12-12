@@ -197,7 +197,7 @@ be retried explicitly; their earlier receipts remain in the attempt history.
 Denied or invalid evidence is not converted into automatic retry permission.
 
 ```python
-from anton_actions.model import ProcessCrash
+from atrm_actions.model import ProcessCrash
 from review_assistant.durable_delegation import DurableReadWorkers
 from review_assistant.tool_contracts import project_fixture
 from review_assistant.tools import Sources

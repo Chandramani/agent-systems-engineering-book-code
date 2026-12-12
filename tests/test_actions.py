@@ -4,11 +4,11 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from anton_actions.benchmark import run
-from anton_actions.executor import Executor, naive_create
-from anton_actions.ledger import Ledger
-from anton_actions.model import Conflict, ProcessCrash, sample_event
-from anton_actions.provider import FakeCalendar
+from atrm_actions.benchmark import run
+from atrm_actions.executor import Executor, naive_create
+from atrm_actions.ledger import Ledger
+from atrm_actions.model import Conflict, ProcessCrash, sample_event
+from atrm_actions.provider import FakeCalendar
 
 
 class ActionTests(unittest.TestCase):

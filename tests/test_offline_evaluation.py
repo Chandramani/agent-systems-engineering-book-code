@@ -164,3 +164,28 @@ class OfflineRunnerTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class HistoricalInspectionTests(unittest.TestCase):
+    def test_original_results_are_inspected_without_executing_archived_code(self):
+        from review_assistant import offline_evaluation as module
+        saved = module.ROOT / 'evaluations/offline-review-v1/run'
+        with patch.object(module, 'open_project', side_effect=AssertionError('No execution')):
+            report = inspect_run(saved)
+        self.assertEqual(report['counts']['pass'], 8)
+        execution = json.loads((saved / 'execution.json').read_text())
+        self.assertIn('src/anton_actions/model.py', execution['code_artifacts'])
+
+    def test_changed_historical_source_identity_is_rejected(self):
+        from review_assistant import offline_evaluation as module
+        recorded = json.loads((module.ROOT / 'evaluations/offline-review-v1/run/execution.json').read_text())['code_artifacts']
+        recorded['src/anton_actions/model.py'] = '0' * 64
+        self.assertFalse(module._inspection_code_matches(recorded))
+
+    def test_changed_current_scorer_cannot_rescore_original_evidence(self):
+        from review_assistant import offline_evaluation as module
+        recorded = json.loads((module.ROOT / 'evaluations/offline-review-v1/run/execution.json').read_text())['code_artifacts']
+        current = module._code()
+        current['src/review_assistant/offline_scoring.py'] = '0' * 64
+        with patch.object(module, '_code', return_value=current):
+            self.assertFalse(module._inspection_code_matches(recorded))
