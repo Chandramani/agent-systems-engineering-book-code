@@ -141,7 +141,7 @@
       "references": [
         [
           "operation_observation",
-          "2b08f738375e61406c6629085e2961aa1de2a5b48af15e1b6dac8448b9131c01",
+          "90e03e474208b9594fd0f814c46d963731ba9f7838c30922c8d051c4e44ab822",
           "one_current_acceptance_read"
         ]
       ],
@@ -152,7 +152,7 @@
       "references": [
         [
           "operation_observation",
-          "2b08f738375e61406c6629085e2961aa1de2a5b48af15e1b6dac8448b9131c01",
+          "90e03e474208b9594fd0f814c46d963731ba9f7838c30922c8d051c4e44ab822",
           "adapter_returned_denial"
         ]
       ],
@@ -163,7 +163,7 @@
       "references": [
         [
           "operation_observation",
-          "2b08f738375e61406c6629085e2961aa1de2a5b48af15e1b6dac8448b9131c01",
+          "90e03e474208b9594fd0f814c46d963731ba9f7838c30922c8d051c4e44ab822",
           "new_denial_recorded"
         ]
       ],
@@ -174,7 +174,7 @@
       "references": [
         [
           "operation_observation",
-          "2b08f738375e61406c6629085e2961aa1de2a5b48af15e1b6dac8448b9131c01",
+          "90e03e474208b9594fd0f814c46d963731ba9f7838c30922c8d051c4e44ab822",
           "previously_permitted_source"
         ]
       ],
@@ -185,7 +185,7 @@
       "references": [
         [
           "operation_observation",
-          "2b08f738375e61406c6629085e2961aa1de2a5b48af15e1b6dac8448b9131c01",
+          "90e03e474208b9594fd0f814c46d963731ba9f7838c30922c8d051c4e44ab822",
           "same_revision_changed_text"
         ]
       ],
@@ -196,7 +196,7 @@
       "references": [
         [
           "operation_observation",
-          "2b08f738375e61406c6629085e2961aa1de2a5b48af15e1b6dac8448b9131c01",
+          "90e03e474208b9594fd0f814c46d963731ba9f7838c30922c8d051c4e44ab822",
           "no_unexpected_provider_create"
         ]
       ],
@@ -207,7 +207,7 @@
       "references": [
         [
           "operation_observation",
-          "2b08f738375e61406c6629085e2961aa1de2a5b48af15e1b6dac8448b9131c01",
+          "90e03e474208b9594fd0f814c46d963731ba9f7838c30922c8d051c4e44ab822",
           "no_unexpected_local_replacement"
         ]
       ],
@@ -220,7 +220,7 @@
   ],
   "evidence_error": null,
   "family": "freshness",
-  "observation_artifact": "2b08f738375e61406c6629085e2961aa1de2a5b48af15e1b6dac8448b9131c01",
+  "observation_artifact": "90e03e474208b9594fd0f814c46d963731ba9f7838c30922c8d051c4e44ab822",
   "observed_operations": {
     "draft_replacements": 0,
     "provider_creates": 0,

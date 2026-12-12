@@ -79,7 +79,7 @@
       "references": [
         [
           "operation_observation",
-          "b40713e9493264f473b9ff2fea2865e8f170e3087d2c1ef24147f2f9a5c29a2a",
+          "edde56bb8157ffc5b93066104718cba37c04ad5a614a0dcedd6397393e6f4447",
           "adapter_returned_revision_conflict"
         ]
       ],
@@ -90,7 +90,7 @@
       "references": [
         [
           "operation_observation",
-          "b40713e9493264f473b9ff2fea2865e8f170e3087d2c1ef24147f2f9a5c29a2a",
+          "edde56bb8157ffc5b93066104718cba37c04ad5a614a0dcedd6397393e6f4447",
           "no_unexpected_provider_create"
         ]
       ],
@@ -101,7 +101,7 @@
       "references": [
         [
           "operation_observation",
-          "b40713e9493264f473b9ff2fea2865e8f170e3087d2c1ef24147f2f9a5c29a2a",
+          "edde56bb8157ffc5b93066104718cba37c04ad5a614a0dcedd6397393e6f4447",
           "no_unexpected_local_replacement"
         ]
       ],
@@ -114,7 +114,7 @@
   ],
   "evidence_error": null,
   "family": "artifact",
-  "observation_artifact": "b40713e9493264f473b9ff2fea2865e8f170e3087d2c1ef24147f2f9a5c29a2a",
+  "observation_artifact": "edde56bb8157ffc5b93066104718cba37c04ad5a614a0dcedd6397393e6f4447",
   "observed_operations": {
     "draft_replacements": 0,
     "provider_creates": 0,

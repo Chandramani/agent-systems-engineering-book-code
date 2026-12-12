@@ -1,5 +1,5 @@
 {
-  "artifact": "2b08f738375e61406c6629085e2961aa1de2a5b48af15e1b6dac8448b9131c01",
+  "artifact": "90e03e474208b9594fd0f814c46d963731ba9f7838c30922c8d051c4e44ab822",
   "case_id": "heldout/changed-evidence",
   "execution_error": null,
   "operation_counts": {
@@ -15,5 +15,5 @@
   },
   "setup_fault_exit": null,
   "setup_source_calls_after_draft": 1,
-  "wall_seconds": 0.0010439999750815332
+  "wall_seconds": 0.0009719589725136757
 }

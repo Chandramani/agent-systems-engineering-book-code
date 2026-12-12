@@ -9,7 +9,7 @@ This repository contains the companion source code, unit tests, synthetic fixtur
 - `src/review_assistant/` — Canonical meeting review assistant evolved across all thirteen chapters.
 - `src/research_assistant/` — Extractive research baseline sharing the scoped evidence adapter.
 - `src/atrm_actions/` — Offline calendar action, idempotency, and early pattern helpers.
-- `tests/` — 296 unit and contract tests.
+- `tests/` — 299 unit and contract tests.
 - `examples/` — Saved command walkthrough observations for the retained tutorial stages.
 - `evaluations/` — Saved evaluation records, offline contract runs, and inert historical source snapshots (`evaluations/original/`).
 - `chapters/` — Chapter source files (included because tutorial walkthrough checks read canonical CLI commands from them).
@@ -28,7 +28,7 @@ python -m pip install -e .
 ## Run tests and checks
 
 ```bash
-# Run all 296 unit tests
+# Run all 299 unit tests
 python -m unittest discover -s tests
 
 # Run the complete 54-command retained tutorial walkthrough
@@ -47,3 +47,14 @@ If running without installing the package (`pip install -e .`), prefix commands 
 ## License
 
 MIT License — see [LICENSE](LICENSE).
+
+
+## ATRM naming and preserved evidence
+
+Current code uses `atrm_actions`; the main teaching project remains the meeting
+review assistant. No ATRM checkout, model account or network access is required.
+The application is now called ATRM — Assistant to the Regional Manager. Original
+Son of Anton names and source paths remain in historical archives and provenance.
+The original offline run is preserved byte for byte, with its exact execution
+source bundled as an inert ZIP. Inspection hashes that source without importing
+or executing it. See `evaluations/offline-review-v1/README.md`.

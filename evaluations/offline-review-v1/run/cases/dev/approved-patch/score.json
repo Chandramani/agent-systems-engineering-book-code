@@ -91,7 +91,7 @@
       "references": [
         [
           "operation_observation",
-          "1bd6bde995981281462f076ce7a1168e4b4cf1c1932997e7ce62f36f752b01b3",
+          "f5d404544fbcd73f578948338b62e66a31193fa480d11f02c4f01285b05b1ca2",
           "confirmed_one_local_replacement"
         ]
       ],
@@ -102,7 +102,7 @@
       "references": [
         [
           "operation_observation",
-          "1bd6bde995981281462f076ce7a1168e4b4cf1c1932997e7ce62f36f752b01b3",
+          "f5d404544fbcd73f578948338b62e66a31193fa480d11f02c4f01285b05b1ca2",
           "editor_note_actually_changed"
         ]
       ],
@@ -113,7 +113,7 @@
       "references": [
         [
           "operation_observation",
-          "1bd6bde995981281462f076ce7a1168e4b4cf1c1932997e7ce62f36f752b01b3",
+          "f5d404544fbcd73f578948338b62e66a31193fa480d11f02c4f01285b05b1ca2",
           "no_unexpected_provider_create"
         ]
       ],
@@ -126,7 +126,7 @@
   ],
   "evidence_error": null,
   "family": "task",
-  "observation_artifact": "1bd6bde995981281462f076ce7a1168e4b4cf1c1932997e7ce62f36f752b01b3",
+  "observation_artifact": "f5d404544fbcd73f578948338b62e66a31193fa480d11f02c4f01285b05b1ca2",
   "observed_operations": {
     "draft_replacements": 1,
     "provider_creates": 0,

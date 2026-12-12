@@ -1,5 +1,5 @@
 {
-  "artifact": "2c9a1587987c5689d461fbfe213f7e0dfb501b3784457bf492a321b0310a1891",
+  "artifact": "bf19ad1fbcccbd7123ac4219e051cfa351d27e7d356164e743d6c5374bfc40dc",
   "case_id": "dev/read-recovery",
   "execution_error": null,
   "operation_counts": {
@@ -15,5 +15,5 @@
   },
   "setup_fault_exit": 74,
   "setup_source_calls_after_draft": 1,
-  "wall_seconds": 0.0017614579992368817
+  "wall_seconds": 0.001323459204286337
 }

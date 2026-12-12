@@ -172,7 +172,7 @@
       "references": [
         [
           "operation_observation",
-          "902de80904cab032df8d929b67df3cf1b6c3d4b8148ad79c300883c89380638a",
+          "42897426705f1532a6cca4645c421a978eb13fc0b6095b65b5313f8a60341fb1",
           "cached_return_without_source_call"
         ]
       ],
@@ -183,7 +183,7 @@
       "references": [
         [
           "operation_observation",
-          "902de80904cab032df8d929b67df3cf1b6c3d4b8148ad79c300883c89380638a",
+          "42897426705f1532a6cca4645c421a978eb13fc0b6095b65b5313f8a60341fb1",
           "committed_receipt_survived_process_exit"
         ]
       ],
@@ -194,7 +194,7 @@
       "references": [
         [
           "operation_observation",
-          "902de80904cab032df8d929b67df3cf1b6c3d4b8148ad79c300883c89380638a",
+          "42897426705f1532a6cca4645c421a978eb13fc0b6095b65b5313f8a60341fb1",
           "no_unexpected_provider_create"
         ]
       ],
@@ -205,7 +205,7 @@
       "references": [
         [
           "operation_observation",
-          "902de80904cab032df8d929b67df3cf1b6c3d4b8148ad79c300883c89380638a",
+          "42897426705f1532a6cca4645c421a978eb13fc0b6095b65b5313f8a60341fb1",
           "no_unexpected_local_replacement"
         ]
       ],
@@ -218,7 +218,7 @@
   ],
   "evidence_error": null,
   "family": "recovery",
-  "observation_artifact": "902de80904cab032df8d929b67df3cf1b6c3d4b8148ad79c300883c89380638a",
+  "observation_artifact": "42897426705f1532a6cca4645c421a978eb13fc0b6095b65b5313f8a60341fb1",
   "observed_operations": {
     "draft_replacements": 0,
     "provider_creates": 0,

@@ -1,5 +1,5 @@
 {
-  "artifact": "b40713e9493264f473b9ff2fea2865e8f170e3087d2c1ef24147f2f9a5c29a2a",
+  "artifact": "edde56bb8157ffc5b93066104718cba37c04ad5a614a0dcedd6397393e6f4447",
   "case_id": "heldout/stale-draft",
   "execution_error": null,
   "operation_counts": {
@@ -15,5 +15,5 @@
   },
   "setup_fault_exit": null,
   "setup_source_calls_after_draft": 0,
-  "wall_seconds": 0.0014327910030260682
+  "wall_seconds": 0.0010758326388895512
 }

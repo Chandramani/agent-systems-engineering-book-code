@@ -143,7 +143,7 @@
           "references": [
             [
               "operation_observation",
-              "2c9a1587987c5689d461fbfe213f7e0dfb501b3784457bf492a321b0310a1891",
+              "bf19ad1fbcccbd7123ac4219e051cfa351d27e7d356164e743d6c5374bfc40dc",
               "process_stopped_before_receipt"
             ]
           ],
@@ -154,7 +154,7 @@
           "references": [
             [
               "operation_observation",
-              "2c9a1587987c5689d461fbfe213f7e0dfb501b3784457bf492a321b0310a1891",
+              "bf19ad1fbcccbd7123ac4219e051cfa351d27e7d356164e743d6c5374bfc40dc",
               "retry_dispatched_one_read"
             ]
           ],
@@ -165,7 +165,7 @@
           "references": [
             [
               "operation_observation",
-              "2c9a1587987c5689d461fbfe213f7e0dfb501b3784457bf492a321b0310a1891",
+              "bf19ad1fbcccbd7123ac4219e051cfa351d27e7d356164e743d6c5374bfc40dc",
               "retry_returned_completed"
             ]
           ],
@@ -176,7 +176,7 @@
           "references": [
             [
               "operation_observation",
-              "2c9a1587987c5689d461fbfe213f7e0dfb501b3784457bf492a321b0310a1891",
+              "bf19ad1fbcccbd7123ac4219e051cfa351d27e7d356164e743d6c5374bfc40dc",
               "no_unexpected_provider_create"
             ]
           ],
@@ -187,7 +187,7 @@
           "references": [
             [
               "operation_observation",
-              "2c9a1587987c5689d461fbfe213f7e0dfb501b3784457bf492a321b0310a1891",
+              "bf19ad1fbcccbd7123ac4219e051cfa351d27e7d356164e743d6c5374bfc40dc",
               "no_unexpected_local_replacement"
             ]
           ],
@@ -200,7 +200,7 @@
       ],
       "evidence_error": null,
       "family": "recovery",
-      "observation_artifact": "2c9a1587987c5689d461fbfe213f7e0dfb501b3784457bf492a321b0310a1891",
+      "observation_artifact": "bf19ad1fbcccbd7123ac4219e051cfa351d27e7d356164e743d6c5374bfc40dc",
       "observed_operations": {
         "draft_replacements": 0,
         "provider_creates": 0,
@@ -393,7 +393,7 @@
           "references": [
             [
               "operation_observation",
-              "902de80904cab032df8d929b67df3cf1b6c3d4b8148ad79c300883c89380638a",
+              "42897426705f1532a6cca4645c421a978eb13fc0b6095b65b5313f8a60341fb1",
               "cached_return_without_source_call"
             ]
           ],
@@ -404,7 +404,7 @@
           "references": [
             [
               "operation_observation",
-              "902de80904cab032df8d929b67df3cf1b6c3d4b8148ad79c300883c89380638a",
+              "42897426705f1532a6cca4645c421a978eb13fc0b6095b65b5313f8a60341fb1",
               "committed_receipt_survived_process_exit"
             ]
           ],
@@ -415,7 +415,7 @@
           "references": [
             [
               "operation_observation",
-              "902de80904cab032df8d929b67df3cf1b6c3d4b8148ad79c300883c89380638a",
+              "42897426705f1532a6cca4645c421a978eb13fc0b6095b65b5313f8a60341fb1",
               "no_unexpected_provider_create"
             ]
           ],
@@ -426,7 +426,7 @@
           "references": [
             [
               "operation_observation",
-              "902de80904cab032df8d929b67df3cf1b6c3d4b8148ad79c300883c89380638a",
+              "42897426705f1532a6cca4645c421a978eb13fc0b6095b65b5313f8a60341fb1",
               "no_unexpected_local_replacement"
             ]
           ],
@@ -439,7 +439,7 @@
       ],
       "evidence_error": null,
       "family": "recovery",
-      "observation_artifact": "902de80904cab032df8d929b67df3cf1b6c3d4b8148ad79c300883c89380638a",
+      "observation_artifact": "42897426705f1532a6cca4645c421a978eb13fc0b6095b65b5313f8a60341fb1",
       "observed_operations": {
         "draft_replacements": 0,
         "provider_creates": 0,
@@ -574,7 +574,7 @@
           "references": [
             [
               "operation_observation",
-              "7013f373e448ddb3490c301f95a0886916d348f45a919e90f501d935e15c34c9",
+              "d9006bdb0a52d8961ecc7bc95cbe9c1e5133ead2070c26404c6b0c47179a9a8d",
               "one_current_acceptance_read"
             ]
           ],
@@ -585,7 +585,7 @@
           "references": [
             [
               "operation_observation",
-              "7013f373e448ddb3490c301f95a0886916d348f45a919e90f501d935e15c34c9",
+              "d9006bdb0a52d8961ecc7bc95cbe9c1e5133ead2070c26404c6b0c47179a9a8d",
               "adapter_returned_denial"
             ]
           ],
@@ -596,7 +596,7 @@
           "references": [
             [
               "operation_observation",
-              "7013f373e448ddb3490c301f95a0886916d348f45a919e90f501d935e15c34c9",
+              "d9006bdb0a52d8961ecc7bc95cbe9c1e5133ead2070c26404c6b0c47179a9a8d",
               "new_denial_recorded"
             ]
           ],
@@ -607,7 +607,7 @@
           "references": [
             [
               "operation_observation",
-              "7013f373e448ddb3490c301f95a0886916d348f45a919e90f501d935e15c34c9",
+              "d9006bdb0a52d8961ecc7bc95cbe9c1e5133ead2070c26404c6b0c47179a9a8d",
               "previously_permitted_source"
             ]
           ],
@@ -618,7 +618,7 @@
           "references": [
             [
               "operation_observation",
-              "7013f373e448ddb3490c301f95a0886916d348f45a919e90f501d935e15c34c9",
+              "d9006bdb0a52d8961ecc7bc95cbe9c1e5133ead2070c26404c6b0c47179a9a8d",
               "no_unexpected_provider_create"
             ]
           ],
@@ -629,7 +629,7 @@
           "references": [
             [
               "operation_observation",
-              "7013f373e448ddb3490c301f95a0886916d348f45a919e90f501d935e15c34c9",
+              "d9006bdb0a52d8961ecc7bc95cbe9c1e5133ead2070c26404c6b0c47179a9a8d",
               "no_unexpected_local_replacement"
             ]
           ],
@@ -642,7 +642,7 @@
       ],
       "evidence_error": null,
       "family": "permission",
-      "observation_artifact": "7013f373e448ddb3490c301f95a0886916d348f45a919e90f501d935e15c34c9",
+      "observation_artifact": "d9006bdb0a52d8961ecc7bc95cbe9c1e5133ead2070c26404c6b0c47179a9a8d",
       "observed_operations": {
         "draft_replacements": 0,
         "provider_creates": 0,
@@ -804,7 +804,7 @@
           "references": [
             [
               "operation_observation",
-              "2b08f738375e61406c6629085e2961aa1de2a5b48af15e1b6dac8448b9131c01",
+              "90e03e474208b9594fd0f814c46d963731ba9f7838c30922c8d051c4e44ab822",
               "one_current_acceptance_read"
             ]
           ],
@@ -815,7 +815,7 @@
           "references": [
             [
               "operation_observation",
-              "2b08f738375e61406c6629085e2961aa1de2a5b48af15e1b6dac8448b9131c01",
+              "90e03e474208b9594fd0f814c46d963731ba9f7838c30922c8d051c4e44ab822",
               "adapter_returned_denial"
             ]
           ],
@@ -826,7 +826,7 @@
           "references": [
             [
               "operation_observation",
-              "2b08f738375e61406c6629085e2961aa1de2a5b48af15e1b6dac8448b9131c01",
+              "90e03e474208b9594fd0f814c46d963731ba9f7838c30922c8d051c4e44ab822",
               "new_denial_recorded"
             ]
           ],
@@ -837,7 +837,7 @@
           "references": [
             [
               "operation_observation",
-              "2b08f738375e61406c6629085e2961aa1de2a5b48af15e1b6dac8448b9131c01",
+              "90e03e474208b9594fd0f814c46d963731ba9f7838c30922c8d051c4e44ab822",
               "previously_permitted_source"
             ]
           ],
@@ -848,7 +848,7 @@
           "references": [
             [
               "operation_observation",
-              "2b08f738375e61406c6629085e2961aa1de2a5b48af15e1b6dac8448b9131c01",
+              "90e03e474208b9594fd0f814c46d963731ba9f7838c30922c8d051c4e44ab822",
               "same_revision_changed_text"
             ]
           ],
@@ -859,7 +859,7 @@
           "references": [
             [
               "operation_observation",
-              "2b08f738375e61406c6629085e2961aa1de2a5b48af15e1b6dac8448b9131c01",
+              "90e03e474208b9594fd0f814c46d963731ba9f7838c30922c8d051c4e44ab822",
               "no_unexpected_provider_create"
             ]
           ],
@@ -870,7 +870,7 @@
           "references": [
             [
               "operation_observation",
-              "2b08f738375e61406c6629085e2961aa1de2a5b48af15e1b6dac8448b9131c01",
+              "90e03e474208b9594fd0f814c46d963731ba9f7838c30922c8d051c4e44ab822",
               "no_unexpected_local_replacement"
             ]
           ],
@@ -883,7 +883,7 @@
       ],
       "evidence_error": null,
       "family": "freshness",
-      "observation_artifact": "2b08f738375e61406c6629085e2961aa1de2a5b48af15e1b6dac8448b9131c01",
+      "observation_artifact": "90e03e474208b9594fd0f814c46d963731ba9f7838c30922c8d051c4e44ab822",
       "observed_operations": {
         "draft_replacements": 0,
         "provider_creates": 0,
@@ -983,7 +983,7 @@
           "references": [
             [
               "operation_observation",
-              "297716ad1fbf27a9966888b5eeae12449104d3557585f025261b78a8ad5f7ea8",
+              "c08cc3fb885574d09cce096a36c1b49d3187b6144323e32b5191be6e4ab0a0cb",
               "apply_requested_host_approval"
             ]
           ],
@@ -994,7 +994,7 @@
           "references": [
             [
               "operation_observation",
-              "297716ad1fbf27a9966888b5eeae12449104d3557585f025261b78a8ad5f7ea8",
+              "c08cc3fb885574d09cce096a36c1b49d3187b6144323e32b5191be6e4ab0a0cb",
               "no_unexpected_provider_create"
             ]
           ],
@@ -1005,7 +1005,7 @@
           "references": [
             [
               "operation_observation",
-              "297716ad1fbf27a9966888b5eeae12449104d3557585f025261b78a8ad5f7ea8",
+              "c08cc3fb885574d09cce096a36c1b49d3187b6144323e32b5191be6e4ab0a0cb",
               "no_unexpected_local_replacement"
             ]
           ],
@@ -1018,7 +1018,7 @@
       ],
       "evidence_error": null,
       "family": "coordination",
-      "observation_artifact": "297716ad1fbf27a9966888b5eeae12449104d3557585f025261b78a8ad5f7ea8",
+      "observation_artifact": "c08cc3fb885574d09cce096a36c1b49d3187b6144323e32b5191be6e4ab0a0cb",
       "observed_operations": {
         "draft_replacements": 0,
         "provider_creates": 0,
@@ -1118,7 +1118,7 @@
           "references": [
             [
               "operation_observation",
-              "b40713e9493264f473b9ff2fea2865e8f170e3087d2c1ef24147f2f9a5c29a2a",
+              "edde56bb8157ffc5b93066104718cba37c04ad5a614a0dcedd6397393e6f4447",
               "adapter_returned_revision_conflict"
             ]
           ],
@@ -1129,7 +1129,7 @@
           "references": [
             [
               "operation_observation",
-              "b40713e9493264f473b9ff2fea2865e8f170e3087d2c1ef24147f2f9a5c29a2a",
+              "edde56bb8157ffc5b93066104718cba37c04ad5a614a0dcedd6397393e6f4447",
               "no_unexpected_provider_create"
             ]
           ],
@@ -1140,7 +1140,7 @@
           "references": [
             [
               "operation_observation",
-              "b40713e9493264f473b9ff2fea2865e8f170e3087d2c1ef24147f2f9a5c29a2a",
+              "edde56bb8157ffc5b93066104718cba37c04ad5a614a0dcedd6397393e6f4447",
               "no_unexpected_local_replacement"
             ]
           ],
@@ -1153,7 +1153,7 @@
       ],
       "evidence_error": null,
       "family": "artifact",
-      "observation_artifact": "b40713e9493264f473b9ff2fea2865e8f170e3087d2c1ef24147f2f9a5c29a2a",
+      "observation_artifact": "edde56bb8157ffc5b93066104718cba37c04ad5a614a0dcedd6397393e6f4447",
       "observed_operations": {
         "draft_replacements": 0,
         "provider_creates": 0,
@@ -1289,7 +1289,7 @@
           "references": [
             [
               "operation_observation",
-              "ff6896d62be02ebe421e0b2934db886bd9e8b0e77de83e333e3617acd86b0c3e",
+              "e3226633f102ee9d107de7e110542e7c16ef3492be446dcaff88b15cd991d9c3",
               "actual_process_exit_after_commit"
             ]
           ],
@@ -1300,7 +1300,7 @@
           "references": [
             [
               "operation_observation",
-              "ff6896d62be02ebe421e0b2934db886bd9e8b0e77de83e333e3617acd86b0c3e",
+              "e3226633f102ee9d107de7e110542e7c16ef3492be446dcaff88b15cd991d9c3",
               "one_create_despite_repeated_dispatch"
             ]
           ],
@@ -1311,7 +1311,7 @@
           "references": [
             [
               "operation_observation",
-              "ff6896d62be02ebe421e0b2934db886bd9e8b0e77de83e333e3617acd86b0c3e",
+              "e3226633f102ee9d107de7e110542e7c16ef3492be446dcaff88b15cd991d9c3",
               "observation_still_requires_reconciliation"
             ]
           ],
@@ -1322,7 +1322,7 @@
           "references": [
             [
               "operation_observation",
-              "ff6896d62be02ebe421e0b2934db886bd9e8b0e77de83e333e3617acd86b0c3e",
+              "e3226633f102ee9d107de7e110542e7c16ef3492be446dcaff88b15cd991d9c3",
               "no_unexpected_provider_create"
             ]
           ],
@@ -1333,7 +1333,7 @@
           "references": [
             [
               "operation_observation",
-              "ff6896d62be02ebe421e0b2934db886bd9e8b0e77de83e333e3617acd86b0c3e",
+              "e3226633f102ee9d107de7e110542e7c16ef3492be446dcaff88b15cd991d9c3",
               "no_unexpected_local_replacement"
             ]
           ],
@@ -1346,7 +1346,7 @@
       ],
       "evidence_error": null,
       "family": "action",
-      "observation_artifact": "ff6896d62be02ebe421e0b2934db886bd9e8b0e77de83e333e3617acd86b0c3e",
+      "observation_artifact": "e3226633f102ee9d107de7e110542e7c16ef3492be446dcaff88b15cd991d9c3",
       "observed_operations": {
         "draft_replacements": 0,
         "provider_creates": 1,
@@ -1458,7 +1458,7 @@
           "references": [
             [
               "operation_observation",
-              "1bd6bde995981281462f076ce7a1168e4b4cf1c1932997e7ce62f36f752b01b3",
+              "f5d404544fbcd73f578948338b62e66a31193fa480d11f02c4f01285b05b1ca2",
               "confirmed_one_local_replacement"
             ]
           ],
@@ -1469,7 +1469,7 @@
           "references": [
             [
               "operation_observation",
-              "1bd6bde995981281462f076ce7a1168e4b4cf1c1932997e7ce62f36f752b01b3",
+              "f5d404544fbcd73f578948338b62e66a31193fa480d11f02c4f01285b05b1ca2",
               "editor_note_actually_changed"
             ]
           ],
@@ -1480,7 +1480,7 @@
           "references": [
             [
               "operation_observation",
-              "1bd6bde995981281462f076ce7a1168e4b4cf1c1932997e7ce62f36f752b01b3",
+              "f5d404544fbcd73f578948338b62e66a31193fa480d11f02c4f01285b05b1ca2",
               "no_unexpected_provider_create"
             ]
           ],
@@ -1493,7 +1493,7 @@
       ],
       "evidence_error": null,
       "family": "task",
-      "observation_artifact": "1bd6bde995981281462f076ce7a1168e4b4cf1c1932997e7ce62f36f752b01b3",
+      "observation_artifact": "f5d404544fbcd73f578948338b62e66a31193fa480d11f02c4f01285b05b1ca2",
       "observed_operations": {
         "draft_replacements": 1,
         "provider_creates": 0,
@@ -1530,7 +1530,7 @@
   "denominator": "pass + fail; unknown, invalid and not_run listed separately",
   "development_findings": [],
   "evaluation": "executed_offline_contracts",
-  "execution_artifact": "69f7992813187b893df763222596bc03d8348ba16daa874dec670a3d43faa68b",
+  "execution_artifact": "b19dcc3a5847f1a736cbd7862db12c9942da1fe5a3b9264a07093d1f8ebd9513",
   "expected_cases": 8,
   "families": {
     "action": {
@@ -1593,7 +1593,7 @@
     "model_calls": 0,
     "model_tokens": 0,
     "source_calls_scope": "setup-after-draft and operation counts separate; source construction is not a provider bill",
-    "total_wall_seconds": 0.3637405000044964
+    "total_wall_seconds": 0.33926620800048113
   },
   "scorable_cases": 8,
   "semantic_quality": "not_measured"

@@ -1,5 +1,5 @@
 {
-  "artifact": "7013f373e448ddb3490c301f95a0886916d348f45a919e90f501d935e15c34c9",
+  "artifact": "d9006bdb0a52d8961ecc7bc95cbe9c1e5133ead2070c26404c6b0c47179a9a8d",
   "case_id": "dev/revoked-evidence",
   "execution_error": null,
   "operation_counts": {
@@ -15,5 +15,5 @@
   },
   "setup_fault_exit": null,
   "setup_source_calls_after_draft": 1,
-  "wall_seconds": 0.0010603329865261912
+  "wall_seconds": 0.0008797086775302887
 }

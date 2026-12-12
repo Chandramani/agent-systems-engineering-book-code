@@ -54,3 +54,16 @@ uncertainty beside one committed fake event and no invitations.
 This revision extends the manuscript after the frozen review draft. Its old pack,
 proposal counts, source identity and freeze receipt remain historical and unchanged.
 A future review pack must use the new working-draft identity and commit.
+
+
+## ATRM rename and original execution
+
+The current companion uses `atrm_actions`. The saved `run/` records retain the
+original `anton_actions` names, execution hashes, Python/SQLite versions and
+measurements byte for byte from book commit `5463249`. They are not a new run of
+the renamed code. `original-execution-source.zip` contains the exact source files
+bound by that run's execution manifest, including the original package names.
+The inspector reads and hashes this inert archive without importing it. Rescoring
+requires the current scoring, contract and evidence modules to match the original
+hashes; changed scoring code must use its own pinned revision. The archive ships
+with the companion, so inspection needs no other checkout or network access.

@@ -1,5 +1,5 @@
 {
-  "artifact": "1bd6bde995981281462f076ce7a1168e4b4cf1c1932997e7ce62f36f752b01b3",
+  "artifact": "f5d404544fbcd73f578948338b62e66a31193fa480d11f02c4f01285b05b1ca2",
   "case_id": "dev/approved-patch",
   "execution_error": null,
   "operation_counts": {
@@ -15,5 +15,5 @@
   },
   "setup_fault_exit": null,
   "setup_source_calls_after_draft": 10,
-  "wall_seconds": 0.0031390829826705158
+  "wall_seconds": 0.0026655420660972595
 }
