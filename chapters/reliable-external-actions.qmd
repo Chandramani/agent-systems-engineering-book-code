@@ -47,8 +47,8 @@ it cannot relabel the old response as current.
 # Executable meeting-review example
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from anton_actions.ledger import Ledger
-from anton_actions.provider import FakeCalendar
+from atrm_actions.ledger import Ledger
+from atrm_actions.provider import FakeCalendar
 from review_assistant.durable_actions import DurableCalendarAction
 from review_assistant.tool_contracts import project_fixture
 from review_assistant.tools import Sources
@@ -88,8 +88,8 @@ the same meeting project and fake provider. Nothing is sent to a real calendar.
 # Executable meeting-review example
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from anton_actions.ledger import Ledger
-from anton_actions.provider import FakeCalendar
+from atrm_actions.ledger import Ledger
+from atrm_actions.provider import FakeCalendar
 from review_assistant.durable_actions import DurableCalendarAction
 from review_assistant.tool_contracts import project_fixture
 from review_assistant.tools import Sources
@@ -197,12 +197,12 @@ The loop improves the chance that some attempt succeeds. Without additional
 guarantees, it can also create several events. Adding exponential backoff changes
 when the duplicate occurs, not whether it is possible.
 
-The executable baseline is `naive_create` in `src/anton_actions/executor.py`.
+The executable baseline is `naive_create` in `src/atrm_actions/executor.py`.
 It models an opaque calendar tool that assigns a new provider request identity on
 every call. An already idempotent tool would not have this particular failure.
 
 ```bash
-python -m anton_actions.demo
+python -m atrm_actions.demo
 ```
 
 The demo deliberately loses the first response after the provider commits. The
@@ -286,7 +286,7 @@ The main ledger fields are:
 | Claim token and lease expiry | Coordinate local workers |
 | Result and history | Preserve evidence and transitions |
 
-`Ledger.accept` in `src/anton_actions/ledger.py` inserts or returns this record
+`Ledger.accept` in `src/atrm_actions/ledger.py` inserts or returns this record
 transactionally. The unique database constraints are essential. A check followed
 by an unprotected insert would allow concurrent callers to accept duplicate work.
 

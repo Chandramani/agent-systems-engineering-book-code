@@ -1,5 +1,5 @@
 {
-  "artifact": "42897426705f1532a6cca4645c421a978eb13fc0b6095b65b5313f8a60341fb1",
+  "artifact": "902de80904cab032df8d929b67df3cf1b6c3d4b8148ad79c300883c89380638a",
   "case_id": "heldout/receipt-reuse",
   "execution_error": null,
   "operation_counts": {
@@ -15,5 +15,5 @@
   },
   "setup_fault_exit": 75,
   "setup_source_calls_after_draft": 1,
-  "wall_seconds": 0.0004327078349888325
+  "wall_seconds": 0.0005117920227348804
 }

@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import unittest
 
-from anton_actions.model import ProcessCrash
+from atrm_actions.model import ProcessCrash
 from review_assistant import Sources, Task
 from review_assistant.learning import LearningLoop, RULES, render_handoff
 from review_assistant.durable_delegation import DurableReadWorkers

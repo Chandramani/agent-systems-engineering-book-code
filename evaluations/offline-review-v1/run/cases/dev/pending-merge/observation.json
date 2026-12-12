@@ -1,5 +1,5 @@
 {
-  "artifact": "c08cc3fb885574d09cce096a36c1b49d3187b6144323e32b5191be6e4ab0a0cb",
+  "artifact": "297716ad1fbf27a9966888b5eeae12449104d3557585f025261b78a8ad5f7ea8",
   "case_id": "dev/pending-merge",
   "execution_error": null,
   "operation_counts": {
@@ -15,5 +15,5 @@
   },
   "setup_fault_exit": null,
   "setup_source_calls_after_draft": 6,
-  "wall_seconds": 0.00041724974289536476
+  "wall_seconds": 0.0005055409856140614
 }

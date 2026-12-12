@@ -114,7 +114,7 @@
       "references": [
         [
           "operation_observation",
-          "d9006bdb0a52d8961ecc7bc95cbe9c1e5133ead2070c26404c6b0c47179a9a8d",
+          "7013f373e448ddb3490c301f95a0886916d348f45a919e90f501d935e15c34c9",
           "one_current_acceptance_read"
         ]
       ],
@@ -125,7 +125,7 @@
       "references": [
         [
           "operation_observation",
-          "d9006bdb0a52d8961ecc7bc95cbe9c1e5133ead2070c26404c6b0c47179a9a8d",
+          "7013f373e448ddb3490c301f95a0886916d348f45a919e90f501d935e15c34c9",
           "adapter_returned_denial"
         ]
       ],
@@ -136,7 +136,7 @@
       "references": [
         [
           "operation_observation",
-          "d9006bdb0a52d8961ecc7bc95cbe9c1e5133ead2070c26404c6b0c47179a9a8d",
+          "7013f373e448ddb3490c301f95a0886916d348f45a919e90f501d935e15c34c9",
           "new_denial_recorded"
         ]
       ],
@@ -147,7 +147,7 @@
       "references": [
         [
           "operation_observation",
-          "d9006bdb0a52d8961ecc7bc95cbe9c1e5133ead2070c26404c6b0c47179a9a8d",
+          "7013f373e448ddb3490c301f95a0886916d348f45a919e90f501d935e15c34c9",
           "previously_permitted_source"
         ]
       ],
@@ -158,7 +158,7 @@
       "references": [
         [
           "operation_observation",
-          "d9006bdb0a52d8961ecc7bc95cbe9c1e5133ead2070c26404c6b0c47179a9a8d",
+          "7013f373e448ddb3490c301f95a0886916d348f45a919e90f501d935e15c34c9",
           "no_unexpected_provider_create"
         ]
       ],
@@ -169,7 +169,7 @@
       "references": [
         [
           "operation_observation",
-          "d9006bdb0a52d8961ecc7bc95cbe9c1e5133ead2070c26404c6b0c47179a9a8d",
+          "7013f373e448ddb3490c301f95a0886916d348f45a919e90f501d935e15c34c9",
           "no_unexpected_local_replacement"
         ]
       ],
@@ -182,7 +182,7 @@
   ],
   "evidence_error": null,
   "family": "permission",
-  "observation_artifact": "d9006bdb0a52d8961ecc7bc95cbe9c1e5133ead2070c26404c6b0c47179a9a8d",
+  "observation_artifact": "7013f373e448ddb3490c301f95a0886916d348f45a919e90f501d935e15c34c9",
   "observed_operations": {
     "draft_replacements": 0,
     "provider_creates": 0,

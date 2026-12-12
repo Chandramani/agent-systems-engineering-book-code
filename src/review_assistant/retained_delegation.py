@@ -1,5 +1,5 @@
 """Retained read-only delegation; CLI faults stop real processes at two boundaries."""
-from anton_actions.model import ProcessCrash
+from atrm_actions.model import ProcessCrash
 from .durable_delegation import DurableReadWorkers
 from .workspace import open_project
 

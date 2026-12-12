@@ -1,7 +1,7 @@
 """Offline boundary demonstrations for chapters 2–6, 8 and 10–13.
 
-These small policies are reference examples, not Son of Anton integrations.
-Run with PYTHONPATH=src python -m anton_actions.patterns.
+These small policies are reference examples, not ATRM integrations.
+Run with PYTHONPATH=src python -m atrm_actions.patterns.
 """
 from __future__ import annotations
 

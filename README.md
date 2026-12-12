@@ -8,7 +8,7 @@ This repository contains the companion source code, unit tests, synthetic fixtur
 
 - `src/review_assistant/` — Canonical meeting review assistant evolved across all thirteen chapters.
 - `src/research_assistant/` — Extractive research baseline sharing the scoped evidence adapter.
-- `src/anton_actions/` — Historical action/injection foundation and benchmark helpers.
+- `src/atrm_actions/` — Offline calendar action, idempotency, and early pattern helpers.
 - `tests/` — 296 unit and contract tests.
 - `examples/` — Saved command walkthrough observations for the retained tutorial stages.
 - `evaluations/` — Saved evaluation records, offline contract runs, and inert historical source snapshots (`evaluations/original/`).

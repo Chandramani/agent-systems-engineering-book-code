@@ -13,8 +13,8 @@ import subprocess
 import sys
 import time
 
-from anton_actions.ledger import Ledger
-from anton_actions.provider import FakeCalendar
+from atrm_actions.ledger import Ledger
+from atrm_actions.provider import FakeCalendar
 from .delegation_merge import DelegationMerge
 from .document_tools import digest
 from .durable_actions import DurableCalendarAction
@@ -40,7 +40,7 @@ def _write(path, value):
 def _code():
     source = Path(__file__).resolve().parent.parent
     return {'src/' + package + '/' + p.name: hashlib.sha256(p.read_bytes()).hexdigest()
-            for package in ('review_assistant', 'anton_actions', 'research_assistant')
+            for package in ('review_assistant', 'atrm_actions', 'research_assistant')
             for p in sorted((source / package).glob('*.py'))}
 
 

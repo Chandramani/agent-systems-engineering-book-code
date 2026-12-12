@@ -1,0 +1,28 @@
+{
+  "event": {
+    "id": "event-1",
+    "tenant": "reader",
+    "revision": 1,
+    "start": "2027-01-12T10:00:00+05:30",
+    "note_id": "primary"
+  },
+  "notes": {
+    "primary": {
+      "event_id": "event-1",
+      "tenant": "reader",
+      "revision": 1,
+      "start": "2027-01-12T10:00:00+05:30",
+      "text": "Discuss recovery design and unresolved questions.",
+      "id": "primary"
+    },
+    "backup": {
+      "event_id": "event-1",
+      "tenant": "reader",
+      "revision": 2,
+      "start": "2027-01-12T10:00:00+05:30",
+      "text": "Discuss retry policy.",
+      "id": "backup"
+    }
+  },
+  "denied": []
+}

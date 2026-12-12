@@ -90,7 +90,7 @@ def main():
         return
     if args.command == "tutorial":
         from .tutorial import tutorial
-        from anton_actions.model import ProcessCrash
+        from atrm_actions.model import ProcessCrash
         try:
             print(json.dumps(tutorial(args.workspace,args.stage),indent=2))
         except ProcessCrash:

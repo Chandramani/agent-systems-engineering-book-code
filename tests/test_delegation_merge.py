@@ -4,7 +4,7 @@ from pathlib import Path
 import threading
 import unittest
 
-from anton_actions.model import ProcessCrash
+from atrm_actions.model import ProcessCrash
 from review_assistant import Sources
 from review_assistant.delegation_merge import DelegationMerge
 from review_assistant.durable_delegation import DurableReadWorkers

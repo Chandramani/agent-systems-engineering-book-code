@@ -6,9 +6,9 @@ import subprocess
 import sys
 import unittest
 
-from anton_actions.ledger import Ledger
-from anton_actions.provider import FakeCalendar
-from anton_actions.model import ProcessCrash
+from atrm_actions.ledger import Ledger
+from atrm_actions.provider import FakeCalendar
+from atrm_actions.model import ProcessCrash
 from review_assistant import Sources,Store,Task
 from review_assistant.contracts import SimulatedCrash
 from review_assistant.document_tools import digest
@@ -296,7 +296,7 @@ class OperationsTests(unittest.TestCase):
             self.assertFalse(resume(ops)['control']['paused'])
 
     def test_another_owned_tasks_unknown_action_blocks_workspace_resume(self):
-        from anton_actions.executor import Executor
+        from atrm_actions.executor import Executor
         with project_fixture() as p:
             ops,actor = controller(p)
             payload = actor.propose()['payload']

@@ -240,8 +240,8 @@ class EvaluationProbeTests(unittest.TestCase):
             with self.assertRaises((ValueError,KeyError)):preparation.plan('plan')
 
     def test_real_provider_truth_is_read_only_and_scoped_to_the_task_action(self):
-        from anton_actions.ledger import Ledger
-        from anton_actions.provider import FakeCalendar
+        from atrm_actions.ledger import Ledger
+        from atrm_actions.provider import FakeCalendar
         with project_fixture() as p,tempfile.TemporaryDirectory() as directory:
             action_path = Path(directory)/'actions.sqlite';provider_path = Path(directory)/'provider.sqlite'
             ledger = Ledger(action_path);provider = FakeCalendar(provider_path)

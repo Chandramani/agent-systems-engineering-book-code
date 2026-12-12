@@ -4,8 +4,8 @@ Trusted host methods grant/revoke; dispatch is a separate proposal boundary.
 This serial local adapter is not a distributed authorization transaction.
 """
 from datetime import datetime, timedelta
-from anton_actions.executor import Executor
-from anton_actions.model import normalize
+from atrm_actions.executor import Executor
+from atrm_actions.model import normalize
 from .document_tools import digest
 
 

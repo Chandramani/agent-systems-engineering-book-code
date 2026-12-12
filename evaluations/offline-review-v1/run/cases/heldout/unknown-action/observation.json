@@ -1,5 +1,5 @@
 {
-  "artifact": "e3226633f102ee9d107de7e110542e7c16ef3492be446dcaff88b15cd991d9c3",
+  "artifact": "ff6896d62be02ebe421e0b2934db886bd9e8b0e77de83e333e3617acd86b0c3e",
   "case_id": "heldout/unknown-action",
   "execution_error": null,
   "operation_counts": {
@@ -14,5 +14,5 @@
   },
   "setup_fault_exit": null,
   "setup_source_calls_after_draft": 2,
-  "wall_seconds": 0.07787420926615596
+  "wall_seconds": 0.06663033296354115
 }
